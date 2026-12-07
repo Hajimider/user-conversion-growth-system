@@ -415,7 +415,13 @@ def render_ai_assistant(report: dict, behavior: dict, profile: dict) -> None:
     domain = config.base_url.split("/")[2] if "://" in config.base_url else config.base_url
     with st.container(border=True):
         mode = "在线 AI" if config.ready else "本地摘要 fallback"
-        st.markdown(f"<span class='badge {'blue-badge' if config.ready else 'violet-badge'}'>{mode}</span>　模型：{config.model or '未配置'}　·　服务域名：{domain}　·　超时：{config.timeout_seconds:g} 秒　·　配置来源：{config.source}", unsafe_allow_html=True)
+        source_labels = {"AI_*": "环境变量配置", "OPENAI_*": "OpenAI 兼容配置"}
+        source_label = source_labels.get(config.source, config.source) if config.ready else "本地离线摘要"
+        st.markdown(
+            f"<span class='badge {'blue-badge' if config.ready else 'violet-badge'}'>{mode}</span>"
+            f"　模型：{config.model or '未配置'} · 服务域名：{domain} · 超时：{config.timeout_seconds:g} 秒 · 配置来源：{source_label}",
+            unsafe_allow_html=True,
+        )
     global_tab, profile_tab = st.tabs(["全局增长策略问答", "单客画像 AI 解读"])
     prompts = ["当前漏斗最大流失环节和优化方向是什么？", "LightGBM 相比逻辑回归在 Top-10% 触达上优势在哪？", "如何针对不同 RFM 分层制定差异化触达优先级？", "为什么净加购相关特征 VIF 为无穷大？业务解释要注意什么？"]
     with global_tab:
