@@ -1,0 +1,13 @@
+{
+  "method": "chi-square on user snapshots",
+  "add_to_cart_rate": 0.021750566893424035,
+  "no_add_to_cart_rate": 0.0019555291394020777,
+  "rate_difference": 0.019795037754021957,
+  "ci95": [
+    0.018571721334842046,
+    0.02101835417320187
+  ],
+  "chi2": 5213.021462968679,
+  "p_value": 0.0,
+  "interpretation": "association only; observational logs do not establish causality"
+}

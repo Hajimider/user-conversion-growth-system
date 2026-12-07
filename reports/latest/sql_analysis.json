@@ -1,0 +1,1172 @@
+{
+  "engine": "sqlite3",
+  "rows": 1186904,
+  "funnel": [
+    {
+      "step": 1,
+      "event_type": "view",
+      "users": 144244,
+      "event_count": 144244
+    },
+    {
+      "step": 2,
+      "event_type": "search",
+      "users": 9792,
+      "event_count": 9792
+    },
+    {
+      "step": 3,
+      "event_type": "add_to_cart",
+      "users": 3747,
+      "event_count": 3747
+    },
+    {
+      "step": 4,
+      "event_type": "purchase",
+      "users": 1340,
+      "event_count": 1340
+    }
+  ],
+  "daily_trend": [
+    {
+      "event_date": "2022-06-23",
+      "views": 5025,
+      "searches": 297,
+      "carts": 201,
+      "purchases": 52,
+      "active_users": 1691
+    },
+    {
+      "event_date": "2022-06-24",
+      "views": 4198,
+      "searches": 233,
+      "carts": 146,
+      "purchases": 54,
+      "active_users": 1373
+    },
+    {
+      "event_date": "2022-06-25",
+      "views": 3910,
+      "searches": 180,
+      "carts": 128,
+      "purchases": 61,
+      "active_users": 1326
+    },
+    {
+      "event_date": "2022-06-26",
+      "views": 5006,
+      "searches": 430,
+      "carts": 175,
+      "purchases": 67,
+      "active_users": 1614
+    },
+    {
+      "event_date": "2022-06-27",
+      "views": 5365,
+      "searches": 347,
+      "carts": 188,
+      "purchases": 70,
+      "active_users": 1679
+    },
+    {
+      "event_date": "2022-06-28",
+      "views": 5505,
+      "searches": 414,
+      "carts": 203,
+      "purchases": 69,
+      "active_users": 1732
+    },
+    {
+      "event_date": "2022-06-29",
+      "views": 5624,
+      "searches": 294,
+      "carts": 200,
+      "purchases": 55,
+      "active_users": 1725
+    },
+    {
+      "event_date": "2022-06-30",
+      "views": 6155,
+      "searches": 582,
+      "carts": 239,
+      "purchases": 57,
+      "active_users": 1732
+    },
+    {
+      "event_date": "2022-07-01",
+      "views": 5672,
+      "searches": 351,
+      "carts": 241,
+      "purchases": 73,
+      "active_users": 1665
+    },
+    {
+      "event_date": "2022-07-02",
+      "views": 5567,
+      "searches": 288,
+      "carts": 224,
+      "purchases": 42,
+      "active_users": 1651
+    },
+    {
+      "event_date": "2022-07-03",
+      "views": 8314,
+      "searches": 616,
+      "carts": 317,
+      "purchases": 105,
+      "active_users": 2169
+    },
+    {
+      "event_date": "2022-07-04",
+      "views": 7632,
+      "searches": 496,
+      "carts": 263,
+      "purchases": 79,
+      "active_users": 1982
+    },
+    {
+      "event_date": "2022-07-05",
+      "views": 6874,
+      "searches": 414,
+      "carts": 242,
+      "purchases": 86,
+      "active_users": 1925
+    },
+    {
+      "event_date": "2022-07-06",
+      "views": 7781,
+      "searches": 709,
+      "carts": 287,
+      "purchases": 89,
+      "active_users": 1990
+    },
+    {
+      "event_date": "2022-07-07",
+      "views": 7415,
+      "searches": 515,
+      "carts": 335,
+      "purchases": 89,
+      "active_users": 1999
+    },
+    {
+      "event_date": "2022-07-08",
+      "views": 6581,
+      "searches": 403,
+      "carts": 280,
+      "purchases": 94,
+      "active_users": 1830
+    },
+    {
+      "event_date": "2022-07-09",
+      "views": 5627,
+      "searches": 273,
+      "carts": 261,
+      "purchases": 61,
+      "active_users": 1668
+    },
+    {
+      "event_date": "2022-07-10",
+      "views": 7566,
+      "searches": 441,
+      "carts": 263,
+      "purchases": 89,
+      "active_users": 2018
+    },
+    {
+      "event_date": "2022-07-11",
+      "views": 7201,
+      "searches": 454,
+      "carts": 241,
+      "purchases": 93,
+      "active_users": 1948
+    },
+    {
+      "event_date": "2022-07-12",
+      "views": 6533,
+      "searches": 304,
+      "carts": 239,
+      "purchases": 103,
+      "active_users": 1894
+    },
+    {
+      "event_date": "2022-07-13",
+      "views": 8333,
+      "searches": 577,
+      "carts": 300,
+      "purchases": 69,
+      "active_users": 2210
+    },
+    {
+      "event_date": "2022-07-14",
+      "views": 7601,
+      "searches": 375,
+      "carts": 255,
+      "purchases": 66,
+      "active_users": 2164
+    },
+    {
+      "event_date": "2022-07-15",
+      "views": 6982,
+      "searches": 496,
+      "carts": 187,
+      "purchases": 62,
+      "active_users": 1870
+    },
+    {
+      "event_date": "2022-07-16",
+      "views": 5618,
+      "searches": 313,
+      "carts": 173,
+      "purchases": 52,
+      "active_users": 1671
+    },
+    {
+      "event_date": "2022-07-17",
+      "views": 7905,
+      "searches": 449,
+      "carts": 302,
+      "purchases": 79,
+      "active_users": 2131
+    },
+    {
+      "event_date": "2022-07-18",
+      "views": 7801,
+      "searches": 470,
+      "carts": 263,
+      "purchases": 70,
+      "active_users": 2189
+    },
+    {
+      "event_date": "2022-07-19",
+      "views": 7757,
+      "searches": 478,
+      "carts": 268,
+      "purchases": 102,
+      "active_users": 2055
+    },
+    {
+      "event_date": "2022-07-20",
+      "views": 7577,
+      "searches": 466,
+      "carts": 262,
+      "purchases": 86,
+      "active_users": 2139
+    },
+    {
+      "event_date": "2022-07-21",
+      "views": 8388,
+      "searches": 546,
+      "carts": 314,
+      "purchases": 99,
+      "active_users": 2064
+    },
+    {
+      "event_date": "2022-07-22",
+      "views": 6193,
+      "searches": 285,
+      "carts": 185,
+      "purchases": 67,
+      "active_users": 1867
+    },
+    {
+      "event_date": "2022-07-23",
+      "views": 6267,
+      "searches": 380,
+      "carts": 180,
+      "purchases": 51,
+      "active_users": 1820
+    },
+    {
+      "event_date": "2022-07-24",
+      "views": 8077,
+      "searches": 459,
+      "carts": 257,
+      "purchases": 89,
+      "active_users": 2119
+    },
+    {
+      "event_date": "2022-07-25",
+      "views": 9098,
+      "searches": 701,
+      "carts": 413,
+      "purchases": 129,
+      "active_users": 2096
+    },
+    {
+      "event_date": "2022-07-26",
+      "views": 8321,
+      "searches": 672,
+      "carts": 328,
+      "purchases": 111,
+      "active_users": 2111
+    },
+    {
+      "event_date": "2022-07-27",
+      "views": 8501,
+      "searches": 627,
+      "carts": 328,
+      "purchases": 108,
+      "active_users": 2235
+    },
+    {
+      "event_date": "2022-07-28",
+      "views": 6748,
+      "searches": 444,
+      "carts": 237,
+      "purchases": 72,
+      "active_users": 1892
+    },
+    {
+      "event_date": "2022-07-29",
+      "views": 7436,
+      "searches": 670,
+      "carts": 337,
+      "purchases": 51,
+      "active_users": 1996
+    },
+    {
+      "event_date": "2022-07-30",
+      "views": 6079,
+      "searches": 425,
+      "carts": 216,
+      "purchases": 60,
+      "active_users": 1698
+    },
+    {
+      "event_date": "2022-07-31",
+      "views": 7303,
+      "searches": 418,
+      "carts": 223,
+      "purchases": 92,
+      "active_users": 2116
+    },
+    {
+      "event_date": "2022-08-01",
+      "views": 7788,
+      "searches": 447,
+      "carts": 313,
+      "purchases": 82,
+      "active_users": 2241
+    },
+    {
+      "event_date": "2022-08-02",
+      "views": 8290,
+      "searches": 616,
+      "carts": 375,
+      "purchases": 87,
+      "active_users": 2236
+    },
+    {
+      "event_date": "2022-08-03",
+      "views": 6916,
+      "searches": 584,
+      "carts": 226,
+      "purchases": 58,
+      "active_users": 2030
+    },
+    {
+      "event_date": "2022-08-04",
+      "views": 5868,
+      "searches": 428,
+      "carts": 197,
+      "purchases": 43,
+      "active_users": 1844
+    },
+    {
+      "event_date": "2022-08-05",
+      "views": 5500,
+      "searches": 467,
+      "carts": 222,
+      "purchases": 51,
+      "active_users": 1553
+    },
+    {
+      "event_date": "2022-08-06",
+      "views": 4435,
+      "searches": 320,
+      "carts": 136,
+      "purchases": 42,
+      "active_users": 1413
+    },
+    {
+      "event_date": "2022-08-07",
+      "views": 5884,
+      "searches": 560,
+      "carts": 235,
+      "purchases": 58,
+      "active_users": 1514
+    },
+    {
+      "event_date": "2022-08-08",
+      "views": 5462,
+      "searches": 342,
+      "carts": 327,
+      "purchases": 57,
+      "active_users": 1403
+    },
+    {
+      "event_date": "2022-08-09",
+      "views": 5782,
+      "searches": 554,
+      "carts": 265,
+      "purchases": 77,
+      "active_users": 1407
+    },
+    {
+      "event_date": "2022-08-10",
+      "views": 6321,
+      "searches": 422,
+      "carts": 331,
+      "purchases": 59,
+      "active_users": 1504
+    },
+    {
+      "event_date": "2022-08-11",
+      "views": 7869,
+      "searches": 538,
+      "carts": 361,
+      "purchases": 103,
+      "active_users": 2218
+    },
+    {
+      "event_date": "2022-08-12",
+      "views": 8673,
+      "searches": 723,
+      "carts": 359,
+      "purchases": 70,
+      "active_users": 2242
+    },
+    {
+      "event_date": "2022-08-13",
+      "views": 6384,
+      "searches": 491,
+      "carts": 215,
+      "purchases": 48,
+      "active_users": 1826
+    },
+    {
+      "event_date": "2022-08-14",
+      "views": 8849,
+      "searches": 1016,
+      "carts": 314,
+      "purchases": 96,
+      "active_users": 1936
+    },
+    {
+      "event_date": "2022-08-15",
+      "views": 7651,
+      "searches": 435,
+      "carts": 324,
+      "purchases": 102,
+      "active_users": 1903
+    },
+    {
+      "event_date": "2022-08-16",
+      "views": 7756,
+      "searches": 388,
+      "carts": 281,
+      "purchases": 92,
+      "active_users": 2039
+    },
+    {
+      "event_date": "2022-08-17",
+      "views": 8090,
+      "searches": 679,
+      "carts": 384,
+      "purchases": 68,
+      "active_users": 1981
+    },
+    {
+      "event_date": "2022-08-18",
+      "views": 7280,
+      "searches": 415,
+      "carts": 285,
+      "purchases": 90,
+      "active_users": 2009
+    },
+    {
+      "event_date": "2022-08-19",
+      "views": 6538,
+      "searches": 338,
+      "carts": 247,
+      "purchases": 62,
+      "active_users": 1889
+    },
+    {
+      "event_date": "2022-08-20",
+      "views": 6362,
+      "searches": 423,
+      "carts": 286,
+      "purchases": 68,
+      "active_users": 1799
+    },
+    {
+      "event_date": "2022-08-21",
+      "views": 7938,
+      "searches": 662,
+      "carts": 285,
+      "purchases": 91,
+      "active_users": 2044
+    },
+    {
+      "event_date": "2022-08-22",
+      "views": 8126,
+      "searches": 448,
+      "carts": 313,
+      "purchases": 119,
+      "active_users": 2150
+    },
+    {
+      "event_date": "2022-08-23",
+      "views": 10229,
+      "searches": 660,
+      "carts": 485,
+      "purchases": 114,
+      "active_users": 2353
+    },
+    {
+      "event_date": "2022-08-24",
+      "views": 8770,
+      "searches": 626,
+      "carts": 358,
+      "purchases": 85,
+      "active_users": 2202
+    },
+    {
+      "event_date": "2022-08-25",
+      "views": 7742,
+      "searches": 481,
+      "carts": 316,
+      "purchases": 96,
+      "active_users": 2170
+    },
+    {
+      "event_date": "2022-08-26",
+      "views": 7242,
+      "searches": 434,
+      "carts": 301,
+      "purchases": 46,
+      "active_users": 2036
+    },
+    {
+      "event_date": "2022-08-27",
+      "views": 6933,
+      "searches": 378,
+      "carts": 216,
+      "purchases": 69,
+      "active_users": 1926
+    },
+    {
+      "event_date": "2022-08-28",
+      "views": 8866,
+      "searches": 631,
+      "carts": 294,
+      "purchases": 78,
+      "active_users": 2327
+    },
+    {
+      "event_date": "2022-08-29",
+      "views": 10035,
+      "searches": 852,
+      "carts": 411,
+      "purchases": 100,
+      "active_users": 2368
+    },
+    {
+      "event_date": "2022-08-30",
+      "views": 9173,
+      "searches": 542,
+      "carts": 410,
+      "purchases": 99,
+      "active_users": 2378
+    },
+    {
+      "event_date": "2022-08-31",
+      "views": 9556,
+      "searches": 585,
+      "carts": 536,
+      "purchases": 101,
+      "active_users": 2478
+    },
+    {
+      "event_date": "2022-09-01",
+      "views": 7928,
+      "searches": 435,
+      "carts": 229,
+      "purchases": 70,
+      "active_users": 2167
+    },
+    {
+      "event_date": "2022-09-02",
+      "views": 7021,
+      "searches": 349,
+      "carts": 245,
+      "purchases": 55,
+      "active_users": 1870
+    },
+    {
+      "event_date": "2022-09-03",
+      "views": 6350,
+      "searches": 454,
+      "carts": 243,
+      "purchases": 52,
+      "active_users": 1731
+    },
+    {
+      "event_date": "2022-09-04",
+      "views": 8515,
+      "searches": 586,
+      "carts": 327,
+      "purchases": 87,
+      "active_users": 2237
+    },
+    {
+      "event_date": "2022-09-05",
+      "views": 9190,
+      "searches": 699,
+      "carts": 524,
+      "purchases": 139,
+      "active_users": 2257
+    },
+    {
+      "event_date": "2022-09-06",
+      "views": 8570,
+      "searches": 613,
+      "carts": 419,
+      "purchases": 108,
+      "active_users": 2152
+    },
+    {
+      "event_date": "2022-09-07",
+      "views": 7805,
+      "searches": 462,
+      "carts": 327,
+      "purchases": 106,
+      "active_users": 2039
+    },
+    {
+      "event_date": "2022-09-08",
+      "views": 7660,
+      "searches": 471,
+      "carts": 295,
+      "purchases": 65,
+      "active_users": 2018
+    },
+    {
+      "event_date": "2022-09-09",
+      "views": 6495,
+      "searches": 379,
+      "carts": 312,
+      "purchases": 79,
+      "active_users": 1829
+    },
+    {
+      "event_date": "2022-09-10",
+      "views": 4856,
+      "searches": 323,
+      "carts": 217,
+      "purchases": 58,
+      "active_users": 1594
+    },
+    {
+      "event_date": "2022-09-11",
+      "views": 7095,
+      "searches": 492,
+      "carts": 297,
+      "purchases": 84,
+      "active_users": 1999
+    },
+    {
+      "event_date": "2022-09-12",
+      "views": 7013,
+      "searches": 456,
+      "carts": 289,
+      "purchases": 90,
+      "active_users": 2079
+    },
+    {
+      "event_date": "2022-09-13",
+      "views": 8148,
+      "searches": 715,
+      "carts": 373,
+      "purchases": 112,
+      "active_users": 2142
+    },
+    {
+      "event_date": "2022-09-14",
+      "views": 7593,
+      "searches": 580,
+      "carts": 360,
+      "purchases": 102,
+      "active_users": 2086
+    },
+    {
+      "event_date": "2022-09-15",
+      "views": 7727,
+      "searches": 443,
+      "carts": 328,
+      "purchases": 106,
+      "active_users": 2217
+    },
+    {
+      "event_date": "2022-09-16",
+      "views": 6372,
+      "searches": 389,
+      "carts": 303,
+      "purchases": 55,
+      "active_users": 1873
+    },
+    {
+      "event_date": "2022-09-17",
+      "views": 6321,
+      "searches": 409,
+      "carts": 288,
+      "purchases": 105,
+      "active_users": 1905
+    },
+    {
+      "event_date": "2022-09-18",
+      "views": 7203,
+      "searches": 633,
+      "carts": 362,
+      "purchases": 77,
+      "active_users": 2074
+    },
+    {
+      "event_date": "2022-09-19",
+      "views": 8426,
+      "searches": 599,
+      "carts": 436,
+      "purchases": 125,
+      "active_users": 2171
+    },
+    {
+      "event_date": "2022-09-20",
+      "views": 7620,
+      "searches": 570,
+      "carts": 395,
+      "purchases": 103,
+      "active_users": 2284
+    },
+    {
+      "event_date": "2022-09-21",
+      "views": 7289,
+      "searches": 590,
+      "carts": 384,
+      "purchases": 112,
+      "active_users": 2088
+    },
+    {
+      "event_date": "2022-09-22",
+      "views": 7135,
+      "searches": 645,
+      "carts": 308,
+      "purchases": 58,
+      "active_users": 2003
+    },
+    {
+      "event_date": "2022-09-23",
+      "views": 6422,
+      "searches": 492,
+      "carts": 288,
+      "purchases": 59,
+      "active_users": 1943
+    },
+    {
+      "event_date": "2022-09-24",
+      "views": 6983,
+      "searches": 525,
+      "carts": 259,
+      "purchases": 66,
+      "active_users": 2037
+    },
+    {
+      "event_date": "2022-09-25",
+      "views": 9211,
+      "searches": 727,
+      "carts": 397,
+      "purchases": 70,
+      "active_users": 2355
+    },
+    {
+      "event_date": "2022-09-26",
+      "views": 7733,
+      "searches": 506,
+      "carts": 375,
+      "purchases": 128,
+      "active_users": 2184
+    },
+    {
+      "event_date": "2022-09-27",
+      "views": 7958,
+      "searches": 622,
+      "carts": 379,
+      "purchases": 92,
+      "active_users": 2256
+    },
+    {
+      "event_date": "2022-09-28",
+      "views": 6601,
+      "searches": 467,
+      "carts": 305,
+      "purchases": 86,
+      "active_users": 2025
+    },
+    {
+      "event_date": "2022-09-29",
+      "views": 6531,
+      "searches": 554,
+      "carts": 319,
+      "purchases": 80,
+      "active_users": 2027
+    },
+    {
+      "event_date": "2022-09-30",
+      "views": 5195,
+      "searches": 286,
+      "carts": 206,
+      "purchases": 42,
+      "active_users": 1680
+    },
+    {
+      "event_date": "2022-10-01",
+      "views": 5798,
+      "searches": 374,
+      "carts": 233,
+      "purchases": 57,
+      "active_users": 1876
+    },
+    {
+      "event_date": "2022-10-02",
+      "views": 8208,
+      "searches": 785,
+      "carts": 364,
+      "purchases": 77,
+      "active_users": 2222
+    },
+    {
+      "event_date": "2022-10-03",
+      "views": 7472,
+      "searches": 612,
+      "carts": 421,
+      "purchases": 77,
+      "active_users": 2077
+    },
+    {
+      "event_date": "2022-10-04",
+      "views": 7880,
+      "searches": 586,
+      "carts": 409,
+      "purchases": 120,
+      "active_users": 2139
+    },
+    {
+      "event_date": "2022-10-05",
+      "views": 7619,
+      "searches": 636,
+      "carts": 336,
+      "purchases": 107,
+      "active_users": 2066
+    },
+    {
+      "event_date": "2022-10-06",
+      "views": 7133,
+      "searches": 475,
+      "carts": 391,
+      "purchases": 84,
+      "active_users": 2129
+    },
+    {
+      "event_date": "2022-10-07",
+      "views": 5794,
+      "searches": 361,
+      "carts": 245,
+      "purchases": 74,
+      "active_users": 1748
+    },
+    {
+      "event_date": "2022-10-08",
+      "views": 6969,
+      "searches": 515,
+      "carts": 338,
+      "purchases": 91,
+      "active_users": 1958
+    },
+    {
+      "event_date": "2022-10-09",
+      "views": 8715,
+      "searches": 698,
+      "carts": 460,
+      "purchases": 91,
+      "active_users": 2338
+    },
+    {
+      "event_date": "2022-10-10",
+      "views": 7945,
+      "searches": 668,
+      "carts": 459,
+      "purchases": 145,
+      "active_users": 2229
+    },
+    {
+      "event_date": "2022-10-11",
+      "views": 7593,
+      "searches": 557,
+      "carts": 342,
+      "purchases": 100,
+      "active_users": 2206
+    },
+    {
+      "event_date": "2022-10-12",
+      "views": 8441,
+      "searches": 710,
+      "carts": 482,
+      "purchases": 152,
+      "active_users": 2300
+    },
+    {
+      "event_date": "2022-10-13",
+      "views": 7956,
+      "searches": 631,
+      "carts": 456,
+      "purchases": 108,
+      "active_users": 2313
+    },
+    {
+      "event_date": "2022-10-14",
+      "views": 7064,
+      "searches": 579,
+      "carts": 326,
+      "purchases": 75,
+      "active_users": 1977
+    },
+    {
+      "event_date": "2022-10-15",
+      "views": 5259,
+      "searches": 461,
+      "carts": 261,
+      "purchases": 60,
+      "active_users": 1509
+    },
+    {
+      "event_date": "2022-10-16",
+      "views": 7976,
+      "searches": 603,
+      "carts": 478,
+      "purchases": 90,
+      "active_users": 2220
+    },
+    {
+      "event_date": "2022-10-17",
+      "views": 7662,
+      "searches": 563,
+      "carts": 363,
+      "purchases": 85,
+      "active_users": 2073
+    },
+    {
+      "event_date": "2022-10-18",
+      "views": 8359,
+      "searches": 767,
+      "carts": 463,
+      "purchases": 116,
+      "active_users": 2237
+    },
+    {
+      "event_date": "2022-10-19",
+      "views": 8649,
+      "searches": 713,
+      "carts": 433,
+      "purchases": 194,
+      "active_users": 2289
+    },
+    {
+      "event_date": "2022-10-20",
+      "views": 7641,
+      "searches": 519,
+      "carts": 317,
+      "purchases": 70,
+      "active_users": 2167
+    },
+    {
+      "event_date": "2022-10-21",
+      "views": 7554,
+      "searches": 689,
+      "carts": 394,
+      "purchases": 72,
+      "active_users": 2075
+    },
+    {
+      "event_date": "2022-10-22",
+      "views": 6556,
+      "searches": 521,
+      "carts": 379,
+      "purchases": 82,
+      "active_users": 1962
+    },
+    {
+      "event_date": "2022-10-23",
+      "views": 10849,
+      "searches": 980,
+      "carts": 526,
+      "purchases": 129,
+      "active_users": 2637
+    },
+    {
+      "event_date": "2022-10-24",
+      "views": 8727,
+      "searches": 611,
+      "carts": 526,
+      "purchases": 121,
+      "active_users": 2294
+    },
+    {
+      "event_date": "2022-10-25",
+      "views": 8734,
+      "searches": 533,
+      "carts": 455,
+      "purchases": 103,
+      "active_users": 2355
+    },
+    {
+      "event_date": "2022-10-26",
+      "views": 9522,
+      "searches": 755,
+      "carts": 503,
+      "purchases": 109,
+      "active_users": 2544
+    },
+    {
+      "event_date": "2022-10-27",
+      "views": 8485,
+      "searches": 611,
+      "carts": 359,
+      "purchases": 81,
+      "active_users": 2474
+    },
+    {
+      "event_date": "2022-10-28",
+      "views": 7603,
+      "searches": 549,
+      "carts": 410,
+      "purchases": 94,
+      "active_users": 2223
+    },
+    {
+      "event_date": "2022-10-29",
+      "views": 6998,
+      "searches": 435,
+      "carts": 271,
+      "purchases": 41,
+      "active_users": 2156
+    },
+    {
+      "event_date": "2022-10-30",
+      "views": 9296,
+      "searches": 658,
+      "carts": 343,
+      "purchases": 89,
+      "active_users": 2551
+    },
+    {
+      "event_date": "2022-10-31",
+      "views": 9746,
+      "searches": 588,
+      "carts": 380,
+      "purchases": 106,
+      "active_users": 3090
+    },
+    {
+      "event_date": "2022-11-01",
+      "views": 8773,
+      "searches": 404,
+      "carts": 241,
+      "purchases": 39,
+      "active_users": 3235
+    },
+    {
+      "event_date": "2022-11-02",
+      "views": 8834,
+      "searches": 656,
+      "carts": 344,
+      "purchases": 86,
+      "active_users": 2478
+    },
+    {
+      "event_date": "2022-11-03",
+      "views": 8937,
+      "searches": 648,
+      "carts": 459,
+      "purchases": 53,
+      "active_users": 2396
+    },
+    {
+      "event_date": "2022-11-04",
+      "views": 7687,
+      "searches": 589,
+      "carts": 350,
+      "purchases": 45,
+      "active_users": 2251
+    },
+    {
+      "event_date": "2022-11-05",
+      "views": 8462,
+      "searches": 537,
+      "carts": 340,
+      "purchases": 59,
+      "active_users": 2296
+    },
+    {
+      "event_date": "2022-11-06",
+      "views": 11258,
+      "searches": 783,
+      "carts": 463,
+      "purchases": 100,
+      "active_users": 2969
+    },
+    {
+      "event_date": "2022-11-07",
+      "views": 8926,
+      "searches": 661,
+      "carts": 403,
+      "purchases": 109,
+      "active_users": 2395
+    },
+    {
+      "event_date": "2022-11-08",
+      "views": 9172,
+      "searches": 652,
+      "carts": 423,
+      "purchases": 85,
+      "active_users": 2485
+    },
+    {
+      "event_date": "2022-11-09",
+      "views": 9047,
+      "searches": 667,
+      "carts": 402,
+      "purchases": 110,
+      "active_users": 2529
+    }
+  ],
+  "activity_purchase": [
+    {
+      "activity_group": "high",
+      "users": 48751,
+      "buyers": 4060,
+      "purchase_rate": 0.08328034296732374
+    },
+    {
+      "activity_group": "low",
+      "users": 48752,
+      "buyers": 1003,
+      "purchase_rate": 0.020573514932720707
+    },
+    {
+      "activity_group": "medium",
+      "users": 48752,
+      "buyers": 790,
+      "purchase_rate": 0.016204463406629472
+    }
+  ]
+}

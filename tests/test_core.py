@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from app.dashboard import funnel_frame
+from dashboard import funnel_frame
 from src.ai.assistant import (
     _chat_payload,
     ai_available,
@@ -77,7 +77,7 @@ def test_ai_without_key_returns_static_metrics(monkeypatch):
 
 
 def test_ai_preset_callbacks_select_without_requesting_generation(monkeypatch):
-    from app import dashboard
+    import dashboard
 
     class SessionState(dict):
         def __getattr__(self, name):
@@ -174,7 +174,7 @@ def test_ai_config_supports_both_prefixes_and_environment_precedence(tmp_path, m
 def test_dashboard_app_pages_render_and_funnel_order_is_chinese():
     from streamlit.testing.v1 import AppTest
 
-    app_path = str(__import__("pathlib").Path(__file__).parents[1] / "app" / "dashboard.py")
+    app_path = str(__import__("pathlib").Path(__file__).parents[1] / "dashboard.py")
     app = AppTest.from_file(app_path, default_timeout=30).run()
     assert not app.exception
     for page in ["行为与留存", "建模与解释", "用户运营与 AI", "项目总览"]:

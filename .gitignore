@@ -19,3 +19,14 @@ __pycache__/
 
 reports/latest/*
 !reports/latest/.gitkeep
+!reports/latest/growth_metrics.json
+!reports/latest/behavior_summary.json
+!reports/latest/sql_analysis.json
+!reports/latest/cart_association.json
+!reports/latest/behavior_paths.parquet
+!reports/latest/behavior_trend.parquet
+!reports/latest/retention.parquet
+!reports/latest/customers.parquet
+!reports/latest/models/
+reports/latest/models/*
+!reports/latest/models/metrics.json

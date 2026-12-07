@@ -1,0 +1,1150 @@
+{
+  "funnel": {
+    "view": 1042109,
+    "search": 73588,
+    "add_to_cart": 44646,
+    "purchase": 11671
+  },
+  "daily_trend": [
+    {
+      "date": "2022-06-23 00:00:00+00:00",
+      "add_to_cart": 201,
+      "purchase": 52,
+      "remove_from_cart": 57,
+      "search": 297,
+      "view": 5025
+    },
+    {
+      "date": "2022-06-24 00:00:00+00:00",
+      "add_to_cart": 146,
+      "purchase": 54,
+      "remove_from_cart": 28,
+      "search": 233,
+      "view": 4198
+    },
+    {
+      "date": "2022-06-25 00:00:00+00:00",
+      "add_to_cart": 128,
+      "purchase": 61,
+      "remove_from_cart": 57,
+      "search": 180,
+      "view": 3910
+    },
+    {
+      "date": "2022-06-26 00:00:00+00:00",
+      "add_to_cart": 175,
+      "purchase": 67,
+      "remove_from_cart": 49,
+      "search": 430,
+      "view": 5006
+    },
+    {
+      "date": "2022-06-27 00:00:00+00:00",
+      "add_to_cart": 188,
+      "purchase": 70,
+      "remove_from_cart": 46,
+      "search": 347,
+      "view": 5365
+    },
+    {
+      "date": "2022-06-28 00:00:00+00:00",
+      "add_to_cart": 203,
+      "purchase": 69,
+      "remove_from_cart": 67,
+      "search": 414,
+      "view": 5505
+    },
+    {
+      "date": "2022-06-29 00:00:00+00:00",
+      "add_to_cart": 200,
+      "purchase": 55,
+      "remove_from_cart": 59,
+      "search": 294,
+      "view": 5624
+    },
+    {
+      "date": "2022-06-30 00:00:00+00:00",
+      "add_to_cart": 239,
+      "purchase": 57,
+      "remove_from_cart": 63,
+      "search": 582,
+      "view": 6155
+    },
+    {
+      "date": "2022-07-01 00:00:00+00:00",
+      "add_to_cart": 241,
+      "purchase": 73,
+      "remove_from_cart": 90,
+      "search": 351,
+      "view": 5672
+    },
+    {
+      "date": "2022-07-02 00:00:00+00:00",
+      "add_to_cart": 224,
+      "purchase": 42,
+      "remove_from_cart": 50,
+      "search": 288,
+      "view": 5567
+    },
+    {
+      "date": "2022-07-03 00:00:00+00:00",
+      "add_to_cart": 317,
+      "purchase": 105,
+      "remove_from_cart": 66,
+      "search": 616,
+      "view": 8314
+    },
+    {
+      "date": "2022-07-04 00:00:00+00:00",
+      "add_to_cart": 263,
+      "purchase": 79,
+      "remove_from_cart": 80,
+      "search": 496,
+      "view": 7632
+    },
+    {
+      "date": "2022-07-05 00:00:00+00:00",
+      "add_to_cart": 242,
+      "purchase": 86,
+      "remove_from_cart": 71,
+      "search": 414,
+      "view": 6874
+    },
+    {
+      "date": "2022-07-06 00:00:00+00:00",
+      "add_to_cart": 287,
+      "purchase": 89,
+      "remove_from_cart": 77,
+      "search": 709,
+      "view": 7781
+    },
+    {
+      "date": "2022-07-07 00:00:00+00:00",
+      "add_to_cart": 335,
+      "purchase": 89,
+      "remove_from_cart": 116,
+      "search": 515,
+      "view": 7415
+    },
+    {
+      "date": "2022-07-08 00:00:00+00:00",
+      "add_to_cart": 280,
+      "purchase": 94,
+      "remove_from_cart": 73,
+      "search": 403,
+      "view": 6581
+    },
+    {
+      "date": "2022-07-09 00:00:00+00:00",
+      "add_to_cart": 261,
+      "purchase": 61,
+      "remove_from_cart": 76,
+      "search": 273,
+      "view": 5627
+    },
+    {
+      "date": "2022-07-10 00:00:00+00:00",
+      "add_to_cart": 263,
+      "purchase": 89,
+      "remove_from_cart": 84,
+      "search": 441,
+      "view": 7566
+    },
+    {
+      "date": "2022-07-11 00:00:00+00:00",
+      "add_to_cart": 241,
+      "purchase": 93,
+      "remove_from_cart": 86,
+      "search": 454,
+      "view": 7201
+    },
+    {
+      "date": "2022-07-12 00:00:00+00:00",
+      "add_to_cart": 239,
+      "purchase": 103,
+      "remove_from_cart": 80,
+      "search": 304,
+      "view": 6533
+    },
+    {
+      "date": "2022-07-13 00:00:00+00:00",
+      "add_to_cart": 300,
+      "purchase": 69,
+      "remove_from_cart": 77,
+      "search": 577,
+      "view": 8333
+    },
+    {
+      "date": "2022-07-14 00:00:00+00:00",
+      "add_to_cart": 255,
+      "purchase": 66,
+      "remove_from_cart": 80,
+      "search": 375,
+      "view": 7601
+    },
+    {
+      "date": "2022-07-15 00:00:00+00:00",
+      "add_to_cart": 187,
+      "purchase": 62,
+      "remove_from_cart": 52,
+      "search": 496,
+      "view": 6982
+    },
+    {
+      "date": "2022-07-16 00:00:00+00:00",
+      "add_to_cart": 173,
+      "purchase": 52,
+      "remove_from_cart": 41,
+      "search": 313,
+      "view": 5618
+    },
+    {
+      "date": "2022-07-17 00:00:00+00:00",
+      "add_to_cart": 302,
+      "purchase": 79,
+      "remove_from_cart": 97,
+      "search": 449,
+      "view": 7905
+    },
+    {
+      "date": "2022-07-18 00:00:00+00:00",
+      "add_to_cart": 263,
+      "purchase": 70,
+      "remove_from_cart": 63,
+      "search": 470,
+      "view": 7801
+    },
+    {
+      "date": "2022-07-19 00:00:00+00:00",
+      "add_to_cart": 268,
+      "purchase": 102,
+      "remove_from_cart": 67,
+      "search": 478,
+      "view": 7757
+    },
+    {
+      "date": "2022-07-20 00:00:00+00:00",
+      "add_to_cart": 262,
+      "purchase": 86,
+      "remove_from_cart": 61,
+      "search": 466,
+      "view": 7577
+    },
+    {
+      "date": "2022-07-21 00:00:00+00:00",
+      "add_to_cart": 314,
+      "purchase": 99,
+      "remove_from_cart": 66,
+      "search": 546,
+      "view": 8388
+    },
+    {
+      "date": "2022-07-22 00:00:00+00:00",
+      "add_to_cart": 185,
+      "purchase": 67,
+      "remove_from_cart": 65,
+      "search": 285,
+      "view": 6193
+    },
+    {
+      "date": "2022-07-23 00:00:00+00:00",
+      "add_to_cart": 180,
+      "purchase": 51,
+      "remove_from_cart": 42,
+      "search": 380,
+      "view": 6267
+    },
+    {
+      "date": "2022-07-24 00:00:00+00:00",
+      "add_to_cart": 257,
+      "purchase": 89,
+      "remove_from_cart": 82,
+      "search": 459,
+      "view": 8077
+    },
+    {
+      "date": "2022-07-25 00:00:00+00:00",
+      "add_to_cart": 413,
+      "purchase": 129,
+      "remove_from_cart": 128,
+      "search": 701,
+      "view": 9098
+    },
+    {
+      "date": "2022-07-26 00:00:00+00:00",
+      "add_to_cart": 328,
+      "purchase": 111,
+      "remove_from_cart": 149,
+      "search": 672,
+      "view": 8321
+    },
+    {
+      "date": "2022-07-27 00:00:00+00:00",
+      "add_to_cart": 328,
+      "purchase": 108,
+      "remove_from_cart": 79,
+      "search": 627,
+      "view": 8501
+    },
+    {
+      "date": "2022-07-28 00:00:00+00:00",
+      "add_to_cart": 237,
+      "purchase": 72,
+      "remove_from_cart": 128,
+      "search": 444,
+      "view": 6748
+    },
+    {
+      "date": "2022-07-29 00:00:00+00:00",
+      "add_to_cart": 337,
+      "purchase": 51,
+      "remove_from_cart": 86,
+      "search": 670,
+      "view": 7436
+    },
+    {
+      "date": "2022-07-30 00:00:00+00:00",
+      "add_to_cart": 216,
+      "purchase": 60,
+      "remove_from_cart": 63,
+      "search": 425,
+      "view": 6079
+    },
+    {
+      "date": "2022-07-31 00:00:00+00:00",
+      "add_to_cart": 223,
+      "purchase": 92,
+      "remove_from_cart": 63,
+      "search": 418,
+      "view": 7303
+    },
+    {
+      "date": "2022-08-01 00:00:00+00:00",
+      "add_to_cart": 313,
+      "purchase": 82,
+      "remove_from_cart": 85,
+      "search": 447,
+      "view": 7788
+    },
+    {
+      "date": "2022-08-02 00:00:00+00:00",
+      "add_to_cart": 375,
+      "purchase": 87,
+      "remove_from_cart": 105,
+      "search": 616,
+      "view": 8290
+    },
+    {
+      "date": "2022-08-03 00:00:00+00:00",
+      "add_to_cart": 226,
+      "purchase": 58,
+      "remove_from_cart": 53,
+      "search": 584,
+      "view": 6916
+    },
+    {
+      "date": "2022-08-04 00:00:00+00:00",
+      "add_to_cart": 197,
+      "purchase": 43,
+      "remove_from_cart": 57,
+      "search": 428,
+      "view": 5868
+    },
+    {
+      "date": "2022-08-05 00:00:00+00:00",
+      "add_to_cart": 222,
+      "purchase": 51,
+      "remove_from_cart": 74,
+      "search": 467,
+      "view": 5500
+    },
+    {
+      "date": "2022-08-06 00:00:00+00:00",
+      "add_to_cart": 136,
+      "purchase": 42,
+      "remove_from_cart": 59,
+      "search": 320,
+      "view": 4435
+    },
+    {
+      "date": "2022-08-07 00:00:00+00:00",
+      "add_to_cart": 235,
+      "purchase": 58,
+      "remove_from_cart": 86,
+      "search": 560,
+      "view": 5884
+    },
+    {
+      "date": "2022-08-08 00:00:00+00:00",
+      "add_to_cart": 327,
+      "purchase": 57,
+      "remove_from_cart": 174,
+      "search": 342,
+      "view": 5462
+    },
+    {
+      "date": "2022-08-09 00:00:00+00:00",
+      "add_to_cart": 265,
+      "purchase": 77,
+      "remove_from_cart": 91,
+      "search": 554,
+      "view": 5782
+    },
+    {
+      "date": "2022-08-10 00:00:00+00:00",
+      "add_to_cart": 331,
+      "purchase": 59,
+      "remove_from_cart": 119,
+      "search": 422,
+      "view": 6321
+    },
+    {
+      "date": "2022-08-11 00:00:00+00:00",
+      "add_to_cart": 361,
+      "purchase": 103,
+      "remove_from_cart": 99,
+      "search": 538,
+      "view": 7869
+    },
+    {
+      "date": "2022-08-12 00:00:00+00:00",
+      "add_to_cart": 359,
+      "purchase": 70,
+      "remove_from_cart": 93,
+      "search": 723,
+      "view": 8673
+    },
+    {
+      "date": "2022-08-13 00:00:00+00:00",
+      "add_to_cart": 215,
+      "purchase": 48,
+      "remove_from_cart": 68,
+      "search": 491,
+      "view": 6384
+    },
+    {
+      "date": "2022-08-14 00:00:00+00:00",
+      "add_to_cart": 314,
+      "purchase": 96,
+      "remove_from_cart": 96,
+      "search": 1016,
+      "view": 8849
+    },
+    {
+      "date": "2022-08-15 00:00:00+00:00",
+      "add_to_cart": 324,
+      "purchase": 102,
+      "remove_from_cart": 134,
+      "search": 435,
+      "view": 7651
+    },
+    {
+      "date": "2022-08-16 00:00:00+00:00",
+      "add_to_cart": 281,
+      "purchase": 92,
+      "remove_from_cart": 87,
+      "search": 388,
+      "view": 7756
+    },
+    {
+      "date": "2022-08-17 00:00:00+00:00",
+      "add_to_cart": 384,
+      "purchase": 68,
+      "remove_from_cart": 120,
+      "search": 679,
+      "view": 8090
+    },
+    {
+      "date": "2022-08-18 00:00:00+00:00",
+      "add_to_cart": 285,
+      "purchase": 90,
+      "remove_from_cart": 106,
+      "search": 415,
+      "view": 7280
+    },
+    {
+      "date": "2022-08-19 00:00:00+00:00",
+      "add_to_cart": 247,
+      "purchase": 62,
+      "remove_from_cart": 80,
+      "search": 338,
+      "view": 6538
+    },
+    {
+      "date": "2022-08-20 00:00:00+00:00",
+      "add_to_cart": 286,
+      "purchase": 68,
+      "remove_from_cart": 82,
+      "search": 423,
+      "view": 6362
+    },
+    {
+      "date": "2022-08-21 00:00:00+00:00",
+      "add_to_cart": 285,
+      "purchase": 91,
+      "remove_from_cart": 91,
+      "search": 662,
+      "view": 7938
+    },
+    {
+      "date": "2022-08-22 00:00:00+00:00",
+      "add_to_cart": 313,
+      "purchase": 119,
+      "remove_from_cart": 125,
+      "search": 448,
+      "view": 8126
+    },
+    {
+      "date": "2022-08-23 00:00:00+00:00",
+      "add_to_cart": 485,
+      "purchase": 114,
+      "remove_from_cart": 182,
+      "search": 660,
+      "view": 10229
+    },
+    {
+      "date": "2022-08-24 00:00:00+00:00",
+      "add_to_cart": 358,
+      "purchase": 85,
+      "remove_from_cart": 96,
+      "search": 626,
+      "view": 8770
+    },
+    {
+      "date": "2022-08-25 00:00:00+00:00",
+      "add_to_cart": 316,
+      "purchase": 96,
+      "remove_from_cart": 100,
+      "search": 481,
+      "view": 7742
+    },
+    {
+      "date": "2022-08-26 00:00:00+00:00",
+      "add_to_cart": 301,
+      "purchase": 46,
+      "remove_from_cart": 101,
+      "search": 434,
+      "view": 7242
+    },
+    {
+      "date": "2022-08-27 00:00:00+00:00",
+      "add_to_cart": 216,
+      "purchase": 69,
+      "remove_from_cart": 72,
+      "search": 378,
+      "view": 6933
+    },
+    {
+      "date": "2022-08-28 00:00:00+00:00",
+      "add_to_cart": 294,
+      "purchase": 78,
+      "remove_from_cart": 68,
+      "search": 631,
+      "view": 8866
+    },
+    {
+      "date": "2022-08-29 00:00:00+00:00",
+      "add_to_cart": 411,
+      "purchase": 100,
+      "remove_from_cart": 145,
+      "search": 852,
+      "view": 10035
+    },
+    {
+      "date": "2022-08-30 00:00:00+00:00",
+      "add_to_cart": 410,
+      "purchase": 99,
+      "remove_from_cart": 123,
+      "search": 542,
+      "view": 9173
+    },
+    {
+      "date": "2022-08-31 00:00:00+00:00",
+      "add_to_cart": 536,
+      "purchase": 101,
+      "remove_from_cart": 181,
+      "search": 585,
+      "view": 9556
+    },
+    {
+      "date": "2022-09-01 00:00:00+00:00",
+      "add_to_cart": 229,
+      "purchase": 70,
+      "remove_from_cart": 71,
+      "search": 435,
+      "view": 7928
+    },
+    {
+      "date": "2022-09-02 00:00:00+00:00",
+      "add_to_cart": 245,
+      "purchase": 55,
+      "remove_from_cart": 72,
+      "search": 349,
+      "view": 7021
+    },
+    {
+      "date": "2022-09-03 00:00:00+00:00",
+      "add_to_cart": 243,
+      "purchase": 52,
+      "remove_from_cart": 78,
+      "search": 454,
+      "view": 6350
+    },
+    {
+      "date": "2022-09-04 00:00:00+00:00",
+      "add_to_cart": 327,
+      "purchase": 87,
+      "remove_from_cart": 98,
+      "search": 586,
+      "view": 8515
+    },
+    {
+      "date": "2022-09-05 00:00:00+00:00",
+      "add_to_cart": 524,
+      "purchase": 139,
+      "remove_from_cart": 156,
+      "search": 699,
+      "view": 9190
+    },
+    {
+      "date": "2022-09-06 00:00:00+00:00",
+      "add_to_cart": 419,
+      "purchase": 108,
+      "remove_from_cart": 165,
+      "search": 613,
+      "view": 8570
+    },
+    {
+      "date": "2022-09-07 00:00:00+00:00",
+      "add_to_cart": 327,
+      "purchase": 106,
+      "remove_from_cart": 126,
+      "search": 462,
+      "view": 7805
+    },
+    {
+      "date": "2022-09-08 00:00:00+00:00",
+      "add_to_cart": 295,
+      "purchase": 65,
+      "remove_from_cart": 83,
+      "search": 471,
+      "view": 7660
+    },
+    {
+      "date": "2022-09-09 00:00:00+00:00",
+      "add_to_cart": 312,
+      "purchase": 79,
+      "remove_from_cart": 78,
+      "search": 379,
+      "view": 6495
+    },
+    {
+      "date": "2022-09-10 00:00:00+00:00",
+      "add_to_cart": 217,
+      "purchase": 58,
+      "remove_from_cart": 96,
+      "search": 323,
+      "view": 4856
+    },
+    {
+      "date": "2022-09-11 00:00:00+00:00",
+      "add_to_cart": 297,
+      "purchase": 84,
+      "remove_from_cart": 82,
+      "search": 492,
+      "view": 7095
+    },
+    {
+      "date": "2022-09-12 00:00:00+00:00",
+      "add_to_cart": 289,
+      "purchase": 90,
+      "remove_from_cart": 89,
+      "search": 456,
+      "view": 7013
+    },
+    {
+      "date": "2022-09-13 00:00:00+00:00",
+      "add_to_cart": 373,
+      "purchase": 112,
+      "remove_from_cart": 134,
+      "search": 715,
+      "view": 8148
+    },
+    {
+      "date": "2022-09-14 00:00:00+00:00",
+      "add_to_cart": 360,
+      "purchase": 102,
+      "remove_from_cart": 130,
+      "search": 580,
+      "view": 7593
+    },
+    {
+      "date": "2022-09-15 00:00:00+00:00",
+      "add_to_cart": 328,
+      "purchase": 106,
+      "remove_from_cart": 96,
+      "search": 443,
+      "view": 7727
+    },
+    {
+      "date": "2022-09-16 00:00:00+00:00",
+      "add_to_cart": 303,
+      "purchase": 55,
+      "remove_from_cart": 90,
+      "search": 389,
+      "view": 6372
+    },
+    {
+      "date": "2022-09-17 00:00:00+00:00",
+      "add_to_cart": 288,
+      "purchase": 105,
+      "remove_from_cart": 103,
+      "search": 409,
+      "view": 6321
+    },
+    {
+      "date": "2022-09-18 00:00:00+00:00",
+      "add_to_cart": 362,
+      "purchase": 77,
+      "remove_from_cart": 121,
+      "search": 633,
+      "view": 7203
+    },
+    {
+      "date": "2022-09-19 00:00:00+00:00",
+      "add_to_cart": 436,
+      "purchase": 125,
+      "remove_from_cart": 172,
+      "search": 599,
+      "view": 8426
+    },
+    {
+      "date": "2022-09-20 00:00:00+00:00",
+      "add_to_cart": 395,
+      "purchase": 103,
+      "remove_from_cart": 162,
+      "search": 570,
+      "view": 7620
+    },
+    {
+      "date": "2022-09-21 00:00:00+00:00",
+      "add_to_cart": 384,
+      "purchase": 112,
+      "remove_from_cart": 121,
+      "search": 590,
+      "view": 7289
+    },
+    {
+      "date": "2022-09-22 00:00:00+00:00",
+      "add_to_cart": 308,
+      "purchase": 58,
+      "remove_from_cart": 115,
+      "search": 645,
+      "view": 7135
+    },
+    {
+      "date": "2022-09-23 00:00:00+00:00",
+      "add_to_cart": 288,
+      "purchase": 59,
+      "remove_from_cart": 95,
+      "search": 492,
+      "view": 6422
+    },
+    {
+      "date": "2022-09-24 00:00:00+00:00",
+      "add_to_cart": 259,
+      "purchase": 66,
+      "remove_from_cart": 117,
+      "search": 525,
+      "view": 6983
+    },
+    {
+      "date": "2022-09-25 00:00:00+00:00",
+      "add_to_cart": 397,
+      "purchase": 70,
+      "remove_from_cart": 126,
+      "search": 727,
+      "view": 9211
+    },
+    {
+      "date": "2022-09-26 00:00:00+00:00",
+      "add_to_cart": 375,
+      "purchase": 128,
+      "remove_from_cart": 121,
+      "search": 506,
+      "view": 7733
+    },
+    {
+      "date": "2022-09-27 00:00:00+00:00",
+      "add_to_cart": 379,
+      "purchase": 92,
+      "remove_from_cart": 102,
+      "search": 622,
+      "view": 7958
+    },
+    {
+      "date": "2022-09-28 00:00:00+00:00",
+      "add_to_cart": 305,
+      "purchase": 86,
+      "remove_from_cart": 81,
+      "search": 467,
+      "view": 6601
+    },
+    {
+      "date": "2022-09-29 00:00:00+00:00",
+      "add_to_cart": 319,
+      "purchase": 80,
+      "remove_from_cart": 138,
+      "search": 554,
+      "view": 6531
+    },
+    {
+      "date": "2022-09-30 00:00:00+00:00",
+      "add_to_cart": 206,
+      "purchase": 42,
+      "remove_from_cart": 95,
+      "search": 286,
+      "view": 5195
+    },
+    {
+      "date": "2022-10-01 00:00:00+00:00",
+      "add_to_cart": 233,
+      "purchase": 57,
+      "remove_from_cart": 53,
+      "search": 374,
+      "view": 5798
+    },
+    {
+      "date": "2022-10-02 00:00:00+00:00",
+      "add_to_cart": 364,
+      "purchase": 77,
+      "remove_from_cart": 125,
+      "search": 785,
+      "view": 8208
+    },
+    {
+      "date": "2022-10-03 00:00:00+00:00",
+      "add_to_cart": 421,
+      "purchase": 77,
+      "remove_from_cart": 134,
+      "search": 612,
+      "view": 7472
+    },
+    {
+      "date": "2022-10-04 00:00:00+00:00",
+      "add_to_cart": 409,
+      "purchase": 120,
+      "remove_from_cart": 145,
+      "search": 586,
+      "view": 7880
+    },
+    {
+      "date": "2022-10-05 00:00:00+00:00",
+      "add_to_cart": 336,
+      "purchase": 107,
+      "remove_from_cart": 84,
+      "search": 636,
+      "view": 7619
+    },
+    {
+      "date": "2022-10-06 00:00:00+00:00",
+      "add_to_cart": 391,
+      "purchase": 84,
+      "remove_from_cart": 150,
+      "search": 475,
+      "view": 7133
+    },
+    {
+      "date": "2022-10-07 00:00:00+00:00",
+      "add_to_cart": 245,
+      "purchase": 74,
+      "remove_from_cart": 86,
+      "search": 361,
+      "view": 5794
+    },
+    {
+      "date": "2022-10-08 00:00:00+00:00",
+      "add_to_cart": 338,
+      "purchase": 91,
+      "remove_from_cart": 116,
+      "search": 515,
+      "view": 6969
+    },
+    {
+      "date": "2022-10-09 00:00:00+00:00",
+      "add_to_cart": 460,
+      "purchase": 91,
+      "remove_from_cart": 146,
+      "search": 698,
+      "view": 8715
+    },
+    {
+      "date": "2022-10-10 00:00:00+00:00",
+      "add_to_cart": 459,
+      "purchase": 145,
+      "remove_from_cart": 229,
+      "search": 668,
+      "view": 7945
+    },
+    {
+      "date": "2022-10-11 00:00:00+00:00",
+      "add_to_cart": 342,
+      "purchase": 100,
+      "remove_from_cart": 159,
+      "search": 557,
+      "view": 7593
+    },
+    {
+      "date": "2022-10-12 00:00:00+00:00",
+      "add_to_cart": 482,
+      "purchase": 152,
+      "remove_from_cart": 169,
+      "search": 710,
+      "view": 8441
+    },
+    {
+      "date": "2022-10-13 00:00:00+00:00",
+      "add_to_cart": 456,
+      "purchase": 108,
+      "remove_from_cart": 195,
+      "search": 631,
+      "view": 7956
+    },
+    {
+      "date": "2022-10-14 00:00:00+00:00",
+      "add_to_cart": 326,
+      "purchase": 75,
+      "remove_from_cart": 106,
+      "search": 579,
+      "view": 7064
+    },
+    {
+      "date": "2022-10-15 00:00:00+00:00",
+      "add_to_cart": 261,
+      "purchase": 60,
+      "remove_from_cart": 100,
+      "search": 461,
+      "view": 5259
+    },
+    {
+      "date": "2022-10-16 00:00:00+00:00",
+      "add_to_cart": 478,
+      "purchase": 90,
+      "remove_from_cart": 229,
+      "search": 603,
+      "view": 7976
+    },
+    {
+      "date": "2022-10-17 00:00:00+00:00",
+      "add_to_cart": 363,
+      "purchase": 85,
+      "remove_from_cart": 111,
+      "search": 563,
+      "view": 7662
+    },
+    {
+      "date": "2022-10-18 00:00:00+00:00",
+      "add_to_cart": 463,
+      "purchase": 116,
+      "remove_from_cart": 158,
+      "search": 767,
+      "view": 8359
+    },
+    {
+      "date": "2022-10-19 00:00:00+00:00",
+      "add_to_cart": 433,
+      "purchase": 194,
+      "remove_from_cart": 170,
+      "search": 713,
+      "view": 8649
+    },
+    {
+      "date": "2022-10-20 00:00:00+00:00",
+      "add_to_cart": 317,
+      "purchase": 70,
+      "remove_from_cart": 109,
+      "search": 519,
+      "view": 7641
+    },
+    {
+      "date": "2022-10-21 00:00:00+00:00",
+      "add_to_cart": 394,
+      "purchase": 72,
+      "remove_from_cart": 120,
+      "search": 689,
+      "view": 7554
+    },
+    {
+      "date": "2022-10-22 00:00:00+00:00",
+      "add_to_cart": 379,
+      "purchase": 82,
+      "remove_from_cart": 133,
+      "search": 521,
+      "view": 6556
+    },
+    {
+      "date": "2022-10-23 00:00:00+00:00",
+      "add_to_cart": 526,
+      "purchase": 129,
+      "remove_from_cart": 197,
+      "search": 980,
+      "view": 10849
+    },
+    {
+      "date": "2022-10-24 00:00:00+00:00",
+      "add_to_cart": 526,
+      "purchase": 121,
+      "remove_from_cart": 181,
+      "search": 611,
+      "view": 8727
+    },
+    {
+      "date": "2022-10-25 00:00:00+00:00",
+      "add_to_cart": 455,
+      "purchase": 103,
+      "remove_from_cart": 178,
+      "search": 533,
+      "view": 8734
+    },
+    {
+      "date": "2022-10-26 00:00:00+00:00",
+      "add_to_cart": 503,
+      "purchase": 109,
+      "remove_from_cart": 153,
+      "search": 755,
+      "view": 9522
+    },
+    {
+      "date": "2022-10-27 00:00:00+00:00",
+      "add_to_cart": 359,
+      "purchase": 81,
+      "remove_from_cart": 159,
+      "search": 611,
+      "view": 8485
+    },
+    {
+      "date": "2022-10-28 00:00:00+00:00",
+      "add_to_cart": 410,
+      "purchase": 94,
+      "remove_from_cart": 151,
+      "search": 549,
+      "view": 7603
+    },
+    {
+      "date": "2022-10-29 00:00:00+00:00",
+      "add_to_cart": 271,
+      "purchase": 41,
+      "remove_from_cart": 78,
+      "search": 435,
+      "view": 6998
+    },
+    {
+      "date": "2022-10-30 00:00:00+00:00",
+      "add_to_cart": 343,
+      "purchase": 89,
+      "remove_from_cart": 131,
+      "search": 658,
+      "view": 9296
+    },
+    {
+      "date": "2022-10-31 00:00:00+00:00",
+      "add_to_cart": 380,
+      "purchase": 106,
+      "remove_from_cart": 129,
+      "search": 588,
+      "view": 9746
+    },
+    {
+      "date": "2022-11-01 00:00:00+00:00",
+      "add_to_cart": 241,
+      "purchase": 39,
+      "remove_from_cart": 69,
+      "search": 404,
+      "view": 8773
+    },
+    {
+      "date": "2022-11-02 00:00:00+00:00",
+      "add_to_cart": 344,
+      "purchase": 86,
+      "remove_from_cart": 141,
+      "search": 656,
+      "view": 8834
+    },
+    {
+      "date": "2022-11-03 00:00:00+00:00",
+      "add_to_cart": 459,
+      "purchase": 53,
+      "remove_from_cart": 156,
+      "search": 648,
+      "view": 8937
+    },
+    {
+      "date": "2022-11-04 00:00:00+00:00",
+      "add_to_cart": 350,
+      "purchase": 45,
+      "remove_from_cart": 115,
+      "search": 589,
+      "view": 7687
+    },
+    {
+      "date": "2022-11-05 00:00:00+00:00",
+      "add_to_cart": 340,
+      "purchase": 59,
+      "remove_from_cart": 137,
+      "search": 537,
+      "view": 8462
+    },
+    {
+      "date": "2022-11-06 00:00:00+00:00",
+      "add_to_cart": 463,
+      "purchase": 100,
+      "remove_from_cart": 127,
+      "search": 783,
+      "view": 11258
+    },
+    {
+      "date": "2022-11-07 00:00:00+00:00",
+      "add_to_cart": 403,
+      "purchase": 109,
+      "remove_from_cart": 111,
+      "search": 661,
+      "view": 8926
+    },
+    {
+      "date": "2022-11-08 00:00:00+00:00",
+      "add_to_cart": 423,
+      "purchase": 85,
+      "remove_from_cart": 168,
+      "search": 652,
+      "view": 9172
+    },
+    {
+      "date": "2022-11-09 00:00:00+00:00",
+      "add_to_cart": 402,
+      "purchase": 110,
+      "remove_from_cart": 153,
+      "search": 667,
+      "view": 9047
+    }
+  ],
+  "activity_purchase": [
+    {
+      "activity_group": "low",
+      "count": 48752,
+      "sum": 1003,
+      "mean": 0.020573514932720707
+    },
+    {
+      "activity_group": "medium",
+      "count": 48751,
+      "sum": 790,
+      "mean": 0.01620479579906053
+    },
+    {
+      "activity_group": "high",
+      "count": 48752,
+      "sum": 4060,
+      "mean": 0.08327863472267805
+    }
+  ]
+}

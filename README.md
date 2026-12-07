@@ -5,7 +5,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20PyArrow-150458?logo=pandas&logoColor=white)](requirements.txt)
 [![Models](https://img.shields.io/badge/Models-Logistic%20%7C%20LightGBM-4F46E5)](requirements.txt)
-[![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](app/dashboard.py)
+[![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](dashboard.py)
 [![Tests](https://img.shields.io/badge/Pytest-12%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
 
 ## 项目简介
@@ -176,7 +176,7 @@ python -m pip install -r requirements.txt
 
 ```bash
 python run.py
-python -m streamlit run app/dashboard.py
+python -m streamlit run dashboard.py
 ```
 
 结果输出至 `reports/latest/`，包含 `growth_metrics.json`、`behavior_summary.json`、`sql_analysis.json`、`customers.parquet`、`retention.parquet`、`behavior_paths.parquet`、`behavior_trend.parquet` 与 `models/metrics.json`。
@@ -204,7 +204,7 @@ python -m pytest -q
 
 ```text
 ├── run.py                  # 主流程入口（输出至 reports/latest/）
-├── app/dashboard.py        # 4 页 Streamlit + Altair 运营看板
+├── dashboard.py            # 4 页 Streamlit + Altair 运营看板
 ├── src/
 │   ├── data/pipeline.py    # 统一事件契约与 Parquet 抽样加载
 │   ├── features/windows.py # 30 天观察窗口、7 天标签与防泄漏切分

@@ -164,10 +164,11 @@ def build_growth_report(
     retention = _retention_7d(events)
     behavior_trend, behavior_paths = _build_behavior_cache(events)
     from src.sql_analysis import run_sql_analysis
-    from src.statistics.analysis import behavior_summary, logistic_association
+    from src.statistics.analysis import behavior_summary, compare_add_to_cart, logistic_association
     behavior = behavior_summary(events)
     sql_summary = run_sql_analysis(events)
     regression = logistic_association(snapshots)
+    cart_stats = compare_add_to_cart(snapshots)
     progress(7, '完成统计与 SQL 分析')
 
     events.to_parquet(output / 'events.parquet', index=False)
@@ -178,6 +179,7 @@ def build_growth_report(
     behavior_paths.to_parquet(output / 'behavior_paths.parquet', index=False)
     (output / 'behavior_summary.json').write_text(json.dumps(behavior, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
     (output / 'sql_analysis.json').write_text(json.dumps(sql_summary, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
+    (output / 'cart_association.json').write_text(json.dumps(cart_stats, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
     selected_test = metrics['models'][metrics['selected_model']]['test']
     baseline_rate = selected_test.get('positive_rate')
     top_precision = selected_test.get('precision_at_10')

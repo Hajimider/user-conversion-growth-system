@@ -1,0 +1,1121 @@
+{
+  "feature_version": "conversion_features_v2",
+  "feature_columns": [
+    "view_count",
+    "search_count",
+    "add_to_cart_count",
+    "remove_from_cart_count",
+    "purchase_count",
+    "active_days",
+    "unique_items",
+    "days_since_last_event",
+    "recent_7d_views",
+    "recent_7d_searches",
+    "recent_7d_add_to_cart",
+    "recent_7d_remove_from_cart",
+    "recent_7d_purchases",
+    "recent_7d_activity_ratio",
+    "cart_to_view_ratio",
+    "purchase_to_view_ratio",
+    "net_add_to_cart"
+  ],
+  "split": {
+    "train_rows": 317303,
+    "valid_rows": 81103,
+    "test_rows": 120659,
+    "train_end": "2022-09-10 00:26:20+00:00",
+    "test_start": "2022-10-15 00:26:20+00:00"
+  },
+  "tree_backend": "LightGBM",
+  "models": {
+    "logistic": {
+      "validation": {
+        "n": 81103,
+        "positive_rate": 0.0035387100353871004,
+        "top_k_fraction": 0.1,
+        "top_k_n": 8110,
+        "roc_auc": 0.8325064524774133,
+        "pr_auc": 0.05726484036101477,
+        "precision_at_10": 0.02342786683107275,
+        "recall_at_10": 0.662020905923345,
+        "brier": 0.0035698356884564125,
+        "log_loss": 0.02063590330319532,
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0008450650948561218,
+            "fraction_positive": 0.0008630255208975466
+          },
+          {
+            "mean_predicted": 0.0010881587992102439,
+            "fraction_positive": 0.0009864364981504315
+          },
+          {
+            "mean_predicted": 0.0013988515871644883,
+            "fraction_positive": 0.0004932182490752158
+          },
+          {
+            "mean_predicted": 0.001787516298381606,
+            "fraction_positive": 0.0012330456226880395
+          },
+          {
+            "mean_predicted": 0.0022720571623209194,
+            "fraction_positive": 0.0013561829614104303
+          },
+          {
+            "mean_predicted": 0.002830251688724554,
+            "fraction_positive": 0.0011097410604192356
+          },
+          {
+            "mean_predicted": 0.0032429960553845825,
+            "fraction_positive": 0.0012330456226880395
+          },
+          {
+            "mean_predicted": 0.003723909467809208,
+            "fraction_positive": 0.0018495684340320592
+          },
+          {
+            "mean_predicted": 0.0045164481872218025,
+            "fraction_positive": 0.002836004932182491
+          },
+          {
+            "mean_predicted": 0.0162196252531456,
+            "fraction_positive": 0.02342497842436198
+          }
+        ],
+        "time_segments": [
+          {
+            "time_segment": "2022-09-22 00:00:00+00:00",
+            "n": 41057,
+            "positive_rate": 0.0032637552670677352,
+            "pr_auc": 0.06812075467543856,
+            "roc_auc": 0.8319120255332092,
+            "brier": 0.0032370655020413715
+          },
+          {
+            "time_segment": "2022-09-29 00:00:00+00:00",
+            "n": 40046,
+            "positive_rate": 0.0038206063027518356,
+            "pr_auc": 0.053665397900145864,
+            "roc_auc": 0.8329157129307826,
+            "brier": 0.003911006980062124
+          }
+        ]
+      },
+      "test": {
+        "n": 120659,
+        "positive_rate": 0.004259939167405664,
+        "top_k_fraction": 0.1,
+        "top_k_n": 12065,
+        "roc_auc": 0.8224826421640647,
+        "pr_auc": 0.06494184586235593,
+        "precision_at_10": 0.02652300041442188,
+        "recall_at_10": 0.622568093385214,
+        "brier": 0.004265650174627979,
+        "log_loss": 0.023989549063773836,
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0008553735444510091,
+            "fraction_positive": 0.0006630200563567048
+          },
+          {
+            "mean_predicted": 0.0011265679604037012,
+            "fraction_positive": 0.000994530084535057
+          },
+          {
+            "mean_predicted": 0.0014707601665188514,
+            "fraction_positive": 0.0013260401127134097
+          },
+          {
+            "mean_predicted": 0.0018765005850047128,
+            "fraction_positive": 0.0022376926902038788
+          },
+          {
+            "mean_predicted": 0.00239733133009401,
+            "fraction_positive": 0.0014917951268025858
+          },
+          {
+            "mean_predicted": 0.002938086985950151,
+            "fraction_positive": 0.0011603812681309574
+          },
+          {
+            "mean_predicted": 0.003341127040550913,
+            "fraction_positive": 0.0012431626056688214
+          },
+          {
+            "mean_predicted": 0.0038663234486385387,
+            "fraction_positive": 0.0022376926902038788
+          },
+          {
+            "mean_predicted": 0.004699792121283382,
+            "fraction_positive": 0.004724017901541522
+          },
+          {
+            "mean_predicted": 0.01932987533374659,
+            "fraction_positive": 0.026520802254268193
+          }
+        ],
+        "time_segments": [
+          {
+            "time_segment": "2022-10-13 00:00:00+00:00",
+            "n": 40083,
+            "positive_rate": 0.004016665419255046,
+            "pr_auc": 0.05776380623205901,
+            "roc_auc": 0.8213885866259081,
+            "brier": 0.004051494625545179
+          },
+          {
+            "time_segment": "2022-10-20 00:00:00+00:00",
+            "n": 39881,
+            "positive_rate": 0.00493969559439332,
+            "pr_auc": 0.06897800659785061,
+            "roc_auc": 0.8156142280360023,
+            "brier": 0.004946493650564738
+          },
+          {
+            "time_segment": "2022-10-27 00:00:00+00:00",
+            "n": 40695,
+            "positive_rate": 0.003833394765941762,
+            "pr_auc": 0.07751144891123508,
+            "roc_auc": 0.833251819552049,
+            "brier": 0.003809360168731726
+          }
+        ]
+      }
+    },
+    "tree": {
+      "validation": {
+        "n": 81103,
+        "positive_rate": 0.0035387100353871004,
+        "top_k_fraction": 0.1,
+        "top_k_n": 8110,
+        "roc_auc": 0.8787191422749281,
+        "pr_auc": 0.06283889319357966,
+        "precision_at_10": 0.02564734895191122,
+        "recall_at_10": 0.7247386759581882,
+        "brier": 0.0036200512349019447,
+        "log_loss": 0.019269772334693198,
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0006146260313022822,
+            "fraction_positive": 0.0007706704833204889
+          },
+          {
+            "mean_predicted": 0.0007659954356132322,
+            "fraction_positive": 0.00039472200293222057
+          },
+          {
+            "mean_predicted": 0.0008249702006517422,
+            "fraction_positive": 0.0005002501250625312
+          },
+          {
+            "mean_predicted": 0.0009965720032290085,
+            "fraction_positive": 0.0002492833104823632
+          },
+          {
+            "mean_predicted": 0.0010968164254272737,
+            "fraction_positive": 0.0005944596361907026
+          },
+          {
+            "mean_predicted": 0.001483121910964392,
+            "fraction_positive": 0.0019164430816404753
+          },
+          {
+            "mean_predicted": 0.0021680248718291824,
+            "fraction_positive": 0.002112588542313906
+          },
+          {
+            "mean_predicted": 0.003574952368653469,
+            "fraction_positive": 0.002922490470139771
+          },
+          {
+            "mean_predicted": 0.024820682571291774,
+            "fraction_positive": 0.025644186906669954
+          }
+        ],
+        "time_segments": [
+          {
+            "time_segment": "2022-09-22 00:00:00+00:00",
+            "n": 41057,
+            "positive_rate": 0.0032637552670677352,
+            "pr_auc": 0.056187030678364544,
+            "roc_auc": 0.8877510585041218,
+            "brier": 0.003411110315749502
+          },
+          {
+            "time_segment": "2022-09-29 00:00:00+00:00",
+            "n": 40046,
+            "positive_rate": 0.0038206063027518356,
+            "pr_auc": 0.07624481954838412,
+            "roc_auc": 0.8706966789757372,
+            "brier": 0.0038342670696330503
+          }
+        ]
+      },
+      "test": {
+        "n": 120659,
+        "positive_rate": 0.004259939167405664,
+        "top_k_fraction": 0.1,
+        "top_k_n": 12065,
+        "roc_auc": 0.8564374062922996,
+        "pr_auc": 0.05213701999953538,
+        "precision_at_10": 0.028760878574388728,
+        "recall_at_10": 0.6750972762645915,
+        "brier": 0.004632803401852045,
+        "log_loss": 0.024435579773776906,
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0006156247027862026,
+            "fraction_positive": 0.0008744733285634788
+          },
+          {
+            "mean_predicted": 0.0007655984691588832,
+            "fraction_positive": 0.0005250191833932393
+          },
+          {
+            "mean_predicted": 0.0008500517442682218,
+            "fraction_positive": 0.0010008188517878264
+          },
+          {
+            "mean_predicted": 0.0010083315832089114,
+            "fraction_positive": 0.0007296902870115129
+          },
+          {
+            "mean_predicted": 0.0011476281710195008,
+            "fraction_positive": 0.0017815207709126245
+          },
+          {
+            "mean_predicted": 0.001609785839823527,
+            "fraction_positive": 0.001854539590388647
+          },
+          {
+            "mean_predicted": 0.002292565949972291,
+            "fraction_positive": 0.0023293316609926534
+          },
+          {
+            "mean_predicted": 0.003845184543999534,
+            "fraction_positive": 0.004327563249001331
+          },
+          {
+            "mean_predicted": 0.0316509265494546,
+            "fraction_positive": 0.028760878574388728
+          }
+        ],
+        "time_segments": [
+          {
+            "time_segment": "2022-10-13 00:00:00+00:00",
+            "n": 40083,
+            "positive_rate": 0.004016665419255046,
+            "pr_auc": 0.05120192070458455,
+            "roc_auc": 0.8634869050549192,
+            "brier": 0.004353101745783631
+          },
+          {
+            "time_segment": "2022-10-20 00:00:00+00:00",
+            "n": 39881,
+            "positive_rate": 0.00493969559439332,
+            "pr_auc": 0.058272963705073094,
+            "roc_auc": 0.8508297402269811,
+            "brier": 0.00532394318291869
+          },
+          {
+            "time_segment": "2022-10-27 00:00:00+00:00",
+            "n": 40695,
+            "positive_rate": 0.003833394765941762,
+            "pr_auc": 0.056383071921478206,
+            "roc_auc": 0.8565324243004995,
+            "brier": 0.004230983420809443
+          }
+        ]
+      }
+    }
+  },
+  "artifacts": {
+    "logistic": {
+      "path": "logistic.joblib",
+      "model_fingerprint": "a8bedd61709ee7f88bd22382b3604e779cf70043c0b72ddbede171c207fe2b48",
+      "feature_version": "conversion_features_v2"
+    },
+    "tree": {
+      "path": "tree.joblib",
+      "model_fingerprint": "8a432fa9e10b34d5d941a6d6042421dc5d8482d0d06bd4004bccbab22b08ebb8",
+      "feature_version": "conversion_features_v2"
+    }
+  },
+  "rolling_validation": {
+    "evaluation_scope": "仅使用训练与验证开发期，按时间扩展训练窗口；最终测试集未参与，窗口结果不参与模型选择，也不代表跨月泛化。",
+    "status": "completed",
+    "windows": [
+      {
+        "window": "窗口 1",
+        "train_start": "2022-07-23 00:26:20+00:00",
+        "train_end": "2022-08-13 00:26:20+00:00",
+        "training_rows": 157412,
+        "evaluation_start": "2022-08-27 00:26:20+00:00",
+        "evaluation_end": "2022-09-03 00:26:20+00:00",
+        "evaluation_rows": 79140,
+        "models": {
+          "logistic": {
+            "status": "完成",
+            "metrics": {
+              "n": 79140,
+              "positive_rate": 0.003740207227697751,
+              "top_k_fraction": 0.1,
+              "top_k_n": 7914,
+              "roc_auc": 0.792708587570118,
+              "pr_auc": 0.0427603550266877,
+              "precision_at_10": 0.020343694718220874,
+              "recall_at_10": 0.543918918918919,
+              "brier": 0.003806589469533538,
+              "log_loss": 0.02221118587190694,
+              "calibration_curve": [
+                {
+                  "mean_predicted": 0.0006640530889922155,
+                  "fraction_positive": 0.00025271670457417233
+                },
+                {
+                  "mean_predicted": 0.0009191971066180425,
+                  "fraction_positive": 0.0016426585797321203
+                },
+                {
+                  "mean_predicted": 0.0012339993366120964,
+                  "fraction_positive": 0.0017687934301958306
+                },
+                {
+                  "mean_predicted": 0.0016646315824144437,
+                  "fraction_positive": 0.0015164918488563123
+                },
+                {
+                  "mean_predicted": 0.0021518842994326776,
+                  "fraction_positive": 0.0012635835228708618
+                },
+                {
+                  "mean_predicted": 0.0026684548440063073,
+                  "fraction_positive": 0.0010108668182966893
+                },
+                {
+                  "mean_predicted": 0.0030577704502053166,
+                  "fraction_positive": 0.0024008086934546374
+                },
+                {
+                  "mean_predicted": 0.0035243738300969013,
+                  "fraction_positive": 0.002274450341167551
+                },
+                {
+                  "mean_predicted": 0.004230304349800024,
+                  "fraction_positive": 0.004927975739196361
+                },
+                {
+                  "mean_predicted": 0.014726942904671183,
+                  "fraction_positive": 0.020343694718220874
+                }
+              ],
+              "time_segments": [
+                {
+                  "time_segment": "2022-08-25 00:00:00+00:00",
+                  "n": 39083,
+                  "positive_rate": 0.0035053603868689712,
+                  "pr_auc": 0.05229577739454757,
+                  "roc_auc": 0.8049533117350207,
+                  "brier": 0.003573832186342087
+                },
+                {
+                  "time_segment": "2022-09-01 00:00:00+00:00",
+                  "n": 40057,
+                  "positive_rate": 0.00396934368524852,
+                  "pr_auc": 0.036810531962122604,
+                  "roc_auc": 0.7812320000907976,
+                  "brier": 0.004033687177773583
+                }
+              ]
+            }
+          },
+          "tree": {
+            "status": "完成",
+            "metrics": {
+              "n": 79140,
+              "positive_rate": 0.003740207227697751,
+              "top_k_fraction": 0.1,
+              "top_k_n": 7914,
+              "roc_auc": 0.8003648497820532,
+              "pr_auc": 0.04018854971482536,
+              "precision_at_10": 0.020722769775082132,
+              "recall_at_10": 0.5540540540540541,
+              "brier": 0.003913696504989841,
+              "log_loss": 0.022615390570969972,
+              "calibration_curve": [
+                {
+                  "mean_predicted": 0.0003727428793435856,
+                  "fraction_positive": 0.001977750309023486
+                },
+                {
+                  "mean_predicted": 0.0005704941805435691,
+                  "fraction_positive": 0.0007491571981520789
+                },
+                {
+                  "mean_predicted": 0.0005894062572562555,
+                  "fraction_positive": 0.000652145558888744
+                },
+                {
+                  "mean_predicted": 0.0007261563956496087,
+                  "fraction_positive": 0.0008865248226950354
+                },
+                {
+                  "mean_predicted": 0.0008869698810077126,
+                  "fraction_positive": 0.0009633911368015414
+                },
+                {
+                  "mean_predicted": 0.0009389234480218179,
+                  "fraction_positive": 0.0009169264624977076
+                },
+                {
+                  "mean_predicted": 0.0010805262161568629,
+                  "fraction_positive": 0.002369963826867906
+                },
+                {
+                  "mean_predicted": 0.0017585854365326046,
+                  "fraction_positive": 0.003506574827802129
+                },
+                {
+                  "mean_predicted": 0.003020590739865281,
+                  "fraction_positive": 0.0046559751681324365
+                },
+                {
+                  "mean_predicted": 0.02224445348333332,
+                  "fraction_positive": 0.02073062823916066
+                }
+              ],
+              "time_segments": [
+                {
+                  "time_segment": "2022-08-25 00:00:00+00:00",
+                  "n": 39083,
+                  "positive_rate": 0.0035053603868689712,
+                  "pr_auc": 0.04461454131802785,
+                  "roc_auc": 0.812868257415002,
+                  "brier": 0.003635057396830681
+                },
+                {
+                  "time_segment": "2022-09-01 00:00:00+00:00",
+                  "n": 40057,
+                  "positive_rate": 0.00396934368524852,
+                  "pr_auc": 0.04225773544994172,
+                  "roc_auc": 0.7891578714400966,
+                  "brier": 0.004185560405536174
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "window": "窗口 2",
+        "train_start": "2022-07-23 00:26:20+00:00",
+        "train_end": "2022-08-27 00:26:20+00:00",
+        "training_rows": 235073,
+        "evaluation_start": "2022-09-10 00:26:20+00:00",
+        "evaluation_end": "2022-09-24 00:26:20+00:00",
+        "evaluation_rows": 83230,
+        "models": {
+          "logistic": {
+            "status": "完成",
+            "metrics": {
+              "n": 83230,
+              "positive_rate": 0.0035684248468100446,
+              "top_k_fraction": 0.1,
+              "top_k_n": 8323,
+              "roc_auc": 0.8085755890489832,
+              "pr_auc": 0.054719823173232464,
+              "precision_at_10": 0.021867115222876366,
+              "recall_at_10": 0.6127946127946128,
+              "brier": 0.0036319103773182703,
+              "log_loss": 0.02102261203606218,
+              "calibration_curve": [
+                {
+                  "mean_predicted": 0.0007937376294415525,
+                  "fraction_positive": 0.0008410428931875525
+                },
+                {
+                  "mean_predicted": 0.001030589569973305,
+                  "fraction_positive": 0.0009611918779286315
+                },
+                {
+                  "mean_predicted": 0.0013297821776563456,
+                  "fraction_positive": 0.0010813408626697105
+                },
+                {
+                  "mean_predicted": 0.001689676095267088,
+                  "fraction_positive": 0.0018022347711161841
+                },
+                {
+                  "mean_predicted": 0.0021361430537207896,
+                  "fraction_positive": 0.0015619368016340262
+                },
+                {
+                  "mean_predicted": 0.0026626876441118476,
+                  "fraction_positive": 0.0013216388321518682
+                },
+                {
+                  "mean_predicted": 0.0030769421273313447,
+                  "fraction_positive": 0.0008410428931875525
+                },
+                {
+                  "mean_predicted": 0.0035452778879204974,
+                  "fraction_positive": 0.002042532740598342
+                },
+                {
+                  "mean_predicted": 0.004293927692639435,
+                  "fraction_positive": 0.00336417157275021
+                },
+                {
+                  "mean_predicted": 0.015754837053438,
+                  "fraction_positive": 0.021867115222876366
+                }
+              ],
+              "time_segments": [
+                {
+                  "time_segment": "2022-09-08 00:00:00+00:00",
+                  "n": 42173,
+                  "positive_rate": 0.0038650321295615677,
+                  "pr_auc": 0.05174895435433068,
+                  "roc_auc": 0.788391750138369,
+                  "brier": 0.003992892991738201
+                },
+                {
+                  "time_segment": "2022-09-22 00:00:00+00:00",
+                  "n": 41057,
+                  "positive_rate": 0.0032637552670677352,
+                  "pr_auc": 0.06611223062422977,
+                  "roc_auc": 0.8331059313796825,
+                  "brier": 0.0032611156334760093
+                }
+              ]
+            }
+          },
+          "tree": {
+            "status": "完成",
+            "metrics": {
+              "n": 83230,
+              "positive_rate": 0.0035684248468100446,
+              "top_k_fraction": 0.1,
+              "top_k_n": 8323,
+              "roc_auc": 0.8534456904707588,
+              "pr_auc": 0.05777398152892385,
+              "precision_at_10": 0.024029796948215786,
+              "recall_at_10": 0.6734006734006734,
+              "brier": 0.0037493895041177776,
+              "log_loss": 0.02042876090586831,
+              "calibration_curve": [
+                {
+                  "mean_predicted": 0.0005932359858416811,
+                  "fraction_positive": 0.0008409418548774628
+                },
+                {
+                  "mean_predicted": 0.0007466803964744657,
+                  "fraction_positive": 0.0007175316909830184
+                },
+                {
+                  "mean_predicted": 0.0007953659793225341,
+                  "fraction_positive": 0.00048163756773028296
+                },
+                {
+                  "mean_predicted": 0.0009067662955251393,
+                  "fraction_positive": 0.0007838745800671892
+                },
+                {
+                  "mean_predicted": 0.0009677365396386484,
+                  "fraction_positive": 0.000126598303582732
+                },
+                {
+                  "mean_predicted": 0.0010598619618944977,
+                  "fraction_positive": 0.0012266176019625882
+                },
+                {
+                  "mean_predicted": 0.0013460427545265584,
+                  "fraction_positive": 0.0016281823564239194
+                },
+                {
+                  "mean_predicted": 0.0018677659739342962,
+                  "fraction_positive": 0.0031603257566549165
+                },
+                {
+                  "mean_predicted": 0.003199196934198186,
+                  "fraction_positive": 0.0027640908544646074
+                },
+                {
+                  "mean_predicted": 0.02483892131262169,
+                  "fraction_positive": 0.024029796948215786
+                }
+              ],
+              "time_segments": [
+                {
+                  "time_segment": "2022-09-08 00:00:00+00:00",
+                  "n": 42173,
+                  "positive_rate": 0.0038650321295615677,
+                  "pr_auc": 0.06710669333883168,
+                  "roc_auc": 0.8440409309498322,
+                  "brier": 0.003981122665432651
+                },
+                {
+                  "time_segment": "2022-09-22 00:00:00+00:00",
+                  "n": 41057,
+                  "positive_rate": 0.0032637552670677352,
+                  "pr_auc": 0.04913384091012419,
+                  "roc_auc": 0.865610642630262,
+                  "brier": 0.0035113574362089653
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "window": "窗口 3",
+        "train_start": "2022-07-23 00:26:20+00:00",
+        "train_end": "2022-09-10 00:26:20+00:00",
+        "training_rows": 317303,
+        "evaluation_start": "2022-10-01 00:26:20+00:00",
+        "evaluation_end": "2022-10-01 00:26:20+00:00",
+        "evaluation_rows": 40046,
+        "models": {
+          "logistic": {
+            "status": "完成",
+            "metrics": {
+              "n": 40046,
+              "positive_rate": 0.0038206063027518356,
+              "top_k_fraction": 0.1,
+              "top_k_n": 4004,
+              "roc_auc": 0.8329157129307826,
+              "pr_auc": 0.053665397900145864,
+              "precision_at_10": 0.024975024975024976,
+              "recall_at_10": 0.6535947712418301,
+              "brier": 0.003911006997946604,
+              "log_loss": 0.022308660631171557,
+              "calibration_curve": [
+                {
+                  "mean_predicted": 0.0008457682615204104,
+                  "fraction_positive": 0.0009987515605493133
+                },
+                {
+                  "mean_predicted": 0.0010962829117211622,
+                  "fraction_positive": 0.0012484394506866417
+                },
+                {
+                  "mean_predicted": 0.0014258991031501707,
+                  "fraction_positive": 0.0
+                },
+                {
+                  "mean_predicted": 0.0018285387800774046,
+                  "fraction_positive": 0.0017478152309612985
+                },
+                {
+                  "mean_predicted": 0.0023175876781506184,
+                  "fraction_positive": 0.0012487512487512488
+                },
+                {
+                  "mean_predicted": 0.002854686975959773,
+                  "fraction_positive": 0.0009987515605493133
+                },
+                {
+                  "mean_predicted": 0.0032548502859316977,
+                  "fraction_positive": 0.0014985014985014985
+                },
+                {
+                  "mean_predicted": 0.003732618349207883,
+                  "fraction_positive": 0.0019975031210986267
+                },
+                {
+                  "mean_predicted": 0.004530716396998119,
+                  "fraction_positive": 0.0034965034965034965
+                },
+                {
+                  "mean_predicted": 0.016437574572083655,
+                  "fraction_positive": 0.024968789013732832
+                }
+              ],
+              "time_segments": [
+                {
+                  "time_segment": "2022-09-29 00:00:00+00:00",
+                  "n": 40046,
+                  "positive_rate": 0.0038206063027518356,
+                  "pr_auc": 0.053665397900145864,
+                  "roc_auc": 0.8329157129307826,
+                  "brier": 0.003911006997946604
+                }
+              ]
+            }
+          },
+          "tree": {
+            "status": "完成",
+            "metrics": {
+              "n": 40046,
+              "positive_rate": 0.0038206063027518356,
+              "top_k_fraction": 0.1,
+              "top_k_n": 4004,
+              "roc_auc": 0.8713421146665369,
+              "pr_auc": 0.08583749431112134,
+              "precision_at_10": 0.027722277722277724,
+              "recall_at_10": 0.7254901960784313,
+              "brier": 0.003901495062661702,
+              "log_loss": 0.02078114503032656,
+              "calibration_curve": [
+                {
+                  "mean_predicted": 0.0006103591041727965,
+                  "fraction_positive": 0.0009060022650056625
+                },
+                {
+                  "mean_predicted": 0.0007486260097146882,
+                  "fraction_positive": 0.0006899724011039559
+                },
+                {
+                  "mean_predicted": 0.0007728652327728457,
+                  "fraction_positive": 0.0002858776443682104
+                },
+                {
+                  "mean_predicted": 0.0008099365886771729,
+                  "fraction_positive": 0.0005317734645041213
+                },
+                {
+                  "mean_predicted": 0.0009952432736734817,
+                  "fraction_positive": 0.0004972650422675286
+                },
+                {
+                  "mean_predicted": 0.0011152553322352316,
+                  "fraction_positive": 0.0006923609508423724
+                },
+                {
+                  "mean_predicted": 0.0014955821495968023,
+                  "fraction_positive": 0.001363884342607747
+                },
+                {
+                  "mean_predicted": 0.002157189715709598,
+                  "fraction_positive": 0.002253380070105158
+                },
+                {
+                  "mean_predicted": 0.0035586251835716645,
+                  "fraction_positive": 0.0034869240348692405
+                },
+                {
+                  "mean_predicted": 0.02850697079719687,
+                  "fraction_positive": 0.02754131196795193
+                }
+              ],
+              "time_segments": [
+                {
+                  "time_segment": "2022-09-29 00:00:00+00:00",
+                  "n": 40046,
+                  "positive_rate": 0.0038206063027518356,
+                  "pr_auc": 0.08583749431112134,
+                  "roc_auc": 0.8713421146665369,
+                  "brier": 0.003901495062661702
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "selection_status": "validation_pr_auc",
+  "selection_note": "模型按验证集 PR-AUC 选择。",
+  "feature_ablation": {
+    "base_frequency": {
+      "feature_columns": [
+        "view_count",
+        "search_count",
+        "add_to_cart_count",
+        "remove_from_cart_count",
+        "purchase_count",
+        "active_days",
+        "unique_items",
+        "days_since_last_event"
+      ],
+      "test": {
+        "n": 120659,
+        "positive_rate": 0.004259939167405664,
+        "top_k_fraction": 0.1,
+        "top_k_n": 12065,
+        "roc_auc": 0.8115249359034875,
+        "pr_auc": 0.06626530345569814,
+        "precision_at_10": 0.026108578532946538,
+        "recall_at_10": 0.6128404669260701,
+        "brier": 0.004234859535801546,
+        "log_loss": 0.024176952715243134,
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.000902239742733623,
+            "fraction_positive": 0.0006630200563567048
+          },
+          {
+            "mean_predicted": 0.0011620593619382628,
+            "fraction_positive": 0.0010774075915796454
+          },
+          {
+            "mean_predicted": 0.001488178645106828,
+            "fraction_positive": 0.0018233051549809381
+          },
+          {
+            "mean_predicted": 0.001866101066584683,
+            "fraction_positive": 0.001989060169070114
+          },
+          {
+            "mean_predicted": 0.0023446568976645296,
+            "fraction_positive": 0.001657550140891762
+          },
+          {
+            "mean_predicted": 0.0028976420183583836,
+            "fraction_positive": 0.0008288437629506838
+          },
+          {
+            "mean_predicted": 0.0035557059837284435,
+            "fraction_positive": 0.00174042764793635
+          },
+          {
+            "mean_predicted": 0.004293418562336729,
+            "fraction_positive": 0.0030664677606497596
+          },
+          {
+            "mean_predicted": 0.005086818768457854,
+            "fraction_positive": 0.0036466103099618763
+          },
+          {
+            "mean_predicted": 0.016548140193846907,
+            "fraction_positive": 0.026106414719045252
+          }
+        ],
+        "time_segments": [
+          {
+            "time_segment": "2022-10-13 00:00:00+00:00",
+            "n": 40083,
+            "positive_rate": 0.004016665419255046,
+            "pr_auc": 0.05816100870277842,
+            "roc_auc": 0.8086651734858128,
+            "brier": 0.004011277554151114
+          },
+          {
+            "time_segment": "2022-10-20 00:00:00+00:00",
+            "n": 39881,
+            "positive_rate": 0.00493969559439332,
+            "pr_auc": 0.06647759003403464,
+            "roc_auc": 0.80823793501658,
+            "brier": 0.004943586077496459
+          },
+          {
+            "time_segment": "2022-10-27 00:00:00+00:00",
+            "n": 40695,
+            "positive_rate": 0.003833394765941762,
+            "pr_auc": 0.08447328530527085,
+            "roc_auc": 0.8197195831048417,
+            "brier": 0.003760528865231683
+          }
+        ]
+      }
+    },
+    "plus_recent_cart_ratio": {
+      "feature_columns": [
+        "view_count",
+        "search_count",
+        "add_to_cart_count",
+        "remove_from_cart_count",
+        "purchase_count",
+        "active_days",
+        "unique_items",
+        "days_since_last_event",
+        "recent_7d_cart_view_ratio"
+      ],
+      "test": {
+        "n": 120659,
+        "positive_rate": 0.004259939167405664,
+        "top_k_fraction": 0.1,
+        "top_k_n": 12065,
+        "roc_auc": 0.8123681129141458,
+        "pr_auc": 0.06636068625680039,
+        "precision_at_10": 0.026108578532946538,
+        "recall_at_10": 0.6128404669260701,
+        "brier": 0.004239348716401516,
+        "log_loss": 0.024147915807526142,
+        "calibration_curve": [
+          {
+            "mean_predicted": 0.0009124019080832129,
+            "fraction_positive": 0.0006630200563567048
+          },
+          {
+            "mean_predicted": 0.0011707241127116535,
+            "fraction_positive": 0.0010774075915796454
+          },
+          {
+            "mean_predicted": 0.0014938563892697558,
+            "fraction_positive": 0.0018233051549809381
+          },
+          {
+            "mean_predicted": 0.0018668758856166966,
+            "fraction_positive": 0.001989060169070114
+          },
+          {
+            "mean_predicted": 0.002337800252509282,
+            "fraction_positive": 0.001657550140891762
+          },
+          {
+            "mean_predicted": 0.0028796708385870427,
+            "fraction_positive": 0.0008288437629506838
+          },
+          {
+            "mean_predicted": 0.0035246321251233676,
+            "fraction_positive": 0.001657550140891762
+          },
+          {
+            "mean_predicted": 0.004253976768220682,
+            "fraction_positive": 0.0030664677606497596
+          },
+          {
+            "mean_predicted": 0.005045941420549043,
+            "fraction_positive": 0.0037294878170064643
+          },
+          {
+            "mean_predicted": 0.01677944057095615,
+            "fraction_positive": 0.026106414719045252
+          }
+        ],
+        "time_segments": [
+          {
+            "time_segment": "2022-10-13 00:00:00+00:00",
+            "n": 40083,
+            "positive_rate": 0.004016665419255046,
+            "pr_auc": 0.05993318795583208,
+            "roc_auc": 0.8096767734349062,
+            "brier": 0.004011892262902301
+          },
+          {
+            "time_segment": "2022-10-20 00:00:00+00:00",
+            "n": 39881,
+            "positive_rate": 0.00493969559439332,
+            "pr_auc": 0.06621474122801792,
+            "roc_auc": 0.8090874123852546,
+            "brier": 0.004949633101149179
+          },
+          {
+            "time_segment": "2022-10-27 00:00:00+00:00",
+            "n": 40695,
+            "positive_rate": 0.003833394765941762,
+            "pr_auc": 0.08405012812733348,
+            "roc_auc": 0.8203903521838103,
+            "brier": 0.0037673075682871904
+          }
+        ]
+      }
+    }
+  },
+  "selected_model": "tree",
+  "stability": {
+    "evaluation_scope": "最终测试集，仅用于报告，不参与选模",
+    "segments": [
+      {
+        "维度": "日期",
+        "分组": "2022-10-15",
+        "n": 40083,
+        "positive_rate": 0.004016665419255046,
+        "pr_auc": 0.05120192070458455,
+        "roc_auc": 0.8634869050549192,
+        "precision_at_10": 0.027694610778443114,
+        "recall_at_10": 0.6894409937888198,
+        "brier": 0.004353101745783631
+      },
+      {
+        "维度": "日期",
+        "分组": "2022-10-22",
+        "n": 39881,
+        "positive_rate": 0.00493969559439332,
+        "pr_auc": 0.058272963705073094,
+        "roc_auc": 0.8508297402269811,
+        "precision_at_10": 0.03284854563691073,
+        "recall_at_10": 0.6649746192893401,
+        "brier": 0.00532394318291869
+      },
+      {
+        "维度": "日期",
+        "分组": "2022-10-29",
+        "n": 40695,
+        "positive_rate": 0.003833394765941762,
+        "pr_auc": 0.056383071921478206,
+        "roc_auc": 0.8565324243004995,
+        "precision_at_10": 0.025313344802162692,
+        "recall_at_10": 0.6602564102564102,
+        "brier": 0.004230983420809443
+      }
+    ]
+  },
+  "explanation": {
+    "method": "SHAP",
+    "feature_version": "conversion_features_v2",
+    "model_name": "tree",
+    "model_fingerprint": "8a432fa9e10b34d5d941a6d6042421dc5d8482d0d06bd4004bccbab22b08ebb8",
+    "global_importance": [
+      {
+        "feature": "unique_items",
+        "importance": 0.23678791647625638
+      },
+      {
+        "feature": "active_days",
+        "importance": 0.20849394613183111
+      },
+      {
+        "feature": "days_since_last_event",
+        "importance": 0.142406007483881
+      },
+      {
+        "feature": "view_count",
+        "importance": 0.12930878626987113
+      },
+      {
+        "feature": "purchase_to_view_ratio",
+        "importance": 0.08672888361506624
+      },
+      {
+        "feature": "purchase_count",
+        "importance": 0.055848587791947714
+      },
+      {
+        "feature": "search_count",
+        "importance": 0.027210687872720896
+      },
+      {
+        "feature": "recent_7d_activity_ratio",
+        "importance": 0.02001469779242763
+      },
+      {
+        "feature": "cart_to_view_ratio",
+        "importance": 0.016643220038409356
+      },
+      {
+        "feature": "recent_7d_views",
+        "importance": 0.01087486433740704
+      },
+      {
+        "feature": "recent_7d_searches",
+        "importance": 0.010020697709359231
+      },
+      {
+        "feature": "net_add_to_cart",
+        "importance": 0.005178308953111993
+      },
+      {
+        "feature": "add_to_cart_count",
+        "importance": 0.0035168348144739847
+      },
+      {
+        "feature": "recent_7d_purchases",
+        "importance": 0.003300987513695151
+      },
+      {
+        "feature": "recent_7d_add_to_cart",
+        "importance": 0.0009634534694254385
+      },
+      {
+        "feature": "remove_from_cart_count",
+        "importance": 0.00019478691052645446
+      },
+      {
+        "feature": "recent_7d_remove_from_cart",
+        "importance": 0.0
+      }
+    ]
+  }
+}

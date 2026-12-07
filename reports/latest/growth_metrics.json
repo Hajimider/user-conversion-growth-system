@@ -1,0 +1,3773 @@
+{
+  "source": "Synerise RecSys Challenge 2025",
+  "event_range": [
+    "2022-06-23T00:26:20+00:00",
+    "2022-11-09T23:58:10+00:00"
+  ],
+  "rows": 1186904,
+  "users": 146255,
+  "event_counts": {
+    "view": 1042109,
+    "search": 73588,
+    "add_to_cart": 44646,
+    "remove_from_cart": 14890,
+    "purchase": 11671
+  },
+  "snapshot_count": 600246,
+  "train_cutoff_end": "2022-09-10T00:26:20+00:00",
+  "validation_cutoff_start": "2022-09-24T00:26:20+00:00",
+  "test_cutoff_start": "2022-10-15T00:26:20+00:00",
+  "business_summary": {
+    "test_rows": 120659,
+    "baseline_positive_rate": 0.004259939167405664,
+    "top_k_fraction": 0.1,
+    "top_k_precision": 0.028760878574388728,
+    "top_k_recall": 0.6750972762645915,
+    "lift_at_10": 6.75147635779605
+  },
+  "segment_counts": {
+    "浅层浏览访客": 35379,
+    "高意向加购待转化": 2691,
+    "沉睡客户": 997,
+    "待唤醒": 782,
+    "稳健回购": 763,
+    "高频复购": 67,
+    "其他行为待转化": 16
+  },
+  "priority_counts": {
+    "低频培育": 20304,
+    "持续观察": 16325,
+    "优先触达": 4066
+  },
+  "behavior": {
+    "funnel": {
+      "view": 1042109,
+      "search": 73588,
+      "add_to_cart": 44646,
+      "purchase": 11671
+    },
+    "daily_trend": [
+      {
+        "date": "2022-06-23 00:00:00+00:00",
+        "add_to_cart": 201,
+        "purchase": 52,
+        "remove_from_cart": 57,
+        "search": 297,
+        "view": 5025
+      },
+      {
+        "date": "2022-06-24 00:00:00+00:00",
+        "add_to_cart": 146,
+        "purchase": 54,
+        "remove_from_cart": 28,
+        "search": 233,
+        "view": 4198
+      },
+      {
+        "date": "2022-06-25 00:00:00+00:00",
+        "add_to_cart": 128,
+        "purchase": 61,
+        "remove_from_cart": 57,
+        "search": 180,
+        "view": 3910
+      },
+      {
+        "date": "2022-06-26 00:00:00+00:00",
+        "add_to_cart": 175,
+        "purchase": 67,
+        "remove_from_cart": 49,
+        "search": 430,
+        "view": 5006
+      },
+      {
+        "date": "2022-06-27 00:00:00+00:00",
+        "add_to_cart": 188,
+        "purchase": 70,
+        "remove_from_cart": 46,
+        "search": 347,
+        "view": 5365
+      },
+      {
+        "date": "2022-06-28 00:00:00+00:00",
+        "add_to_cart": 203,
+        "purchase": 69,
+        "remove_from_cart": 67,
+        "search": 414,
+        "view": 5505
+      },
+      {
+        "date": "2022-06-29 00:00:00+00:00",
+        "add_to_cart": 200,
+        "purchase": 55,
+        "remove_from_cart": 59,
+        "search": 294,
+        "view": 5624
+      },
+      {
+        "date": "2022-06-30 00:00:00+00:00",
+        "add_to_cart": 239,
+        "purchase": 57,
+        "remove_from_cart": 63,
+        "search": 582,
+        "view": 6155
+      },
+      {
+        "date": "2022-07-01 00:00:00+00:00",
+        "add_to_cart": 241,
+        "purchase": 73,
+        "remove_from_cart": 90,
+        "search": 351,
+        "view": 5672
+      },
+      {
+        "date": "2022-07-02 00:00:00+00:00",
+        "add_to_cart": 224,
+        "purchase": 42,
+        "remove_from_cart": 50,
+        "search": 288,
+        "view": 5567
+      },
+      {
+        "date": "2022-07-03 00:00:00+00:00",
+        "add_to_cart": 317,
+        "purchase": 105,
+        "remove_from_cart": 66,
+        "search": 616,
+        "view": 8314
+      },
+      {
+        "date": "2022-07-04 00:00:00+00:00",
+        "add_to_cart": 263,
+        "purchase": 79,
+        "remove_from_cart": 80,
+        "search": 496,
+        "view": 7632
+      },
+      {
+        "date": "2022-07-05 00:00:00+00:00",
+        "add_to_cart": 242,
+        "purchase": 86,
+        "remove_from_cart": 71,
+        "search": 414,
+        "view": 6874
+      },
+      {
+        "date": "2022-07-06 00:00:00+00:00",
+        "add_to_cart": 287,
+        "purchase": 89,
+        "remove_from_cart": 77,
+        "search": 709,
+        "view": 7781
+      },
+      {
+        "date": "2022-07-07 00:00:00+00:00",
+        "add_to_cart": 335,
+        "purchase": 89,
+        "remove_from_cart": 116,
+        "search": 515,
+        "view": 7415
+      },
+      {
+        "date": "2022-07-08 00:00:00+00:00",
+        "add_to_cart": 280,
+        "purchase": 94,
+        "remove_from_cart": 73,
+        "search": 403,
+        "view": 6581
+      },
+      {
+        "date": "2022-07-09 00:00:00+00:00",
+        "add_to_cart": 261,
+        "purchase": 61,
+        "remove_from_cart": 76,
+        "search": 273,
+        "view": 5627
+      },
+      {
+        "date": "2022-07-10 00:00:00+00:00",
+        "add_to_cart": 263,
+        "purchase": 89,
+        "remove_from_cart": 84,
+        "search": 441,
+        "view": 7566
+      },
+      {
+        "date": "2022-07-11 00:00:00+00:00",
+        "add_to_cart": 241,
+        "purchase": 93,
+        "remove_from_cart": 86,
+        "search": 454,
+        "view": 7201
+      },
+      {
+        "date": "2022-07-12 00:00:00+00:00",
+        "add_to_cart": 239,
+        "purchase": 103,
+        "remove_from_cart": 80,
+        "search": 304,
+        "view": 6533
+      },
+      {
+        "date": "2022-07-13 00:00:00+00:00",
+        "add_to_cart": 300,
+        "purchase": 69,
+        "remove_from_cart": 77,
+        "search": 577,
+        "view": 8333
+      },
+      {
+        "date": "2022-07-14 00:00:00+00:00",
+        "add_to_cart": 255,
+        "purchase": 66,
+        "remove_from_cart": 80,
+        "search": 375,
+        "view": 7601
+      },
+      {
+        "date": "2022-07-15 00:00:00+00:00",
+        "add_to_cart": 187,
+        "purchase": 62,
+        "remove_from_cart": 52,
+        "search": 496,
+        "view": 6982
+      },
+      {
+        "date": "2022-07-16 00:00:00+00:00",
+        "add_to_cart": 173,
+        "purchase": 52,
+        "remove_from_cart": 41,
+        "search": 313,
+        "view": 5618
+      },
+      {
+        "date": "2022-07-17 00:00:00+00:00",
+        "add_to_cart": 302,
+        "purchase": 79,
+        "remove_from_cart": 97,
+        "search": 449,
+        "view": 7905
+      },
+      {
+        "date": "2022-07-18 00:00:00+00:00",
+        "add_to_cart": 263,
+        "purchase": 70,
+        "remove_from_cart": 63,
+        "search": 470,
+        "view": 7801
+      },
+      {
+        "date": "2022-07-19 00:00:00+00:00",
+        "add_to_cart": 268,
+        "purchase": 102,
+        "remove_from_cart": 67,
+        "search": 478,
+        "view": 7757
+      },
+      {
+        "date": "2022-07-20 00:00:00+00:00",
+        "add_to_cart": 262,
+        "purchase": 86,
+        "remove_from_cart": 61,
+        "search": 466,
+        "view": 7577
+      },
+      {
+        "date": "2022-07-21 00:00:00+00:00",
+        "add_to_cart": 314,
+        "purchase": 99,
+        "remove_from_cart": 66,
+        "search": 546,
+        "view": 8388
+      },
+      {
+        "date": "2022-07-22 00:00:00+00:00",
+        "add_to_cart": 185,
+        "purchase": 67,
+        "remove_from_cart": 65,
+        "search": 285,
+        "view": 6193
+      },
+      {
+        "date": "2022-07-23 00:00:00+00:00",
+        "add_to_cart": 180,
+        "purchase": 51,
+        "remove_from_cart": 42,
+        "search": 380,
+        "view": 6267
+      },
+      {
+        "date": "2022-07-24 00:00:00+00:00",
+        "add_to_cart": 257,
+        "purchase": 89,
+        "remove_from_cart": 82,
+        "search": 459,
+        "view": 8077
+      },
+      {
+        "date": "2022-07-25 00:00:00+00:00",
+        "add_to_cart": 413,
+        "purchase": 129,
+        "remove_from_cart": 128,
+        "search": 701,
+        "view": 9098
+      },
+      {
+        "date": "2022-07-26 00:00:00+00:00",
+        "add_to_cart": 328,
+        "purchase": 111,
+        "remove_from_cart": 149,
+        "search": 672,
+        "view": 8321
+      },
+      {
+        "date": "2022-07-27 00:00:00+00:00",
+        "add_to_cart": 328,
+        "purchase": 108,
+        "remove_from_cart": 79,
+        "search": 627,
+        "view": 8501
+      },
+      {
+        "date": "2022-07-28 00:00:00+00:00",
+        "add_to_cart": 237,
+        "purchase": 72,
+        "remove_from_cart": 128,
+        "search": 444,
+        "view": 6748
+      },
+      {
+        "date": "2022-07-29 00:00:00+00:00",
+        "add_to_cart": 337,
+        "purchase": 51,
+        "remove_from_cart": 86,
+        "search": 670,
+        "view": 7436
+      },
+      {
+        "date": "2022-07-30 00:00:00+00:00",
+        "add_to_cart": 216,
+        "purchase": 60,
+        "remove_from_cart": 63,
+        "search": 425,
+        "view": 6079
+      },
+      {
+        "date": "2022-07-31 00:00:00+00:00",
+        "add_to_cart": 223,
+        "purchase": 92,
+        "remove_from_cart": 63,
+        "search": 418,
+        "view": 7303
+      },
+      {
+        "date": "2022-08-01 00:00:00+00:00",
+        "add_to_cart": 313,
+        "purchase": 82,
+        "remove_from_cart": 85,
+        "search": 447,
+        "view": 7788
+      },
+      {
+        "date": "2022-08-02 00:00:00+00:00",
+        "add_to_cart": 375,
+        "purchase": 87,
+        "remove_from_cart": 105,
+        "search": 616,
+        "view": 8290
+      },
+      {
+        "date": "2022-08-03 00:00:00+00:00",
+        "add_to_cart": 226,
+        "purchase": 58,
+        "remove_from_cart": 53,
+        "search": 584,
+        "view": 6916
+      },
+      {
+        "date": "2022-08-04 00:00:00+00:00",
+        "add_to_cart": 197,
+        "purchase": 43,
+        "remove_from_cart": 57,
+        "search": 428,
+        "view": 5868
+      },
+      {
+        "date": "2022-08-05 00:00:00+00:00",
+        "add_to_cart": 222,
+        "purchase": 51,
+        "remove_from_cart": 74,
+        "search": 467,
+        "view": 5500
+      },
+      {
+        "date": "2022-08-06 00:00:00+00:00",
+        "add_to_cart": 136,
+        "purchase": 42,
+        "remove_from_cart": 59,
+        "search": 320,
+        "view": 4435
+      },
+      {
+        "date": "2022-08-07 00:00:00+00:00",
+        "add_to_cart": 235,
+        "purchase": 58,
+        "remove_from_cart": 86,
+        "search": 560,
+        "view": 5884
+      },
+      {
+        "date": "2022-08-08 00:00:00+00:00",
+        "add_to_cart": 327,
+        "purchase": 57,
+        "remove_from_cart": 174,
+        "search": 342,
+        "view": 5462
+      },
+      {
+        "date": "2022-08-09 00:00:00+00:00",
+        "add_to_cart": 265,
+        "purchase": 77,
+        "remove_from_cart": 91,
+        "search": 554,
+        "view": 5782
+      },
+      {
+        "date": "2022-08-10 00:00:00+00:00",
+        "add_to_cart": 331,
+        "purchase": 59,
+        "remove_from_cart": 119,
+        "search": 422,
+        "view": 6321
+      },
+      {
+        "date": "2022-08-11 00:00:00+00:00",
+        "add_to_cart": 361,
+        "purchase": 103,
+        "remove_from_cart": 99,
+        "search": 538,
+        "view": 7869
+      },
+      {
+        "date": "2022-08-12 00:00:00+00:00",
+        "add_to_cart": 359,
+        "purchase": 70,
+        "remove_from_cart": 93,
+        "search": 723,
+        "view": 8673
+      },
+      {
+        "date": "2022-08-13 00:00:00+00:00",
+        "add_to_cart": 215,
+        "purchase": 48,
+        "remove_from_cart": 68,
+        "search": 491,
+        "view": 6384
+      },
+      {
+        "date": "2022-08-14 00:00:00+00:00",
+        "add_to_cart": 314,
+        "purchase": 96,
+        "remove_from_cart": 96,
+        "search": 1016,
+        "view": 8849
+      },
+      {
+        "date": "2022-08-15 00:00:00+00:00",
+        "add_to_cart": 324,
+        "purchase": 102,
+        "remove_from_cart": 134,
+        "search": 435,
+        "view": 7651
+      },
+      {
+        "date": "2022-08-16 00:00:00+00:00",
+        "add_to_cart": 281,
+        "purchase": 92,
+        "remove_from_cart": 87,
+        "search": 388,
+        "view": 7756
+      },
+      {
+        "date": "2022-08-17 00:00:00+00:00",
+        "add_to_cart": 384,
+        "purchase": 68,
+        "remove_from_cart": 120,
+        "search": 679,
+        "view": 8090
+      },
+      {
+        "date": "2022-08-18 00:00:00+00:00",
+        "add_to_cart": 285,
+        "purchase": 90,
+        "remove_from_cart": 106,
+        "search": 415,
+        "view": 7280
+      },
+      {
+        "date": "2022-08-19 00:00:00+00:00",
+        "add_to_cart": 247,
+        "purchase": 62,
+        "remove_from_cart": 80,
+        "search": 338,
+        "view": 6538
+      },
+      {
+        "date": "2022-08-20 00:00:00+00:00",
+        "add_to_cart": 286,
+        "purchase": 68,
+        "remove_from_cart": 82,
+        "search": 423,
+        "view": 6362
+      },
+      {
+        "date": "2022-08-21 00:00:00+00:00",
+        "add_to_cart": 285,
+        "purchase": 91,
+        "remove_from_cart": 91,
+        "search": 662,
+        "view": 7938
+      },
+      {
+        "date": "2022-08-22 00:00:00+00:00",
+        "add_to_cart": 313,
+        "purchase": 119,
+        "remove_from_cart": 125,
+        "search": 448,
+        "view": 8126
+      },
+      {
+        "date": "2022-08-23 00:00:00+00:00",
+        "add_to_cart": 485,
+        "purchase": 114,
+        "remove_from_cart": 182,
+        "search": 660,
+        "view": 10229
+      },
+      {
+        "date": "2022-08-24 00:00:00+00:00",
+        "add_to_cart": 358,
+        "purchase": 85,
+        "remove_from_cart": 96,
+        "search": 626,
+        "view": 8770
+      },
+      {
+        "date": "2022-08-25 00:00:00+00:00",
+        "add_to_cart": 316,
+        "purchase": 96,
+        "remove_from_cart": 100,
+        "search": 481,
+        "view": 7742
+      },
+      {
+        "date": "2022-08-26 00:00:00+00:00",
+        "add_to_cart": 301,
+        "purchase": 46,
+        "remove_from_cart": 101,
+        "search": 434,
+        "view": 7242
+      },
+      {
+        "date": "2022-08-27 00:00:00+00:00",
+        "add_to_cart": 216,
+        "purchase": 69,
+        "remove_from_cart": 72,
+        "search": 378,
+        "view": 6933
+      },
+      {
+        "date": "2022-08-28 00:00:00+00:00",
+        "add_to_cart": 294,
+        "purchase": 78,
+        "remove_from_cart": 68,
+        "search": 631,
+        "view": 8866
+      },
+      {
+        "date": "2022-08-29 00:00:00+00:00",
+        "add_to_cart": 411,
+        "purchase": 100,
+        "remove_from_cart": 145,
+        "search": 852,
+        "view": 10035
+      },
+      {
+        "date": "2022-08-30 00:00:00+00:00",
+        "add_to_cart": 410,
+        "purchase": 99,
+        "remove_from_cart": 123,
+        "search": 542,
+        "view": 9173
+      },
+      {
+        "date": "2022-08-31 00:00:00+00:00",
+        "add_to_cart": 536,
+        "purchase": 101,
+        "remove_from_cart": 181,
+        "search": 585,
+        "view": 9556
+      },
+      {
+        "date": "2022-09-01 00:00:00+00:00",
+        "add_to_cart": 229,
+        "purchase": 70,
+        "remove_from_cart": 71,
+        "search": 435,
+        "view": 7928
+      },
+      {
+        "date": "2022-09-02 00:00:00+00:00",
+        "add_to_cart": 245,
+        "purchase": 55,
+        "remove_from_cart": 72,
+        "search": 349,
+        "view": 7021
+      },
+      {
+        "date": "2022-09-03 00:00:00+00:00",
+        "add_to_cart": 243,
+        "purchase": 52,
+        "remove_from_cart": 78,
+        "search": 454,
+        "view": 6350
+      },
+      {
+        "date": "2022-09-04 00:00:00+00:00",
+        "add_to_cart": 327,
+        "purchase": 87,
+        "remove_from_cart": 98,
+        "search": 586,
+        "view": 8515
+      },
+      {
+        "date": "2022-09-05 00:00:00+00:00",
+        "add_to_cart": 524,
+        "purchase": 139,
+        "remove_from_cart": 156,
+        "search": 699,
+        "view": 9190
+      },
+      {
+        "date": "2022-09-06 00:00:00+00:00",
+        "add_to_cart": 419,
+        "purchase": 108,
+        "remove_from_cart": 165,
+        "search": 613,
+        "view": 8570
+      },
+      {
+        "date": "2022-09-07 00:00:00+00:00",
+        "add_to_cart": 327,
+        "purchase": 106,
+        "remove_from_cart": 126,
+        "search": 462,
+        "view": 7805
+      },
+      {
+        "date": "2022-09-08 00:00:00+00:00",
+        "add_to_cart": 295,
+        "purchase": 65,
+        "remove_from_cart": 83,
+        "search": 471,
+        "view": 7660
+      },
+      {
+        "date": "2022-09-09 00:00:00+00:00",
+        "add_to_cart": 312,
+        "purchase": 79,
+        "remove_from_cart": 78,
+        "search": 379,
+        "view": 6495
+      },
+      {
+        "date": "2022-09-10 00:00:00+00:00",
+        "add_to_cart": 217,
+        "purchase": 58,
+        "remove_from_cart": 96,
+        "search": 323,
+        "view": 4856
+      },
+      {
+        "date": "2022-09-11 00:00:00+00:00",
+        "add_to_cart": 297,
+        "purchase": 84,
+        "remove_from_cart": 82,
+        "search": 492,
+        "view": 7095
+      },
+      {
+        "date": "2022-09-12 00:00:00+00:00",
+        "add_to_cart": 289,
+        "purchase": 90,
+        "remove_from_cart": 89,
+        "search": 456,
+        "view": 7013
+      },
+      {
+        "date": "2022-09-13 00:00:00+00:00",
+        "add_to_cart": 373,
+        "purchase": 112,
+        "remove_from_cart": 134,
+        "search": 715,
+        "view": 8148
+      },
+      {
+        "date": "2022-09-14 00:00:00+00:00",
+        "add_to_cart": 360,
+        "purchase": 102,
+        "remove_from_cart": 130,
+        "search": 580,
+        "view": 7593
+      },
+      {
+        "date": "2022-09-15 00:00:00+00:00",
+        "add_to_cart": 328,
+        "purchase": 106,
+        "remove_from_cart": 96,
+        "search": 443,
+        "view": 7727
+      },
+      {
+        "date": "2022-09-16 00:00:00+00:00",
+        "add_to_cart": 303,
+        "purchase": 55,
+        "remove_from_cart": 90,
+        "search": 389,
+        "view": 6372
+      },
+      {
+        "date": "2022-09-17 00:00:00+00:00",
+        "add_to_cart": 288,
+        "purchase": 105,
+        "remove_from_cart": 103,
+        "search": 409,
+        "view": 6321
+      },
+      {
+        "date": "2022-09-18 00:00:00+00:00",
+        "add_to_cart": 362,
+        "purchase": 77,
+        "remove_from_cart": 121,
+        "search": 633,
+        "view": 7203
+      },
+      {
+        "date": "2022-09-19 00:00:00+00:00",
+        "add_to_cart": 436,
+        "purchase": 125,
+        "remove_from_cart": 172,
+        "search": 599,
+        "view": 8426
+      },
+      {
+        "date": "2022-09-20 00:00:00+00:00",
+        "add_to_cart": 395,
+        "purchase": 103,
+        "remove_from_cart": 162,
+        "search": 570,
+        "view": 7620
+      },
+      {
+        "date": "2022-09-21 00:00:00+00:00",
+        "add_to_cart": 384,
+        "purchase": 112,
+        "remove_from_cart": 121,
+        "search": 590,
+        "view": 7289
+      },
+      {
+        "date": "2022-09-22 00:00:00+00:00",
+        "add_to_cart": 308,
+        "purchase": 58,
+        "remove_from_cart": 115,
+        "search": 645,
+        "view": 7135
+      },
+      {
+        "date": "2022-09-23 00:00:00+00:00",
+        "add_to_cart": 288,
+        "purchase": 59,
+        "remove_from_cart": 95,
+        "search": 492,
+        "view": 6422
+      },
+      {
+        "date": "2022-09-24 00:00:00+00:00",
+        "add_to_cart": 259,
+        "purchase": 66,
+        "remove_from_cart": 117,
+        "search": 525,
+        "view": 6983
+      },
+      {
+        "date": "2022-09-25 00:00:00+00:00",
+        "add_to_cart": 397,
+        "purchase": 70,
+        "remove_from_cart": 126,
+        "search": 727,
+        "view": 9211
+      },
+      {
+        "date": "2022-09-26 00:00:00+00:00",
+        "add_to_cart": 375,
+        "purchase": 128,
+        "remove_from_cart": 121,
+        "search": 506,
+        "view": 7733
+      },
+      {
+        "date": "2022-09-27 00:00:00+00:00",
+        "add_to_cart": 379,
+        "purchase": 92,
+        "remove_from_cart": 102,
+        "search": 622,
+        "view": 7958
+      },
+      {
+        "date": "2022-09-28 00:00:00+00:00",
+        "add_to_cart": 305,
+        "purchase": 86,
+        "remove_from_cart": 81,
+        "search": 467,
+        "view": 6601
+      },
+      {
+        "date": "2022-09-29 00:00:00+00:00",
+        "add_to_cart": 319,
+        "purchase": 80,
+        "remove_from_cart": 138,
+        "search": 554,
+        "view": 6531
+      },
+      {
+        "date": "2022-09-30 00:00:00+00:00",
+        "add_to_cart": 206,
+        "purchase": 42,
+        "remove_from_cart": 95,
+        "search": 286,
+        "view": 5195
+      },
+      {
+        "date": "2022-10-01 00:00:00+00:00",
+        "add_to_cart": 233,
+        "purchase": 57,
+        "remove_from_cart": 53,
+        "search": 374,
+        "view": 5798
+      },
+      {
+        "date": "2022-10-02 00:00:00+00:00",
+        "add_to_cart": 364,
+        "purchase": 77,
+        "remove_from_cart": 125,
+        "search": 785,
+        "view": 8208
+      },
+      {
+        "date": "2022-10-03 00:00:00+00:00",
+        "add_to_cart": 421,
+        "purchase": 77,
+        "remove_from_cart": 134,
+        "search": 612,
+        "view": 7472
+      },
+      {
+        "date": "2022-10-04 00:00:00+00:00",
+        "add_to_cart": 409,
+        "purchase": 120,
+        "remove_from_cart": 145,
+        "search": 586,
+        "view": 7880
+      },
+      {
+        "date": "2022-10-05 00:00:00+00:00",
+        "add_to_cart": 336,
+        "purchase": 107,
+        "remove_from_cart": 84,
+        "search": 636,
+        "view": 7619
+      },
+      {
+        "date": "2022-10-06 00:00:00+00:00",
+        "add_to_cart": 391,
+        "purchase": 84,
+        "remove_from_cart": 150,
+        "search": 475,
+        "view": 7133
+      },
+      {
+        "date": "2022-10-07 00:00:00+00:00",
+        "add_to_cart": 245,
+        "purchase": 74,
+        "remove_from_cart": 86,
+        "search": 361,
+        "view": 5794
+      },
+      {
+        "date": "2022-10-08 00:00:00+00:00",
+        "add_to_cart": 338,
+        "purchase": 91,
+        "remove_from_cart": 116,
+        "search": 515,
+        "view": 6969
+      },
+      {
+        "date": "2022-10-09 00:00:00+00:00",
+        "add_to_cart": 460,
+        "purchase": 91,
+        "remove_from_cart": 146,
+        "search": 698,
+        "view": 8715
+      },
+      {
+        "date": "2022-10-10 00:00:00+00:00",
+        "add_to_cart": 459,
+        "purchase": 145,
+        "remove_from_cart": 229,
+        "search": 668,
+        "view": 7945
+      },
+      {
+        "date": "2022-10-11 00:00:00+00:00",
+        "add_to_cart": 342,
+        "purchase": 100,
+        "remove_from_cart": 159,
+        "search": 557,
+        "view": 7593
+      },
+      {
+        "date": "2022-10-12 00:00:00+00:00",
+        "add_to_cart": 482,
+        "purchase": 152,
+        "remove_from_cart": 169,
+        "search": 710,
+        "view": 8441
+      },
+      {
+        "date": "2022-10-13 00:00:00+00:00",
+        "add_to_cart": 456,
+        "purchase": 108,
+        "remove_from_cart": 195,
+        "search": 631,
+        "view": 7956
+      },
+      {
+        "date": "2022-10-14 00:00:00+00:00",
+        "add_to_cart": 326,
+        "purchase": 75,
+        "remove_from_cart": 106,
+        "search": 579,
+        "view": 7064
+      },
+      {
+        "date": "2022-10-15 00:00:00+00:00",
+        "add_to_cart": 261,
+        "purchase": 60,
+        "remove_from_cart": 100,
+        "search": 461,
+        "view": 5259
+      },
+      {
+        "date": "2022-10-16 00:00:00+00:00",
+        "add_to_cart": 478,
+        "purchase": 90,
+        "remove_from_cart": 229,
+        "search": 603,
+        "view": 7976
+      },
+      {
+        "date": "2022-10-17 00:00:00+00:00",
+        "add_to_cart": 363,
+        "purchase": 85,
+        "remove_from_cart": 111,
+        "search": 563,
+        "view": 7662
+      },
+      {
+        "date": "2022-10-18 00:00:00+00:00",
+        "add_to_cart": 463,
+        "purchase": 116,
+        "remove_from_cart": 158,
+        "search": 767,
+        "view": 8359
+      },
+      {
+        "date": "2022-10-19 00:00:00+00:00",
+        "add_to_cart": 433,
+        "purchase": 194,
+        "remove_from_cart": 170,
+        "search": 713,
+        "view": 8649
+      },
+      {
+        "date": "2022-10-20 00:00:00+00:00",
+        "add_to_cart": 317,
+        "purchase": 70,
+        "remove_from_cart": 109,
+        "search": 519,
+        "view": 7641
+      },
+      {
+        "date": "2022-10-21 00:00:00+00:00",
+        "add_to_cart": 394,
+        "purchase": 72,
+        "remove_from_cart": 120,
+        "search": 689,
+        "view": 7554
+      },
+      {
+        "date": "2022-10-22 00:00:00+00:00",
+        "add_to_cart": 379,
+        "purchase": 82,
+        "remove_from_cart": 133,
+        "search": 521,
+        "view": 6556
+      },
+      {
+        "date": "2022-10-23 00:00:00+00:00",
+        "add_to_cart": 526,
+        "purchase": 129,
+        "remove_from_cart": 197,
+        "search": 980,
+        "view": 10849
+      },
+      {
+        "date": "2022-10-24 00:00:00+00:00",
+        "add_to_cart": 526,
+        "purchase": 121,
+        "remove_from_cart": 181,
+        "search": 611,
+        "view": 8727
+      },
+      {
+        "date": "2022-10-25 00:00:00+00:00",
+        "add_to_cart": 455,
+        "purchase": 103,
+        "remove_from_cart": 178,
+        "search": 533,
+        "view": 8734
+      },
+      {
+        "date": "2022-10-26 00:00:00+00:00",
+        "add_to_cart": 503,
+        "purchase": 109,
+        "remove_from_cart": 153,
+        "search": 755,
+        "view": 9522
+      },
+      {
+        "date": "2022-10-27 00:00:00+00:00",
+        "add_to_cart": 359,
+        "purchase": 81,
+        "remove_from_cart": 159,
+        "search": 611,
+        "view": 8485
+      },
+      {
+        "date": "2022-10-28 00:00:00+00:00",
+        "add_to_cart": 410,
+        "purchase": 94,
+        "remove_from_cart": 151,
+        "search": 549,
+        "view": 7603
+      },
+      {
+        "date": "2022-10-29 00:00:00+00:00",
+        "add_to_cart": 271,
+        "purchase": 41,
+        "remove_from_cart": 78,
+        "search": 435,
+        "view": 6998
+      },
+      {
+        "date": "2022-10-30 00:00:00+00:00",
+        "add_to_cart": 343,
+        "purchase": 89,
+        "remove_from_cart": 131,
+        "search": 658,
+        "view": 9296
+      },
+      {
+        "date": "2022-10-31 00:00:00+00:00",
+        "add_to_cart": 380,
+        "purchase": 106,
+        "remove_from_cart": 129,
+        "search": 588,
+        "view": 9746
+      },
+      {
+        "date": "2022-11-01 00:00:00+00:00",
+        "add_to_cart": 241,
+        "purchase": 39,
+        "remove_from_cart": 69,
+        "search": 404,
+        "view": 8773
+      },
+      {
+        "date": "2022-11-02 00:00:00+00:00",
+        "add_to_cart": 344,
+        "purchase": 86,
+        "remove_from_cart": 141,
+        "search": 656,
+        "view": 8834
+      },
+      {
+        "date": "2022-11-03 00:00:00+00:00",
+        "add_to_cart": 459,
+        "purchase": 53,
+        "remove_from_cart": 156,
+        "search": 648,
+        "view": 8937
+      },
+      {
+        "date": "2022-11-04 00:00:00+00:00",
+        "add_to_cart": 350,
+        "purchase": 45,
+        "remove_from_cart": 115,
+        "search": 589,
+        "view": 7687
+      },
+      {
+        "date": "2022-11-05 00:00:00+00:00",
+        "add_to_cart": 340,
+        "purchase": 59,
+        "remove_from_cart": 137,
+        "search": 537,
+        "view": 8462
+      },
+      {
+        "date": "2022-11-06 00:00:00+00:00",
+        "add_to_cart": 463,
+        "purchase": 100,
+        "remove_from_cart": 127,
+        "search": 783,
+        "view": 11258
+      },
+      {
+        "date": "2022-11-07 00:00:00+00:00",
+        "add_to_cart": 403,
+        "purchase": 109,
+        "remove_from_cart": 111,
+        "search": 661,
+        "view": 8926
+      },
+      {
+        "date": "2022-11-08 00:00:00+00:00",
+        "add_to_cart": 423,
+        "purchase": 85,
+        "remove_from_cart": 168,
+        "search": 652,
+        "view": 9172
+      },
+      {
+        "date": "2022-11-09 00:00:00+00:00",
+        "add_to_cart": 402,
+        "purchase": 110,
+        "remove_from_cart": 153,
+        "search": 667,
+        "view": 9047
+      }
+    ],
+    "activity_purchase": [
+      {
+        "activity_group": "low",
+        "count": 48752,
+        "sum": 1003,
+        "mean": 0.020573514932720707
+      },
+      {
+        "activity_group": "medium",
+        "count": 48751,
+        "sum": 790,
+        "mean": 0.01620479579906053
+      },
+      {
+        "activity_group": "high",
+        "count": 48752,
+        "sum": 4060,
+        "mean": 0.08327863472267805
+      }
+    ]
+  },
+  "sql": {
+    "engine": "sqlite3",
+    "rows": 1186904,
+    "funnel": [
+      {
+        "step": 1,
+        "event_type": "view",
+        "users": 144244,
+        "event_count": 144244
+      },
+      {
+        "step": 2,
+        "event_type": "search",
+        "users": 9792,
+        "event_count": 9792
+      },
+      {
+        "step": 3,
+        "event_type": "add_to_cart",
+        "users": 3747,
+        "event_count": 3747
+      },
+      {
+        "step": 4,
+        "event_type": "purchase",
+        "users": 1340,
+        "event_count": 1340
+      }
+    ],
+    "daily_trend": [
+      {
+        "event_date": "2022-06-23",
+        "views": 5025,
+        "searches": 297,
+        "carts": 201,
+        "purchases": 52,
+        "active_users": 1691
+      },
+      {
+        "event_date": "2022-06-24",
+        "views": 4198,
+        "searches": 233,
+        "carts": 146,
+        "purchases": 54,
+        "active_users": 1373
+      },
+      {
+        "event_date": "2022-06-25",
+        "views": 3910,
+        "searches": 180,
+        "carts": 128,
+        "purchases": 61,
+        "active_users": 1326
+      },
+      {
+        "event_date": "2022-06-26",
+        "views": 5006,
+        "searches": 430,
+        "carts": 175,
+        "purchases": 67,
+        "active_users": 1614
+      },
+      {
+        "event_date": "2022-06-27",
+        "views": 5365,
+        "searches": 347,
+        "carts": 188,
+        "purchases": 70,
+        "active_users": 1679
+      },
+      {
+        "event_date": "2022-06-28",
+        "views": 5505,
+        "searches": 414,
+        "carts": 203,
+        "purchases": 69,
+        "active_users": 1732
+      },
+      {
+        "event_date": "2022-06-29",
+        "views": 5624,
+        "searches": 294,
+        "carts": 200,
+        "purchases": 55,
+        "active_users": 1725
+      },
+      {
+        "event_date": "2022-06-30",
+        "views": 6155,
+        "searches": 582,
+        "carts": 239,
+        "purchases": 57,
+        "active_users": 1732
+      },
+      {
+        "event_date": "2022-07-01",
+        "views": 5672,
+        "searches": 351,
+        "carts": 241,
+        "purchases": 73,
+        "active_users": 1665
+      },
+      {
+        "event_date": "2022-07-02",
+        "views": 5567,
+        "searches": 288,
+        "carts": 224,
+        "purchases": 42,
+        "active_users": 1651
+      },
+      {
+        "event_date": "2022-07-03",
+        "views": 8314,
+        "searches": 616,
+        "carts": 317,
+        "purchases": 105,
+        "active_users": 2169
+      },
+      {
+        "event_date": "2022-07-04",
+        "views": 7632,
+        "searches": 496,
+        "carts": 263,
+        "purchases": 79,
+        "active_users": 1982
+      },
+      {
+        "event_date": "2022-07-05",
+        "views": 6874,
+        "searches": 414,
+        "carts": 242,
+        "purchases": 86,
+        "active_users": 1925
+      },
+      {
+        "event_date": "2022-07-06",
+        "views": 7781,
+        "searches": 709,
+        "carts": 287,
+        "purchases": 89,
+        "active_users": 1990
+      },
+      {
+        "event_date": "2022-07-07",
+        "views": 7415,
+        "searches": 515,
+        "carts": 335,
+        "purchases": 89,
+        "active_users": 1999
+      },
+      {
+        "event_date": "2022-07-08",
+        "views": 6581,
+        "searches": 403,
+        "carts": 280,
+        "purchases": 94,
+        "active_users": 1830
+      },
+      {
+        "event_date": "2022-07-09",
+        "views": 5627,
+        "searches": 273,
+        "carts": 261,
+        "purchases": 61,
+        "active_users": 1668
+      },
+      {
+        "event_date": "2022-07-10",
+        "views": 7566,
+        "searches": 441,
+        "carts": 263,
+        "purchases": 89,
+        "active_users": 2018
+      },
+      {
+        "event_date": "2022-07-11",
+        "views": 7201,
+        "searches": 454,
+        "carts": 241,
+        "purchases": 93,
+        "active_users": 1948
+      },
+      {
+        "event_date": "2022-07-12",
+        "views": 6533,
+        "searches": 304,
+        "carts": 239,
+        "purchases": 103,
+        "active_users": 1894
+      },
+      {
+        "event_date": "2022-07-13",
+        "views": 8333,
+        "searches": 577,
+        "carts": 300,
+        "purchases": 69,
+        "active_users": 2210
+      },
+      {
+        "event_date": "2022-07-14",
+        "views": 7601,
+        "searches": 375,
+        "carts": 255,
+        "purchases": 66,
+        "active_users": 2164
+      },
+      {
+        "event_date": "2022-07-15",
+        "views": 6982,
+        "searches": 496,
+        "carts": 187,
+        "purchases": 62,
+        "active_users": 1870
+      },
+      {
+        "event_date": "2022-07-16",
+        "views": 5618,
+        "searches": 313,
+        "carts": 173,
+        "purchases": 52,
+        "active_users": 1671
+      },
+      {
+        "event_date": "2022-07-17",
+        "views": 7905,
+        "searches": 449,
+        "carts": 302,
+        "purchases": 79,
+        "active_users": 2131
+      },
+      {
+        "event_date": "2022-07-18",
+        "views": 7801,
+        "searches": 470,
+        "carts": 263,
+        "purchases": 70,
+        "active_users": 2189
+      },
+      {
+        "event_date": "2022-07-19",
+        "views": 7757,
+        "searches": 478,
+        "carts": 268,
+        "purchases": 102,
+        "active_users": 2055
+      },
+      {
+        "event_date": "2022-07-20",
+        "views": 7577,
+        "searches": 466,
+        "carts": 262,
+        "purchases": 86,
+        "active_users": 2139
+      },
+      {
+        "event_date": "2022-07-21",
+        "views": 8388,
+        "searches": 546,
+        "carts": 314,
+        "purchases": 99,
+        "active_users": 2064
+      },
+      {
+        "event_date": "2022-07-22",
+        "views": 6193,
+        "searches": 285,
+        "carts": 185,
+        "purchases": 67,
+        "active_users": 1867
+      },
+      {
+        "event_date": "2022-07-23",
+        "views": 6267,
+        "searches": 380,
+        "carts": 180,
+        "purchases": 51,
+        "active_users": 1820
+      },
+      {
+        "event_date": "2022-07-24",
+        "views": 8077,
+        "searches": 459,
+        "carts": 257,
+        "purchases": 89,
+        "active_users": 2119
+      },
+      {
+        "event_date": "2022-07-25",
+        "views": 9098,
+        "searches": 701,
+        "carts": 413,
+        "purchases": 129,
+        "active_users": 2096
+      },
+      {
+        "event_date": "2022-07-26",
+        "views": 8321,
+        "searches": 672,
+        "carts": 328,
+        "purchases": 111,
+        "active_users": 2111
+      },
+      {
+        "event_date": "2022-07-27",
+        "views": 8501,
+        "searches": 627,
+        "carts": 328,
+        "purchases": 108,
+        "active_users": 2235
+      },
+      {
+        "event_date": "2022-07-28",
+        "views": 6748,
+        "searches": 444,
+        "carts": 237,
+        "purchases": 72,
+        "active_users": 1892
+      },
+      {
+        "event_date": "2022-07-29",
+        "views": 7436,
+        "searches": 670,
+        "carts": 337,
+        "purchases": 51,
+        "active_users": 1996
+      },
+      {
+        "event_date": "2022-07-30",
+        "views": 6079,
+        "searches": 425,
+        "carts": 216,
+        "purchases": 60,
+        "active_users": 1698
+      },
+      {
+        "event_date": "2022-07-31",
+        "views": 7303,
+        "searches": 418,
+        "carts": 223,
+        "purchases": 92,
+        "active_users": 2116
+      },
+      {
+        "event_date": "2022-08-01",
+        "views": 7788,
+        "searches": 447,
+        "carts": 313,
+        "purchases": 82,
+        "active_users": 2241
+      },
+      {
+        "event_date": "2022-08-02",
+        "views": 8290,
+        "searches": 616,
+        "carts": 375,
+        "purchases": 87,
+        "active_users": 2236
+      },
+      {
+        "event_date": "2022-08-03",
+        "views": 6916,
+        "searches": 584,
+        "carts": 226,
+        "purchases": 58,
+        "active_users": 2030
+      },
+      {
+        "event_date": "2022-08-04",
+        "views": 5868,
+        "searches": 428,
+        "carts": 197,
+        "purchases": 43,
+        "active_users": 1844
+      },
+      {
+        "event_date": "2022-08-05",
+        "views": 5500,
+        "searches": 467,
+        "carts": 222,
+        "purchases": 51,
+        "active_users": 1553
+      },
+      {
+        "event_date": "2022-08-06",
+        "views": 4435,
+        "searches": 320,
+        "carts": 136,
+        "purchases": 42,
+        "active_users": 1413
+      },
+      {
+        "event_date": "2022-08-07",
+        "views": 5884,
+        "searches": 560,
+        "carts": 235,
+        "purchases": 58,
+        "active_users": 1514
+      },
+      {
+        "event_date": "2022-08-08",
+        "views": 5462,
+        "searches": 342,
+        "carts": 327,
+        "purchases": 57,
+        "active_users": 1403
+      },
+      {
+        "event_date": "2022-08-09",
+        "views": 5782,
+        "searches": 554,
+        "carts": 265,
+        "purchases": 77,
+        "active_users": 1407
+      },
+      {
+        "event_date": "2022-08-10",
+        "views": 6321,
+        "searches": 422,
+        "carts": 331,
+        "purchases": 59,
+        "active_users": 1504
+      },
+      {
+        "event_date": "2022-08-11",
+        "views": 7869,
+        "searches": 538,
+        "carts": 361,
+        "purchases": 103,
+        "active_users": 2218
+      },
+      {
+        "event_date": "2022-08-12",
+        "views": 8673,
+        "searches": 723,
+        "carts": 359,
+        "purchases": 70,
+        "active_users": 2242
+      },
+      {
+        "event_date": "2022-08-13",
+        "views": 6384,
+        "searches": 491,
+        "carts": 215,
+        "purchases": 48,
+        "active_users": 1826
+      },
+      {
+        "event_date": "2022-08-14",
+        "views": 8849,
+        "searches": 1016,
+        "carts": 314,
+        "purchases": 96,
+        "active_users": 1936
+      },
+      {
+        "event_date": "2022-08-15",
+        "views": 7651,
+        "searches": 435,
+        "carts": 324,
+        "purchases": 102,
+        "active_users": 1903
+      },
+      {
+        "event_date": "2022-08-16",
+        "views": 7756,
+        "searches": 388,
+        "carts": 281,
+        "purchases": 92,
+        "active_users": 2039
+      },
+      {
+        "event_date": "2022-08-17",
+        "views": 8090,
+        "searches": 679,
+        "carts": 384,
+        "purchases": 68,
+        "active_users": 1981
+      },
+      {
+        "event_date": "2022-08-18",
+        "views": 7280,
+        "searches": 415,
+        "carts": 285,
+        "purchases": 90,
+        "active_users": 2009
+      },
+      {
+        "event_date": "2022-08-19",
+        "views": 6538,
+        "searches": 338,
+        "carts": 247,
+        "purchases": 62,
+        "active_users": 1889
+      },
+      {
+        "event_date": "2022-08-20",
+        "views": 6362,
+        "searches": 423,
+        "carts": 286,
+        "purchases": 68,
+        "active_users": 1799
+      },
+      {
+        "event_date": "2022-08-21",
+        "views": 7938,
+        "searches": 662,
+        "carts": 285,
+        "purchases": 91,
+        "active_users": 2044
+      },
+      {
+        "event_date": "2022-08-22",
+        "views": 8126,
+        "searches": 448,
+        "carts": 313,
+        "purchases": 119,
+        "active_users": 2150
+      },
+      {
+        "event_date": "2022-08-23",
+        "views": 10229,
+        "searches": 660,
+        "carts": 485,
+        "purchases": 114,
+        "active_users": 2353
+      },
+      {
+        "event_date": "2022-08-24",
+        "views": 8770,
+        "searches": 626,
+        "carts": 358,
+        "purchases": 85,
+        "active_users": 2202
+      },
+      {
+        "event_date": "2022-08-25",
+        "views": 7742,
+        "searches": 481,
+        "carts": 316,
+        "purchases": 96,
+        "active_users": 2170
+      },
+      {
+        "event_date": "2022-08-26",
+        "views": 7242,
+        "searches": 434,
+        "carts": 301,
+        "purchases": 46,
+        "active_users": 2036
+      },
+      {
+        "event_date": "2022-08-27",
+        "views": 6933,
+        "searches": 378,
+        "carts": 216,
+        "purchases": 69,
+        "active_users": 1926
+      },
+      {
+        "event_date": "2022-08-28",
+        "views": 8866,
+        "searches": 631,
+        "carts": 294,
+        "purchases": 78,
+        "active_users": 2327
+      },
+      {
+        "event_date": "2022-08-29",
+        "views": 10035,
+        "searches": 852,
+        "carts": 411,
+        "purchases": 100,
+        "active_users": 2368
+      },
+      {
+        "event_date": "2022-08-30",
+        "views": 9173,
+        "searches": 542,
+        "carts": 410,
+        "purchases": 99,
+        "active_users": 2378
+      },
+      {
+        "event_date": "2022-08-31",
+        "views": 9556,
+        "searches": 585,
+        "carts": 536,
+        "purchases": 101,
+        "active_users": 2478
+      },
+      {
+        "event_date": "2022-09-01",
+        "views": 7928,
+        "searches": 435,
+        "carts": 229,
+        "purchases": 70,
+        "active_users": 2167
+      },
+      {
+        "event_date": "2022-09-02",
+        "views": 7021,
+        "searches": 349,
+        "carts": 245,
+        "purchases": 55,
+        "active_users": 1870
+      },
+      {
+        "event_date": "2022-09-03",
+        "views": 6350,
+        "searches": 454,
+        "carts": 243,
+        "purchases": 52,
+        "active_users": 1731
+      },
+      {
+        "event_date": "2022-09-04",
+        "views": 8515,
+        "searches": 586,
+        "carts": 327,
+        "purchases": 87,
+        "active_users": 2237
+      },
+      {
+        "event_date": "2022-09-05",
+        "views": 9190,
+        "searches": 699,
+        "carts": 524,
+        "purchases": 139,
+        "active_users": 2257
+      },
+      {
+        "event_date": "2022-09-06",
+        "views": 8570,
+        "searches": 613,
+        "carts": 419,
+        "purchases": 108,
+        "active_users": 2152
+      },
+      {
+        "event_date": "2022-09-07",
+        "views": 7805,
+        "searches": 462,
+        "carts": 327,
+        "purchases": 106,
+        "active_users": 2039
+      },
+      {
+        "event_date": "2022-09-08",
+        "views": 7660,
+        "searches": 471,
+        "carts": 295,
+        "purchases": 65,
+        "active_users": 2018
+      },
+      {
+        "event_date": "2022-09-09",
+        "views": 6495,
+        "searches": 379,
+        "carts": 312,
+        "purchases": 79,
+        "active_users": 1829
+      },
+      {
+        "event_date": "2022-09-10",
+        "views": 4856,
+        "searches": 323,
+        "carts": 217,
+        "purchases": 58,
+        "active_users": 1594
+      },
+      {
+        "event_date": "2022-09-11",
+        "views": 7095,
+        "searches": 492,
+        "carts": 297,
+        "purchases": 84,
+        "active_users": 1999
+      },
+      {
+        "event_date": "2022-09-12",
+        "views": 7013,
+        "searches": 456,
+        "carts": 289,
+        "purchases": 90,
+        "active_users": 2079
+      },
+      {
+        "event_date": "2022-09-13",
+        "views": 8148,
+        "searches": 715,
+        "carts": 373,
+        "purchases": 112,
+        "active_users": 2142
+      },
+      {
+        "event_date": "2022-09-14",
+        "views": 7593,
+        "searches": 580,
+        "carts": 360,
+        "purchases": 102,
+        "active_users": 2086
+      },
+      {
+        "event_date": "2022-09-15",
+        "views": 7727,
+        "searches": 443,
+        "carts": 328,
+        "purchases": 106,
+        "active_users": 2217
+      },
+      {
+        "event_date": "2022-09-16",
+        "views": 6372,
+        "searches": 389,
+        "carts": 303,
+        "purchases": 55,
+        "active_users": 1873
+      },
+      {
+        "event_date": "2022-09-17",
+        "views": 6321,
+        "searches": 409,
+        "carts": 288,
+        "purchases": 105,
+        "active_users": 1905
+      },
+      {
+        "event_date": "2022-09-18",
+        "views": 7203,
+        "searches": 633,
+        "carts": 362,
+        "purchases": 77,
+        "active_users": 2074
+      },
+      {
+        "event_date": "2022-09-19",
+        "views": 8426,
+        "searches": 599,
+        "carts": 436,
+        "purchases": 125,
+        "active_users": 2171
+      },
+      {
+        "event_date": "2022-09-20",
+        "views": 7620,
+        "searches": 570,
+        "carts": 395,
+        "purchases": 103,
+        "active_users": 2284
+      },
+      {
+        "event_date": "2022-09-21",
+        "views": 7289,
+        "searches": 590,
+        "carts": 384,
+        "purchases": 112,
+        "active_users": 2088
+      },
+      {
+        "event_date": "2022-09-22",
+        "views": 7135,
+        "searches": 645,
+        "carts": 308,
+        "purchases": 58,
+        "active_users": 2003
+      },
+      {
+        "event_date": "2022-09-23",
+        "views": 6422,
+        "searches": 492,
+        "carts": 288,
+        "purchases": 59,
+        "active_users": 1943
+      },
+      {
+        "event_date": "2022-09-24",
+        "views": 6983,
+        "searches": 525,
+        "carts": 259,
+        "purchases": 66,
+        "active_users": 2037
+      },
+      {
+        "event_date": "2022-09-25",
+        "views": 9211,
+        "searches": 727,
+        "carts": 397,
+        "purchases": 70,
+        "active_users": 2355
+      },
+      {
+        "event_date": "2022-09-26",
+        "views": 7733,
+        "searches": 506,
+        "carts": 375,
+        "purchases": 128,
+        "active_users": 2184
+      },
+      {
+        "event_date": "2022-09-27",
+        "views": 7958,
+        "searches": 622,
+        "carts": 379,
+        "purchases": 92,
+        "active_users": 2256
+      },
+      {
+        "event_date": "2022-09-28",
+        "views": 6601,
+        "searches": 467,
+        "carts": 305,
+        "purchases": 86,
+        "active_users": 2025
+      },
+      {
+        "event_date": "2022-09-29",
+        "views": 6531,
+        "searches": 554,
+        "carts": 319,
+        "purchases": 80,
+        "active_users": 2027
+      },
+      {
+        "event_date": "2022-09-30",
+        "views": 5195,
+        "searches": 286,
+        "carts": 206,
+        "purchases": 42,
+        "active_users": 1680
+      },
+      {
+        "event_date": "2022-10-01",
+        "views": 5798,
+        "searches": 374,
+        "carts": 233,
+        "purchases": 57,
+        "active_users": 1876
+      },
+      {
+        "event_date": "2022-10-02",
+        "views": 8208,
+        "searches": 785,
+        "carts": 364,
+        "purchases": 77,
+        "active_users": 2222
+      },
+      {
+        "event_date": "2022-10-03",
+        "views": 7472,
+        "searches": 612,
+        "carts": 421,
+        "purchases": 77,
+        "active_users": 2077
+      },
+      {
+        "event_date": "2022-10-04",
+        "views": 7880,
+        "searches": 586,
+        "carts": 409,
+        "purchases": 120,
+        "active_users": 2139
+      },
+      {
+        "event_date": "2022-10-05",
+        "views": 7619,
+        "searches": 636,
+        "carts": 336,
+        "purchases": 107,
+        "active_users": 2066
+      },
+      {
+        "event_date": "2022-10-06",
+        "views": 7133,
+        "searches": 475,
+        "carts": 391,
+        "purchases": 84,
+        "active_users": 2129
+      },
+      {
+        "event_date": "2022-10-07",
+        "views": 5794,
+        "searches": 361,
+        "carts": 245,
+        "purchases": 74,
+        "active_users": 1748
+      },
+      {
+        "event_date": "2022-10-08",
+        "views": 6969,
+        "searches": 515,
+        "carts": 338,
+        "purchases": 91,
+        "active_users": 1958
+      },
+      {
+        "event_date": "2022-10-09",
+        "views": 8715,
+        "searches": 698,
+        "carts": 460,
+        "purchases": 91,
+        "active_users": 2338
+      },
+      {
+        "event_date": "2022-10-10",
+        "views": 7945,
+        "searches": 668,
+        "carts": 459,
+        "purchases": 145,
+        "active_users": 2229
+      },
+      {
+        "event_date": "2022-10-11",
+        "views": 7593,
+        "searches": 557,
+        "carts": 342,
+        "purchases": 100,
+        "active_users": 2206
+      },
+      {
+        "event_date": "2022-10-12",
+        "views": 8441,
+        "searches": 710,
+        "carts": 482,
+        "purchases": 152,
+        "active_users": 2300
+      },
+      {
+        "event_date": "2022-10-13",
+        "views": 7956,
+        "searches": 631,
+        "carts": 456,
+        "purchases": 108,
+        "active_users": 2313
+      },
+      {
+        "event_date": "2022-10-14",
+        "views": 7064,
+        "searches": 579,
+        "carts": 326,
+        "purchases": 75,
+        "active_users": 1977
+      },
+      {
+        "event_date": "2022-10-15",
+        "views": 5259,
+        "searches": 461,
+        "carts": 261,
+        "purchases": 60,
+        "active_users": 1509
+      },
+      {
+        "event_date": "2022-10-16",
+        "views": 7976,
+        "searches": 603,
+        "carts": 478,
+        "purchases": 90,
+        "active_users": 2220
+      },
+      {
+        "event_date": "2022-10-17",
+        "views": 7662,
+        "searches": 563,
+        "carts": 363,
+        "purchases": 85,
+        "active_users": 2073
+      },
+      {
+        "event_date": "2022-10-18",
+        "views": 8359,
+        "searches": 767,
+        "carts": 463,
+        "purchases": 116,
+        "active_users": 2237
+      },
+      {
+        "event_date": "2022-10-19",
+        "views": 8649,
+        "searches": 713,
+        "carts": 433,
+        "purchases": 194,
+        "active_users": 2289
+      },
+      {
+        "event_date": "2022-10-20",
+        "views": 7641,
+        "searches": 519,
+        "carts": 317,
+        "purchases": 70,
+        "active_users": 2167
+      },
+      {
+        "event_date": "2022-10-21",
+        "views": 7554,
+        "searches": 689,
+        "carts": 394,
+        "purchases": 72,
+        "active_users": 2075
+      },
+      {
+        "event_date": "2022-10-22",
+        "views": 6556,
+        "searches": 521,
+        "carts": 379,
+        "purchases": 82,
+        "active_users": 1962
+      },
+      {
+        "event_date": "2022-10-23",
+        "views": 10849,
+        "searches": 980,
+        "carts": 526,
+        "purchases": 129,
+        "active_users": 2637
+      },
+      {
+        "event_date": "2022-10-24",
+        "views": 8727,
+        "searches": 611,
+        "carts": 526,
+        "purchases": 121,
+        "active_users": 2294
+      },
+      {
+        "event_date": "2022-10-25",
+        "views": 8734,
+        "searches": 533,
+        "carts": 455,
+        "purchases": 103,
+        "active_users": 2355
+      },
+      {
+        "event_date": "2022-10-26",
+        "views": 9522,
+        "searches": 755,
+        "carts": 503,
+        "purchases": 109,
+        "active_users": 2544
+      },
+      {
+        "event_date": "2022-10-27",
+        "views": 8485,
+        "searches": 611,
+        "carts": 359,
+        "purchases": 81,
+        "active_users": 2474
+      },
+      {
+        "event_date": "2022-10-28",
+        "views": 7603,
+        "searches": 549,
+        "carts": 410,
+        "purchases": 94,
+        "active_users": 2223
+      },
+      {
+        "event_date": "2022-10-29",
+        "views": 6998,
+        "searches": 435,
+        "carts": 271,
+        "purchases": 41,
+        "active_users": 2156
+      },
+      {
+        "event_date": "2022-10-30",
+        "views": 9296,
+        "searches": 658,
+        "carts": 343,
+        "purchases": 89,
+        "active_users": 2551
+      },
+      {
+        "event_date": "2022-10-31",
+        "views": 9746,
+        "searches": 588,
+        "carts": 380,
+        "purchases": 106,
+        "active_users": 3090
+      },
+      {
+        "event_date": "2022-11-01",
+        "views": 8773,
+        "searches": 404,
+        "carts": 241,
+        "purchases": 39,
+        "active_users": 3235
+      },
+      {
+        "event_date": "2022-11-02",
+        "views": 8834,
+        "searches": 656,
+        "carts": 344,
+        "purchases": 86,
+        "active_users": 2478
+      },
+      {
+        "event_date": "2022-11-03",
+        "views": 8937,
+        "searches": 648,
+        "carts": 459,
+        "purchases": 53,
+        "active_users": 2396
+      },
+      {
+        "event_date": "2022-11-04",
+        "views": 7687,
+        "searches": 589,
+        "carts": 350,
+        "purchases": 45,
+        "active_users": 2251
+      },
+      {
+        "event_date": "2022-11-05",
+        "views": 8462,
+        "searches": 537,
+        "carts": 340,
+        "purchases": 59,
+        "active_users": 2296
+      },
+      {
+        "event_date": "2022-11-06",
+        "views": 11258,
+        "searches": 783,
+        "carts": 463,
+        "purchases": 100,
+        "active_users": 2969
+      },
+      {
+        "event_date": "2022-11-07",
+        "views": 8926,
+        "searches": 661,
+        "carts": 403,
+        "purchases": 109,
+        "active_users": 2395
+      },
+      {
+        "event_date": "2022-11-08",
+        "views": 9172,
+        "searches": 652,
+        "carts": 423,
+        "purchases": 85,
+        "active_users": 2485
+      },
+      {
+        "event_date": "2022-11-09",
+        "views": 9047,
+        "searches": 667,
+        "carts": 402,
+        "purchases": 110,
+        "active_users": 2529
+      }
+    ],
+    "activity_purchase": [
+      {
+        "activity_group": "high",
+        "users": 48751,
+        "buyers": 4060,
+        "purchase_rate": 0.08328034296732374
+      },
+      {
+        "activity_group": "low",
+        "users": 48752,
+        "buyers": 1003,
+        "purchase_rate": 0.020573514932720707
+      },
+      {
+        "activity_group": "medium",
+        "users": 48752,
+        "buyers": 790,
+        "purchase_rate": 0.016204463406629472
+      }
+    ]
+  },
+  "statistics": {
+    "model": "statsmodels Logit",
+    "n": 600246,
+    "positive_rate": 0.0037734528843174297,
+    "features": [
+      {
+        "feature": "view_count",
+        "coefficient": -0.002657288258481379,
+        "odds_ratio": 0.9973462392067739,
+        "ci95_or": [
+          0.9956860622065741,
+          0.9990091843361828
+        ]
+      },
+      {
+        "feature": "search_count",
+        "coefficient": 0.011245616847358504,
+        "odds_ratio": 1.011309086491803,
+        "ci95_or": [
+          1.0045764232047543,
+          1.0180868720352472
+        ]
+      },
+      {
+        "feature": "add_to_cart_count",
+        "coefficient": -0.026472695272508548,
+        "odds_ratio": 0.9738746348540187,
+        "ci95_or": [
+          9.85967654375977e-305,
+          1.0142320547350045e+304
+        ]
+      },
+      {
+        "feature": "remove_from_cart_count",
+        "coefficient": -0.03325482976661608,
+        "odds_ratio": 0.9672920333761426,
+        "ci95_or": [
+          9.85967654375977e-305,
+          1.0142320547350045e+304
+        ]
+      },
+      {
+        "feature": "purchase_count",
+        "coefficient": 0.2084314505573499,
+        "odds_ratio": 1.231744491768478,
+        "ci95_or": [
+          1.1896018925798963,
+          1.275380026263776
+        ]
+      },
+      {
+        "feature": "active_days",
+        "coefficient": 0.16563714674292884,
+        "odds_ratio": 1.1801448046373006,
+        "ci95_or": [
+          1.1645521519161943,
+          1.1959462335978233
+        ]
+      },
+      {
+        "feature": "unique_items",
+        "coefficient": 0.052199980300557516,
+        "odds_ratio": 1.0535864179757215,
+        "ci95_or": [
+          1.0282190114546612,
+          1.0795796690945143
+        ]
+      },
+      {
+        "feature": "days_since_last_event",
+        "coefficient": -0.07625158147732108,
+        "odds_ratio": 0.9265830660970715,
+        "ci95_or": [
+          0.9184974539208887,
+          0.9347398566134715
+        ]
+      },
+      {
+        "feature": "recent_7d_views",
+        "coefficient": 0.0075929361640454645,
+        "odds_ratio": 1.0076218356013973,
+        "ci95_or": [
+          1.0041912924902292,
+          1.0110640982187247
+        ]
+      },
+      {
+        "feature": "recent_7d_searches",
+        "coefficient": -0.0035955627124867003,
+        "odds_ratio": 0.9964108935828002,
+        "ci95_or": [
+          0.9808478982408873,
+          1.0122208250953943
+        ]
+      },
+      {
+        "feature": "recent_7d_add_to_cart",
+        "coefficient": 0.01604132902305507,
+        "odds_ratio": 1.0161706818797915,
+        "ci95_or": [
+          0.9829638797126667,
+          1.0504992869258674
+        ]
+      },
+      {
+        "feature": "recent_7d_remove_from_cart",
+        "coefficient": 0.017479690648314138,
+        "odds_ratio": 1.0176333544672058,
+        "ci95_or": [
+          0.9708492991116949,
+          1.0666718769552677
+        ]
+      },
+      {
+        "feature": "recent_7d_purchases",
+        "coefficient": -0.004301251939530918,
+        "odds_ratio": 0.9957079851960978,
+        "ci95_or": [
+          0.9379707789520569,
+          1.0569992307126537
+        ]
+      },
+      {
+        "feature": "recent_7d_activity_ratio",
+        "coefficient": -0.2855239900051621,
+        "odds_ratio": 0.7516203095869447,
+        "ci95_or": [
+          0.6499775215133086,
+          0.8691578879039855
+        ]
+      },
+      {
+        "feature": "cart_to_view_ratio",
+        "coefficient": 1.0277377679149329,
+        "odds_ratio": 2.7947363357925616,
+        "ci95_or": [
+          2.3557472328229725,
+          3.315530239311619
+        ]
+      },
+      {
+        "feature": "purchase_to_view_ratio",
+        "coefficient": 1.2011395408899235,
+        "odds_ratio": 3.323902488223018,
+        "ci95_or": [
+          2.356544579927648,
+          4.688359322934761
+        ]
+      },
+      {
+        "feature": "net_add_to_cart",
+        "coefficient": 0.006781580075454059,
+        "odds_ratio": 1.0068046270584785,
+        "ci95_or": [
+          9.85967654375977e-305,
+          1.0142320547350045e+304
+        ]
+      }
+    ],
+    "calibration": {
+      "brier": 0.003758769219441468,
+      "log_loss": 0.021776602944009873,
+      "mean_predicted": 0.003773452881478788,
+      "observed_rate": 0.0037734528843174297,
+      "bins": [
+        {
+          "mean_predicted": 0.0007849456810410251,
+          "fraction_positive": 0.0008663057059558518
+        },
+        {
+          "mean_predicted": 0.0010563215354700657,
+          "fraction_positive": 0.0011828404831320284
+        },
+        {
+          "mean_predicted": 0.0013989502103931076,
+          "fraction_positive": 0.0014161002265760364
+        },
+        {
+          "mean_predicted": 0.0018192163531567833,
+          "fraction_positive": 0.0015826475194082564
+        },
+        {
+          "mean_predicted": 0.0023514708661368957,
+          "fraction_positive": 0.001416123819202639
+        },
+        {
+          "mean_predicted": 0.002954688742868441,
+          "fraction_positive": 0.0012494793835901709
+        },
+        {
+          "mean_predicted": 0.003413479258255996,
+          "fraction_positive": 0.0014494202319072372
+        },
+        {
+          "mean_predicted": 0.003938930543453691,
+          "fraction_positive": 0.0024656393169512703
+        },
+        {
+          "mean_predicted": 0.004757254453348367,
+          "fraction_positive": 0.0037651606024256966
+        },
+        {
+          "mean_predicted": 0.01525922718228841,
+          "fraction_positive": 0.022340691378592254
+        }
+      ]
+    },
+    "vif": {
+      "available": true,
+      "features": [
+        {
+          "feature": "view_count",
+          "vif": 4.9147356375689215
+        },
+        {
+          "feature": "search_count",
+          "vif": 3.4741919998746353
+        },
+        {
+          "feature": "add_to_cart_count",
+          "vif": null
+        },
+        {
+          "feature": "remove_from_cart_count",
+          "vif": null
+        },
+        {
+          "feature": "purchase_count",
+          "vif": 2.348598965071007
+        },
+        {
+          "feature": "active_days",
+          "vif": 1.6904933192884604
+        },
+        {
+          "feature": "unique_items",
+          "vif": 5.355616220746674
+        },
+        {
+          "feature": "days_since_last_event",
+          "vif": 2.230866497253967
+        },
+        {
+          "feature": "recent_7d_views",
+          "vif": 3.5861986454181762
+        },
+        {
+          "feature": "recent_7d_searches",
+          "vif": 2.9165484178326166
+        },
+        {
+          "feature": "recent_7d_add_to_cart",
+          "vif": 5.432223194082435
+        },
+        {
+          "feature": "recent_7d_remove_from_cart",
+          "vif": 4.271219652615841
+        },
+        {
+          "feature": "recent_7d_purchases",
+          "vif": 1.7418024987504839
+        },
+        {
+          "feature": "recent_7d_activity_ratio",
+          "vif": 2.241869782209516
+        },
+        {
+          "feature": "cart_to_view_ratio",
+          "vif": 1.2334349316681457
+        },
+        {
+          "feature": "purchase_to_view_ratio",
+          "vif": 1.2155309453552745
+        },
+        {
+          "feature": "net_add_to_cart",
+          "vif": null
+        }
+      ],
+      "threshold_note": "VIF 大于 5 表示需要关注共线性，不能单独作为删除变量依据"
+    },
+    "limitation": "coefficients describe adjusted association, not causal effect"
+  },
+  "model": {
+    "feature_version": "conversion_features_v2",
+    "feature_columns": [
+      "view_count",
+      "search_count",
+      "add_to_cart_count",
+      "remove_from_cart_count",
+      "purchase_count",
+      "active_days",
+      "unique_items",
+      "days_since_last_event",
+      "recent_7d_views",
+      "recent_7d_searches",
+      "recent_7d_add_to_cart",
+      "recent_7d_remove_from_cart",
+      "recent_7d_purchases",
+      "recent_7d_activity_ratio",
+      "cart_to_view_ratio",
+      "purchase_to_view_ratio",
+      "net_add_to_cart"
+    ],
+    "split": {
+      "train_rows": 317303,
+      "valid_rows": 81103,
+      "test_rows": 120659,
+      "train_end": "2022-09-10 00:26:20+00:00",
+      "test_start": "2022-10-15 00:26:20+00:00"
+    },
+    "tree_backend": "LightGBM",
+    "models": {
+      "logistic": {
+        "validation": {
+          "n": 81103,
+          "positive_rate": 0.0035387100353871004,
+          "top_k_fraction": 0.1,
+          "top_k_n": 8110,
+          "roc_auc": 0.8325064524774133,
+          "pr_auc": 0.05726484036101477,
+          "precision_at_10": 0.02342786683107275,
+          "recall_at_10": 0.662020905923345,
+          "brier": 0.0035698356884564125,
+          "log_loss": 0.02063590330319532,
+          "calibration_curve": [
+            {
+              "mean_predicted": 0.0008450650948561218,
+              "fraction_positive": 0.0008630255208975466
+            },
+            {
+              "mean_predicted": 0.0010881587992102439,
+              "fraction_positive": 0.0009864364981504315
+            },
+            {
+              "mean_predicted": 0.0013988515871644883,
+              "fraction_positive": 0.0004932182490752158
+            },
+            {
+              "mean_predicted": 0.001787516298381606,
+              "fraction_positive": 0.0012330456226880395
+            },
+            {
+              "mean_predicted": 0.0022720571623209194,
+              "fraction_positive": 0.0013561829614104303
+            },
+            {
+              "mean_predicted": 0.002830251688724554,
+              "fraction_positive": 0.0011097410604192356
+            },
+            {
+              "mean_predicted": 0.0032429960553845825,
+              "fraction_positive": 0.0012330456226880395
+            },
+            {
+              "mean_predicted": 0.003723909467809208,
+              "fraction_positive": 0.0018495684340320592
+            },
+            {
+              "mean_predicted": 0.0045164481872218025,
+              "fraction_positive": 0.002836004932182491
+            },
+            {
+              "mean_predicted": 0.0162196252531456,
+              "fraction_positive": 0.02342497842436198
+            }
+          ],
+          "time_segments": [
+            {
+              "time_segment": "2022-09-22 00:00:00+00:00",
+              "n": 41057,
+              "positive_rate": 0.0032637552670677352,
+              "pr_auc": 0.06812075467543856,
+              "roc_auc": 0.8319120255332092,
+              "brier": 0.0032370655020413715
+            },
+            {
+              "time_segment": "2022-09-29 00:00:00+00:00",
+              "n": 40046,
+              "positive_rate": 0.0038206063027518356,
+              "pr_auc": 0.053665397900145864,
+              "roc_auc": 0.8329157129307826,
+              "brier": 0.003911006980062124
+            }
+          ]
+        },
+        "test": {
+          "n": 120659,
+          "positive_rate": 0.004259939167405664,
+          "top_k_fraction": 0.1,
+          "top_k_n": 12065,
+          "roc_auc": 0.8224826421640647,
+          "pr_auc": 0.06494184586235593,
+          "precision_at_10": 0.02652300041442188,
+          "recall_at_10": 0.622568093385214,
+          "brier": 0.004265650174627979,
+          "log_loss": 0.023989549063773836,
+          "calibration_curve": [
+            {
+              "mean_predicted": 0.0008553735444510091,
+              "fraction_positive": 0.0006630200563567048
+            },
+            {
+              "mean_predicted": 0.0011265679604037012,
+              "fraction_positive": 0.000994530084535057
+            },
+            {
+              "mean_predicted": 0.0014707601665188514,
+              "fraction_positive": 0.0013260401127134097
+            },
+            {
+              "mean_predicted": 0.0018765005850047128,
+              "fraction_positive": 0.0022376926902038788
+            },
+            {
+              "mean_predicted": 0.00239733133009401,
+              "fraction_positive": 0.0014917951268025858
+            },
+            {
+              "mean_predicted": 0.002938086985950151,
+              "fraction_positive": 0.0011603812681309574
+            },
+            {
+              "mean_predicted": 0.003341127040550913,
+              "fraction_positive": 0.0012431626056688214
+            },
+            {
+              "mean_predicted": 0.0038663234486385387,
+              "fraction_positive": 0.0022376926902038788
+            },
+            {
+              "mean_predicted": 0.004699792121283382,
+              "fraction_positive": 0.004724017901541522
+            },
+            {
+              "mean_predicted": 0.01932987533374659,
+              "fraction_positive": 0.026520802254268193
+            }
+          ],
+          "time_segments": [
+            {
+              "time_segment": "2022-10-13 00:00:00+00:00",
+              "n": 40083,
+              "positive_rate": 0.004016665419255046,
+              "pr_auc": 0.05776380623205901,
+              "roc_auc": 0.8213885866259081,
+              "brier": 0.004051494625545179
+            },
+            {
+              "time_segment": "2022-10-20 00:00:00+00:00",
+              "n": 39881,
+              "positive_rate": 0.00493969559439332,
+              "pr_auc": 0.06897800659785061,
+              "roc_auc": 0.8156142280360023,
+              "brier": 0.004946493650564738
+            },
+            {
+              "time_segment": "2022-10-27 00:00:00+00:00",
+              "n": 40695,
+              "positive_rate": 0.003833394765941762,
+              "pr_auc": 0.07751144891123508,
+              "roc_auc": 0.833251819552049,
+              "brier": 0.003809360168731726
+            }
+          ]
+        }
+      },
+      "tree": {
+        "validation": {
+          "n": 81103,
+          "positive_rate": 0.0035387100353871004,
+          "top_k_fraction": 0.1,
+          "top_k_n": 8110,
+          "roc_auc": 0.8787191422749281,
+          "pr_auc": 0.06283889319357966,
+          "precision_at_10": 0.02564734895191122,
+          "recall_at_10": 0.7247386759581882,
+          "brier": 0.0036200512349019447,
+          "log_loss": 0.019269772334693198,
+          "calibration_curve": [
+            {
+              "mean_predicted": 0.0006146260313022822,
+              "fraction_positive": 0.0007706704833204889
+            },
+            {
+              "mean_predicted": 0.0007659954356132322,
+              "fraction_positive": 0.00039472200293222057
+            },
+            {
+              "mean_predicted": 0.0008249702006517422,
+              "fraction_positive": 0.0005002501250625312
+            },
+            {
+              "mean_predicted": 0.0009965720032290085,
+              "fraction_positive": 0.0002492833104823632
+            },
+            {
+              "mean_predicted": 0.0010968164254272737,
+              "fraction_positive": 0.0005944596361907026
+            },
+            {
+              "mean_predicted": 0.001483121910964392,
+              "fraction_positive": 0.0019164430816404753
+            },
+            {
+              "mean_predicted": 0.0021680248718291824,
+              "fraction_positive": 0.002112588542313906
+            },
+            {
+              "mean_predicted": 0.003574952368653469,
+              "fraction_positive": 0.002922490470139771
+            },
+            {
+              "mean_predicted": 0.024820682571291774,
+              "fraction_positive": 0.025644186906669954
+            }
+          ],
+          "time_segments": [
+            {
+              "time_segment": "2022-09-22 00:00:00+00:00",
+              "n": 41057,
+              "positive_rate": 0.0032637552670677352,
+              "pr_auc": 0.056187030678364544,
+              "roc_auc": 0.8877510585041218,
+              "brier": 0.003411110315749502
+            },
+            {
+              "time_segment": "2022-09-29 00:00:00+00:00",
+              "n": 40046,
+              "positive_rate": 0.0038206063027518356,
+              "pr_auc": 0.07624481954838412,
+              "roc_auc": 0.8706966789757372,
+              "brier": 0.0038342670696330503
+            }
+          ]
+        },
+        "test": {
+          "n": 120659,
+          "positive_rate": 0.004259939167405664,
+          "top_k_fraction": 0.1,
+          "top_k_n": 12065,
+          "roc_auc": 0.8564374062922996,
+          "pr_auc": 0.05213701999953538,
+          "precision_at_10": 0.028760878574388728,
+          "recall_at_10": 0.6750972762645915,
+          "brier": 0.004632803401852045,
+          "log_loss": 0.024435579773776906,
+          "calibration_curve": [
+            {
+              "mean_predicted": 0.0006156247027862026,
+              "fraction_positive": 0.0008744733285634788
+            },
+            {
+              "mean_predicted": 0.0007655984691588832,
+              "fraction_positive": 0.0005250191833932393
+            },
+            {
+              "mean_predicted": 0.0008500517442682218,
+              "fraction_positive": 0.0010008188517878264
+            },
+            {
+              "mean_predicted": 0.0010083315832089114,
+              "fraction_positive": 0.0007296902870115129
+            },
+            {
+              "mean_predicted": 0.0011476281710195008,
+              "fraction_positive": 0.0017815207709126245
+            },
+            {
+              "mean_predicted": 0.001609785839823527,
+              "fraction_positive": 0.001854539590388647
+            },
+            {
+              "mean_predicted": 0.002292565949972291,
+              "fraction_positive": 0.0023293316609926534
+            },
+            {
+              "mean_predicted": 0.003845184543999534,
+              "fraction_positive": 0.004327563249001331
+            },
+            {
+              "mean_predicted": 0.0316509265494546,
+              "fraction_positive": 0.028760878574388728
+            }
+          ],
+          "time_segments": [
+            {
+              "time_segment": "2022-10-13 00:00:00+00:00",
+              "n": 40083,
+              "positive_rate": 0.004016665419255046,
+              "pr_auc": 0.05120192070458455,
+              "roc_auc": 0.8634869050549192,
+              "brier": 0.004353101745783631
+            },
+            {
+              "time_segment": "2022-10-20 00:00:00+00:00",
+              "n": 39881,
+              "positive_rate": 0.00493969559439332,
+              "pr_auc": 0.058272963705073094,
+              "roc_auc": 0.8508297402269811,
+              "brier": 0.00532394318291869
+            },
+            {
+              "time_segment": "2022-10-27 00:00:00+00:00",
+              "n": 40695,
+              "positive_rate": 0.003833394765941762,
+              "pr_auc": 0.056383071921478206,
+              "roc_auc": 0.8565324243004995,
+              "brier": 0.004230983420809443
+            }
+          ]
+        }
+      }
+    },
+    "artifacts": {
+      "logistic": {
+        "path": "logistic.joblib",
+        "model_fingerprint": "a8bedd61709ee7f88bd22382b3604e779cf70043c0b72ddbede171c207fe2b48",
+        "feature_version": "conversion_features_v2"
+      },
+      "tree": {
+        "path": "tree.joblib",
+        "model_fingerprint": "8a432fa9e10b34d5d941a6d6042421dc5d8482d0d06bd4004bccbab22b08ebb8",
+        "feature_version": "conversion_features_v2"
+      }
+    },
+    "rolling_validation": {
+      "evaluation_scope": "仅使用训练与验证开发期，按时间扩展训练窗口；最终测试集未参与，窗口结果不参与模型选择，也不代表跨月泛化。",
+      "status": "completed",
+      "windows": [
+        {
+          "window": "窗口 1",
+          "train_start": "2022-07-23 00:26:20+00:00",
+          "train_end": "2022-08-13 00:26:20+00:00",
+          "training_rows": 157412,
+          "evaluation_start": "2022-08-27 00:26:20+00:00",
+          "evaluation_end": "2022-09-03 00:26:20+00:00",
+          "evaluation_rows": 79140,
+          "models": {
+            "logistic": {
+              "status": "完成",
+              "metrics": {
+                "n": 79140,
+                "positive_rate": 0.003740207227697751,
+                "top_k_fraction": 0.1,
+                "top_k_n": 7914,
+                "roc_auc": 0.792708587570118,
+                "pr_auc": 0.0427603550266877,
+                "precision_at_10": 0.020343694718220874,
+                "recall_at_10": 0.543918918918919,
+                "brier": 0.003806589469533538,
+                "log_loss": 0.02221118587190694,
+                "calibration_curve": [
+                  {
+                    "mean_predicted": 0.0006640530889922155,
+                    "fraction_positive": 0.00025271670457417233
+                  },
+                  {
+                    "mean_predicted": 0.0009191971066180425,
+                    "fraction_positive": 0.0016426585797321203
+                  },
+                  {
+                    "mean_predicted": 0.0012339993366120964,
+                    "fraction_positive": 0.0017687934301958306
+                  },
+                  {
+                    "mean_predicted": 0.0016646315824144437,
+                    "fraction_positive": 0.0015164918488563123
+                  },
+                  {
+                    "mean_predicted": 0.0021518842994326776,
+                    "fraction_positive": 0.0012635835228708618
+                  },
+                  {
+                    "mean_predicted": 0.0026684548440063073,
+                    "fraction_positive": 0.0010108668182966893
+                  },
+                  {
+                    "mean_predicted": 0.0030577704502053166,
+                    "fraction_positive": 0.0024008086934546374
+                  },
+                  {
+                    "mean_predicted": 0.0035243738300969013,
+                    "fraction_positive": 0.002274450341167551
+                  },
+                  {
+                    "mean_predicted": 0.004230304349800024,
+                    "fraction_positive": 0.004927975739196361
+                  },
+                  {
+                    "mean_predicted": 0.014726942904671183,
+                    "fraction_positive": 0.020343694718220874
+                  }
+                ],
+                "time_segments": [
+                  {
+                    "time_segment": "2022-08-25 00:00:00+00:00",
+                    "n": 39083,
+                    "positive_rate": 0.0035053603868689712,
+                    "pr_auc": 0.05229577739454757,
+                    "roc_auc": 0.8049533117350207,
+                    "brier": 0.003573832186342087
+                  },
+                  {
+                    "time_segment": "2022-09-01 00:00:00+00:00",
+                    "n": 40057,
+                    "positive_rate": 0.00396934368524852,
+                    "pr_auc": 0.036810531962122604,
+                    "roc_auc": 0.7812320000907976,
+                    "brier": 0.004033687177773583
+                  }
+                ]
+              }
+            },
+            "tree": {
+              "status": "完成",
+              "metrics": {
+                "n": 79140,
+                "positive_rate": 0.003740207227697751,
+                "top_k_fraction": 0.1,
+                "top_k_n": 7914,
+                "roc_auc": 0.8003648497820532,
+                "pr_auc": 0.04018854971482536,
+                "precision_at_10": 0.020722769775082132,
+                "recall_at_10": 0.5540540540540541,
+                "brier": 0.003913696504989841,
+                "log_loss": 0.022615390570969972,
+                "calibration_curve": [
+                  {
+                    "mean_predicted": 0.0003727428793435856,
+                    "fraction_positive": 0.001977750309023486
+                  },
+                  {
+                    "mean_predicted": 0.0005704941805435691,
+                    "fraction_positive": 0.0007491571981520789
+                  },
+                  {
+                    "mean_predicted": 0.0005894062572562555,
+                    "fraction_positive": 0.000652145558888744
+                  },
+                  {
+                    "mean_predicted": 0.0007261563956496087,
+                    "fraction_positive": 0.0008865248226950354
+                  },
+                  {
+                    "mean_predicted": 0.0008869698810077126,
+                    "fraction_positive": 0.0009633911368015414
+                  },
+                  {
+                    "mean_predicted": 0.0009389234480218179,
+                    "fraction_positive": 0.0009169264624977076
+                  },
+                  {
+                    "mean_predicted": 0.0010805262161568629,
+                    "fraction_positive": 0.002369963826867906
+                  },
+                  {
+                    "mean_predicted": 0.0017585854365326046,
+                    "fraction_positive": 0.003506574827802129
+                  },
+                  {
+                    "mean_predicted": 0.003020590739865281,
+                    "fraction_positive": 0.0046559751681324365
+                  },
+                  {
+                    "mean_predicted": 0.02224445348333332,
+                    "fraction_positive": 0.02073062823916066
+                  }
+                ],
+                "time_segments": [
+                  {
+                    "time_segment": "2022-08-25 00:00:00+00:00",
+                    "n": 39083,
+                    "positive_rate": 0.0035053603868689712,
+                    "pr_auc": 0.04461454131802785,
+                    "roc_auc": 0.812868257415002,
+                    "brier": 0.003635057396830681
+                  },
+                  {
+                    "time_segment": "2022-09-01 00:00:00+00:00",
+                    "n": 40057,
+                    "positive_rate": 0.00396934368524852,
+                    "pr_auc": 0.04225773544994172,
+                    "roc_auc": 0.7891578714400966,
+                    "brier": 0.004185560405536174
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "window": "窗口 2",
+          "train_start": "2022-07-23 00:26:20+00:00",
+          "train_end": "2022-08-27 00:26:20+00:00",
+          "training_rows": 235073,
+          "evaluation_start": "2022-09-10 00:26:20+00:00",
+          "evaluation_end": "2022-09-24 00:26:20+00:00",
+          "evaluation_rows": 83230,
+          "models": {
+            "logistic": {
+              "status": "完成",
+              "metrics": {
+                "n": 83230,
+                "positive_rate": 0.0035684248468100446,
+                "top_k_fraction": 0.1,
+                "top_k_n": 8323,
+                "roc_auc": 0.8085755890489832,
+                "pr_auc": 0.054719823173232464,
+                "precision_at_10": 0.021867115222876366,
+                "recall_at_10": 0.6127946127946128,
+                "brier": 0.0036319103773182703,
+                "log_loss": 0.02102261203606218,
+                "calibration_curve": [
+                  {
+                    "mean_predicted": 0.0007937376294415525,
+                    "fraction_positive": 0.0008410428931875525
+                  },
+                  {
+                    "mean_predicted": 0.001030589569973305,
+                    "fraction_positive": 0.0009611918779286315
+                  },
+                  {
+                    "mean_predicted": 0.0013297821776563456,
+                    "fraction_positive": 0.0010813408626697105
+                  },
+                  {
+                    "mean_predicted": 0.001689676095267088,
+                    "fraction_positive": 0.0018022347711161841
+                  },
+                  {
+                    "mean_predicted": 0.0021361430537207896,
+                    "fraction_positive": 0.0015619368016340262
+                  },
+                  {
+                    "mean_predicted": 0.0026626876441118476,
+                    "fraction_positive": 0.0013216388321518682
+                  },
+                  {
+                    "mean_predicted": 0.0030769421273313447,
+                    "fraction_positive": 0.0008410428931875525
+                  },
+                  {
+                    "mean_predicted": 0.0035452778879204974,
+                    "fraction_positive": 0.002042532740598342
+                  },
+                  {
+                    "mean_predicted": 0.004293927692639435,
+                    "fraction_positive": 0.00336417157275021
+                  },
+                  {
+                    "mean_predicted": 0.015754837053438,
+                    "fraction_positive": 0.021867115222876366
+                  }
+                ],
+                "time_segments": [
+                  {
+                    "time_segment": "2022-09-08 00:00:00+00:00",
+                    "n": 42173,
+                    "positive_rate": 0.0038650321295615677,
+                    "pr_auc": 0.05174895435433068,
+                    "roc_auc": 0.788391750138369,
+                    "brier": 0.003992892991738201
+                  },
+                  {
+                    "time_segment": "2022-09-22 00:00:00+00:00",
+                    "n": 41057,
+                    "positive_rate": 0.0032637552670677352,
+                    "pr_auc": 0.06611223062422977,
+                    "roc_auc": 0.8331059313796825,
+                    "brier": 0.0032611156334760093
+                  }
+                ]
+              }
+            },
+            "tree": {
+              "status": "完成",
+              "metrics": {
+                "n": 83230,
+                "positive_rate": 0.0035684248468100446,
+                "top_k_fraction": 0.1,
+                "top_k_n": 8323,
+                "roc_auc": 0.8534456904707588,
+                "pr_auc": 0.05777398152892385,
+                "precision_at_10": 0.024029796948215786,
+                "recall_at_10": 0.6734006734006734,
+                "brier": 0.0037493895041177776,
+                "log_loss": 0.02042876090586831,
+                "calibration_curve": [
+                  {
+                    "mean_predicted": 0.0005932359858416811,
+                    "fraction_positive": 0.0008409418548774628
+                  },
+                  {
+                    "mean_predicted": 0.0007466803964744657,
+                    "fraction_positive": 0.0007175316909830184
+                  },
+                  {
+                    "mean_predicted": 0.0007953659793225341,
+                    "fraction_positive": 0.00048163756773028296
+                  },
+                  {
+                    "mean_predicted": 0.0009067662955251393,
+                    "fraction_positive": 0.0007838745800671892
+                  },
+                  {
+                    "mean_predicted": 0.0009677365396386484,
+                    "fraction_positive": 0.000126598303582732
+                  },
+                  {
+                    "mean_predicted": 0.0010598619618944977,
+                    "fraction_positive": 0.0012266176019625882
+                  },
+                  {
+                    "mean_predicted": 0.0013460427545265584,
+                    "fraction_positive": 0.0016281823564239194
+                  },
+                  {
+                    "mean_predicted": 0.0018677659739342962,
+                    "fraction_positive": 0.0031603257566549165
+                  },
+                  {
+                    "mean_predicted": 0.003199196934198186,
+                    "fraction_positive": 0.0027640908544646074
+                  },
+                  {
+                    "mean_predicted": 0.02483892131262169,
+                    "fraction_positive": 0.024029796948215786
+                  }
+                ],
+                "time_segments": [
+                  {
+                    "time_segment": "2022-09-08 00:00:00+00:00",
+                    "n": 42173,
+                    "positive_rate": 0.0038650321295615677,
+                    "pr_auc": 0.06710669333883168,
+                    "roc_auc": 0.8440409309498322,
+                    "brier": 0.003981122665432651
+                  },
+                  {
+                    "time_segment": "2022-09-22 00:00:00+00:00",
+                    "n": 41057,
+                    "positive_rate": 0.0032637552670677352,
+                    "pr_auc": 0.04913384091012419,
+                    "roc_auc": 0.865610642630262,
+                    "brier": 0.0035113574362089653
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "window": "窗口 3",
+          "train_start": "2022-07-23 00:26:20+00:00",
+          "train_end": "2022-09-10 00:26:20+00:00",
+          "training_rows": 317303,
+          "evaluation_start": "2022-10-01 00:26:20+00:00",
+          "evaluation_end": "2022-10-01 00:26:20+00:00",
+          "evaluation_rows": 40046,
+          "models": {
+            "logistic": {
+              "status": "完成",
+              "metrics": {
+                "n": 40046,
+                "positive_rate": 0.0038206063027518356,
+                "top_k_fraction": 0.1,
+                "top_k_n": 4004,
+                "roc_auc": 0.8329157129307826,
+                "pr_auc": 0.053665397900145864,
+                "precision_at_10": 0.024975024975024976,
+                "recall_at_10": 0.6535947712418301,
+                "brier": 0.003911006997946604,
+                "log_loss": 0.022308660631171557,
+                "calibration_curve": [
+                  {
+                    "mean_predicted": 0.0008457682615204104,
+                    "fraction_positive": 0.0009987515605493133
+                  },
+                  {
+                    "mean_predicted": 0.0010962829117211622,
+                    "fraction_positive": 0.0012484394506866417
+                  },
+                  {
+                    "mean_predicted": 0.0014258991031501707,
+                    "fraction_positive": 0.0
+                  },
+                  {
+                    "mean_predicted": 0.0018285387800774046,
+                    "fraction_positive": 0.0017478152309612985
+                  },
+                  {
+                    "mean_predicted": 0.0023175876781506184,
+                    "fraction_positive": 0.0012487512487512488
+                  },
+                  {
+                    "mean_predicted": 0.002854686975959773,
+                    "fraction_positive": 0.0009987515605493133
+                  },
+                  {
+                    "mean_predicted": 0.0032548502859316977,
+                    "fraction_positive": 0.0014985014985014985
+                  },
+                  {
+                    "mean_predicted": 0.003732618349207883,
+                    "fraction_positive": 0.0019975031210986267
+                  },
+                  {
+                    "mean_predicted": 0.004530716396998119,
+                    "fraction_positive": 0.0034965034965034965
+                  },
+                  {
+                    "mean_predicted": 0.016437574572083655,
+                    "fraction_positive": 0.024968789013732832
+                  }
+                ],
+                "time_segments": [
+                  {
+                    "time_segment": "2022-09-29 00:00:00+00:00",
+                    "n": 40046,
+                    "positive_rate": 0.0038206063027518356,
+                    "pr_auc": 0.053665397900145864,
+                    "roc_auc": 0.8329157129307826,
+                    "brier": 0.003911006997946604
+                  }
+                ]
+              }
+            },
+            "tree": {
+              "status": "完成",
+              "metrics": {
+                "n": 40046,
+                "positive_rate": 0.0038206063027518356,
+                "top_k_fraction": 0.1,
+                "top_k_n": 4004,
+                "roc_auc": 0.8713421146665369,
+                "pr_auc": 0.08583749431112134,
+                "precision_at_10": 0.027722277722277724,
+                "recall_at_10": 0.7254901960784313,
+                "brier": 0.003901495062661702,
+                "log_loss": 0.02078114503032656,
+                "calibration_curve": [
+                  {
+                    "mean_predicted": 0.0006103591041727965,
+                    "fraction_positive": 0.0009060022650056625
+                  },
+                  {
+                    "mean_predicted": 0.0007486260097146882,
+                    "fraction_positive": 0.0006899724011039559
+                  },
+                  {
+                    "mean_predicted": 0.0007728652327728457,
+                    "fraction_positive": 0.0002858776443682104
+                  },
+                  {
+                    "mean_predicted": 0.0008099365886771729,
+                    "fraction_positive": 0.0005317734645041213
+                  },
+                  {
+                    "mean_predicted": 0.0009952432736734817,
+                    "fraction_positive": 0.0004972650422675286
+                  },
+                  {
+                    "mean_predicted": 0.0011152553322352316,
+                    "fraction_positive": 0.0006923609508423724
+                  },
+                  {
+                    "mean_predicted": 0.0014955821495968023,
+                    "fraction_positive": 0.001363884342607747
+                  },
+                  {
+                    "mean_predicted": 0.002157189715709598,
+                    "fraction_positive": 0.002253380070105158
+                  },
+                  {
+                    "mean_predicted": 0.0035586251835716645,
+                    "fraction_positive": 0.0034869240348692405
+                  },
+                  {
+                    "mean_predicted": 0.02850697079719687,
+                    "fraction_positive": 0.02754131196795193
+                  }
+                ],
+                "time_segments": [
+                  {
+                    "time_segment": "2022-09-29 00:00:00+00:00",
+                    "n": 40046,
+                    "positive_rate": 0.0038206063027518356,
+                    "pr_auc": 0.08583749431112134,
+                    "roc_auc": 0.8713421146665369,
+                    "brier": 0.003901495062661702
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "selection_status": "validation_pr_auc",
+    "selection_note": "模型按验证集 PR-AUC 选择。",
+    "feature_ablation": {
+      "base_frequency": {
+        "feature_columns": [
+          "view_count",
+          "search_count",
+          "add_to_cart_count",
+          "remove_from_cart_count",
+          "purchase_count",
+          "active_days",
+          "unique_items",
+          "days_since_last_event"
+        ],
+        "test": {
+          "n": 120659,
+          "positive_rate": 0.004259939167405664,
+          "top_k_fraction": 0.1,
+          "top_k_n": 12065,
+          "roc_auc": 0.8115249359034875,
+          "pr_auc": 0.06626530345569814,
+          "precision_at_10": 0.026108578532946538,
+          "recall_at_10": 0.6128404669260701,
+          "brier": 0.004234859535801546,
+          "log_loss": 0.024176952715243134,
+          "calibration_curve": [
+            {
+              "mean_predicted": 0.000902239742733623,
+              "fraction_positive": 0.0006630200563567048
+            },
+            {
+              "mean_predicted": 0.0011620593619382628,
+              "fraction_positive": 0.0010774075915796454
+            },
+            {
+              "mean_predicted": 0.001488178645106828,
+              "fraction_positive": 0.0018233051549809381
+            },
+            {
+              "mean_predicted": 0.001866101066584683,
+              "fraction_positive": 0.001989060169070114
+            },
+            {
+              "mean_predicted": 0.0023446568976645296,
+              "fraction_positive": 0.001657550140891762
+            },
+            {
+              "mean_predicted": 0.0028976420183583836,
+              "fraction_positive": 0.0008288437629506838
+            },
+            {
+              "mean_predicted": 0.0035557059837284435,
+              "fraction_positive": 0.00174042764793635
+            },
+            {
+              "mean_predicted": 0.004293418562336729,
+              "fraction_positive": 0.0030664677606497596
+            },
+            {
+              "mean_predicted": 0.005086818768457854,
+              "fraction_positive": 0.0036466103099618763
+            },
+            {
+              "mean_predicted": 0.016548140193846907,
+              "fraction_positive": 0.026106414719045252
+            }
+          ],
+          "time_segments": [
+            {
+              "time_segment": "2022-10-13 00:00:00+00:00",
+              "n": 40083,
+              "positive_rate": 0.004016665419255046,
+              "pr_auc": 0.05816100870277842,
+              "roc_auc": 0.8086651734858128,
+              "brier": 0.004011277554151114
+            },
+            {
+              "time_segment": "2022-10-20 00:00:00+00:00",
+              "n": 39881,
+              "positive_rate": 0.00493969559439332,
+              "pr_auc": 0.06647759003403464,
+              "roc_auc": 0.80823793501658,
+              "brier": 0.004943586077496459
+            },
+            {
+              "time_segment": "2022-10-27 00:00:00+00:00",
+              "n": 40695,
+              "positive_rate": 0.003833394765941762,
+              "pr_auc": 0.08447328530527085,
+              "roc_auc": 0.8197195831048417,
+              "brier": 0.003760528865231683
+            }
+          ]
+        }
+      },
+      "plus_recent_cart_ratio": {
+        "feature_columns": [
+          "view_count",
+          "search_count",
+          "add_to_cart_count",
+          "remove_from_cart_count",
+          "purchase_count",
+          "active_days",
+          "unique_items",
+          "days_since_last_event",
+          "recent_7d_cart_view_ratio"
+        ],
+        "test": {
+          "n": 120659,
+          "positive_rate": 0.004259939167405664,
+          "top_k_fraction": 0.1,
+          "top_k_n": 12065,
+          "roc_auc": 0.8123681129141458,
+          "pr_auc": 0.06636068625680039,
+          "precision_at_10": 0.026108578532946538,
+          "recall_at_10": 0.6128404669260701,
+          "brier": 0.004239348716401516,
+          "log_loss": 0.024147915807526142,
+          "calibration_curve": [
+            {
+              "mean_predicted": 0.0009124019080832129,
+              "fraction_positive": 0.0006630200563567048
+            },
+            {
+              "mean_predicted": 0.0011707241127116535,
+              "fraction_positive": 0.0010774075915796454
+            },
+            {
+              "mean_predicted": 0.0014938563892697558,
+              "fraction_positive": 0.0018233051549809381
+            },
+            {
+              "mean_predicted": 0.0018668758856166966,
+              "fraction_positive": 0.001989060169070114
+            },
+            {
+              "mean_predicted": 0.002337800252509282,
+              "fraction_positive": 0.001657550140891762
+            },
+            {
+              "mean_predicted": 0.0028796708385870427,
+              "fraction_positive": 0.0008288437629506838
+            },
+            {
+              "mean_predicted": 0.0035246321251233676,
+              "fraction_positive": 0.001657550140891762
+            },
+            {
+              "mean_predicted": 0.004253976768220682,
+              "fraction_positive": 0.0030664677606497596
+            },
+            {
+              "mean_predicted": 0.005045941420549043,
+              "fraction_positive": 0.0037294878170064643
+            },
+            {
+              "mean_predicted": 0.01677944057095615,
+              "fraction_positive": 0.026106414719045252
+            }
+          ],
+          "time_segments": [
+            {
+              "time_segment": "2022-10-13 00:00:00+00:00",
+              "n": 40083,
+              "positive_rate": 0.004016665419255046,
+              "pr_auc": 0.05993318795583208,
+              "roc_auc": 0.8096767734349062,
+              "brier": 0.004011892262902301
+            },
+            {
+              "time_segment": "2022-10-20 00:00:00+00:00",
+              "n": 39881,
+              "positive_rate": 0.00493969559439332,
+              "pr_auc": 0.06621474122801792,
+              "roc_auc": 0.8090874123852546,
+              "brier": 0.004949633101149179
+            },
+            {
+              "time_segment": "2022-10-27 00:00:00+00:00",
+              "n": 40695,
+              "positive_rate": 0.003833394765941762,
+              "pr_auc": 0.08405012812733348,
+              "roc_auc": 0.8203903521838103,
+              "brier": 0.0037673075682871904
+            }
+          ]
+        }
+      }
+    },
+    "selected_model": "tree",
+    "stability": {
+      "evaluation_scope": "最终测试集，仅用于报告，不参与选模",
+      "segments": [
+        {
+          "维度": "日期",
+          "分组": "2022-10-15",
+          "n": 40083,
+          "positive_rate": 0.004016665419255046,
+          "pr_auc": 0.05120192070458455,
+          "roc_auc": 0.8634869050549192,
+          "precision_at_10": 0.027694610778443114,
+          "recall_at_10": 0.6894409937888198,
+          "brier": 0.004353101745783631
+        },
+        {
+          "维度": "日期",
+          "分组": "2022-10-22",
+          "n": 39881,
+          "positive_rate": 0.00493969559439332,
+          "pr_auc": 0.058272963705073094,
+          "roc_auc": 0.8508297402269811,
+          "precision_at_10": 0.03284854563691073,
+          "recall_at_10": 0.6649746192893401,
+          "brier": 0.00532394318291869
+        },
+        {
+          "维度": "日期",
+          "分组": "2022-10-29",
+          "n": 40695,
+          "positive_rate": 0.003833394765941762,
+          "pr_auc": 0.056383071921478206,
+          "roc_auc": 0.8565324243004995,
+          "precision_at_10": 0.025313344802162692,
+          "recall_at_10": 0.6602564102564102,
+          "brier": 0.004230983420809443
+        }
+      ]
+    },
+    "explanation": {
+      "method": "SHAP",
+      "feature_version": "conversion_features_v2",
+      "model_name": "tree",
+      "model_fingerprint": "8a432fa9e10b34d5d941a6d6042421dc5d8482d0d06bd4004bccbab22b08ebb8",
+      "global_importance": [
+        {
+          "feature": "unique_items",
+          "importance": 0.23678791647625638
+        },
+        {
+          "feature": "active_days",
+          "importance": 0.20849394613183111
+        },
+        {
+          "feature": "days_since_last_event",
+          "importance": 0.142406007483881
+        },
+        {
+          "feature": "view_count",
+          "importance": 0.12930878626987113
+        },
+        {
+          "feature": "purchase_to_view_ratio",
+          "importance": 0.08672888361506624
+        },
+        {
+          "feature": "purchase_count",
+          "importance": 0.055848587791947714
+        },
+        {
+          "feature": "search_count",
+          "importance": 0.027210687872720896
+        },
+        {
+          "feature": "recent_7d_activity_ratio",
+          "importance": 0.02001469779242763
+        },
+        {
+          "feature": "cart_to_view_ratio",
+          "importance": 0.016643220038409356
+        },
+        {
+          "feature": "recent_7d_views",
+          "importance": 0.01087486433740704
+        },
+        {
+          "feature": "recent_7d_searches",
+          "importance": 0.010020697709359231
+        },
+        {
+          "feature": "net_add_to_cart",
+          "importance": 0.005178308953111993
+        },
+        {
+          "feature": "add_to_cart_count",
+          "importance": 0.0035168348144739847
+        },
+        {
+          "feature": "recent_7d_purchases",
+          "importance": 0.003300987513695151
+        },
+        {
+          "feature": "recent_7d_add_to_cart",
+          "importance": 0.0009634534694254385
+        },
+        {
+          "feature": "remove_from_cart_count",
+          "importance": 0.00019478691052645446
+        },
+        {
+          "feature": "recent_7d_remove_from_cart",
+          "importance": 0.0
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "数据为 2022 年历史行为。",
+    "商品价格为匿名分位桶。",
+    "模型输出是离线预测结果。"
+  ]
+}

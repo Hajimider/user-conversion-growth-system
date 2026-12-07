@@ -14,7 +14,7 @@ from src.ai.assistant import (
 )
 from src.ai.config import load_ai_config
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 REPORT_DIR = ROOT / "reports" / "latest"
 EVENT_LABELS = {"view": "浏览", "search": "搜索", "add_to_cart": "加购", "remove_from_cart": "移出购物车", "purchase": "购买"}
 ACTIVITY_LABELS = {"low": "低活跃", "medium": "中活跃", "high": "高活跃"}
@@ -85,6 +85,9 @@ def _cart_association(modified_ns: int | None) -> dict:
 
 
 def cart_association() -> dict:
+    cached = _read_json("cart_association.json")
+    if cached:
+        return cached
     path = REPORT_DIR / "snapshots.parquet"
     return _cart_association(path.stat().st_mtime_ns if path.exists() else None)
 
