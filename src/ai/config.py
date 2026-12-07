@@ -4,7 +4,6 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -21,21 +20,13 @@ def _read_env_file(path: Path) -> dict[str, str]:
     return values
 
 
-def _normalise_base_url(value: str) -> str:
-    base_url = value.strip().rstrip("/")
-    suffix = "/chat/completions"
-    if base_url.casefold().endswith(suffix):
-        return base_url[: -len(suffix)].rstrip("/")
-    return base_url
-
-
 def _value(env: dict[str, str], *names: str, default: str = "") -> str:
     for name in names:
         value = os.getenv(name)
-        if value is not None and value != "":
+        if value not in (None, ""):
             return value
         value = env.get(name)
-        if value:
+        if value not in (None, ""):
             return value
     return default
 
@@ -50,6 +41,7 @@ class AIConfig:
     timeout_seconds: float
     max_tokens: int
     enable_thinking: bool = False
+    source: str = "本地摘要"
 
     @property
     def ready(self) -> bool:
@@ -58,23 +50,31 @@ class AIConfig:
 
 def load_ai_config(path: str | Path | None = None) -> AIConfig:
     env = _read_env_file(Path(path) if path else ROOT / ".env")
-    enabled = _value(env, "AI_ENABLED", default="false").lower() in {"1", "true", "yes", "on"}
+    openai_fallback = bool(_value(env, "OPENAI_API_KEY"))
+    enabled_value = _value(env, "AI_ENABLED")
+    enabled = (enabled_value.lower() in {"1", "true", "yes", "on"}
+               if enabled_value else openai_fallback)
+    source = "AI_*" if any(_value(env, key) for key in (
+        "AI_API_KEY", "AI_BASE_URL", "AI_MODEL", "AI_ENABLED")) else "OPENAI_*"
     try:
         timeout = max(1.0, float(_value(env, "AI_TIMEOUT_SECONDS", default="30")))
     except ValueError:
         timeout = 30.0
     try:
-        max_tokens = max(1, int(_value(env, "AI_MAX_TOKENS", default="800")))
+        max_tokens = max(1, int(_value(env, "AI_MAX_TOKENS", default="420")))
     except ValueError:
-        max_tokens = 800
-    enable_thinking = _value(env, "AI_ENABLE_THINKING", default="false").lower() in {"1", "true", "yes", "on"}
+        max_tokens = 420
+    base_url = _value(env, "AI_BASE_URL", "OPENAI_BASE_URL", default="https://api.openai.com/v1").rstrip("/")
+    if base_url.casefold().endswith("/chat/completions"):
+        base_url = base_url[:-len("/chat/completions")].rstrip("/")
     return AIConfig(
         enabled=enabled,
         provider=_value(env, "AI_PROVIDER", default="openai_compatible"),
         api_key=_value(env, "AI_API_KEY", "OPENAI_API_KEY"),
-        base_url=_normalise_base_url(_value(env, "AI_BASE_URL", "OPENAI_BASE_URL", default="https://api.openai.com/v1")),
-        model=_value(env, "AI_MODEL", "OPENAI_MODEL"),
+        base_url=base_url,
+        model=_value(env, "AI_MODEL", "OPENAI_MODEL", default="gpt-4o-mini" if openai_fallback else ""),
         timeout_seconds=timeout,
         max_tokens=max_tokens,
-        enable_thinking=enable_thinking,
+        enable_thinking=_value(env, "AI_ENABLE_THINKING", default="false").lower() in {"1", "true", "yes", "on"},
+        source=source,
     )

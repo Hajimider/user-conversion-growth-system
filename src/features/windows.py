@@ -69,7 +69,7 @@ def time_split(dataset: pd.DataFrame, train_ratio: float = 0.6, valid_ratio: flo
     if not (0 < train_ratio and 0 < valid_ratio and train_ratio + valid_ratio < 1):
         raise ValueError("train and validation ratios must be positive and sum to less than 1")
     ordered = dataset.sort_values("cutoff").reset_index(drop=True)
-    # Non-windowed inputs (e.g. Amex click labels) use the event cutoff itself.
+    # Non-windowed inputs use the event cutoff itself.
     label_end = ordered["label_end"] if "label_end" in ordered else ordered["cutoff"]
     if ordered["cutoff"].isna().any() or label_end.isna().any() or label_end.lt(ordered["cutoff"]).any():
         raise ValueError("cutoff and label_end must be valid, with label_end >= cutoff")

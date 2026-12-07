@@ -16,7 +16,7 @@ def _download_part(url: str, path: Path, start: int, end: int) -> None:
                 handle.write(response.read())
             expected = end - start + 1
             if path.stat().st_size != expected:
-                raise IOError(f"range {start}-{end}: expected {expected} bytes, got {path.stat().st_size}")
+                raise OSError(f"range {start}-{end}: expected {expected} bytes, got {path.stat().st_size}")
             return
         except Exception:
             if attempt == 2:
@@ -44,7 +44,7 @@ def download(url: str, output: Path, chunk_size: int, workers: int) -> None:
         for index in range(len(ranges)):
             target.write((parts_dir / f"{index:04d}.part").read_bytes())
     if output.stat().st_size != total:
-        raise IOError(f"assembled archive size mismatch: expected {total}, got {output.stat().st_size}")
+        raise OSError(f"assembled archive size mismatch: expected {total}, got {output.stat().st_size}")
 
 
 def main() -> None:

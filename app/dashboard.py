@@ -1,532 +1,588 @@
 from __future__ import annotations
 
 import json
-import html
-import re
 from pathlib import Path
-from typing import Any
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.ai.assistant import AIAPIError, call_ai_api
+from src.ai.assistant import (
+    interpret_customer_profile,
+    interpret_report,
+    static_summary,
+)
 from src.ai.config import load_ai_config
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT_DIRS = {
-    "American Express 优惠点击数据": ROOT / "reports" / "evaluation" / "amex_offer_click",
-    "合成数据演示": ROOT / "reports" / "evaluation" / "latest",
-    "RecSys 2025 历史对照": ROOT / "reports" / "evaluation" / "recsys_subset",
+REPORT_DIR = ROOT / "reports" / "latest"
+EVENT_LABELS = {"view": "浏览", "search": "搜索", "add_to_cart": "加购", "remove_from_cart": "移出购物车", "purchase": "购买"}
+ACTIVITY_LABELS = {"low": "低活跃", "medium": "中活跃", "high": "高活跃"}
+MODEL_LABELS = {"logistic": "逻辑回归", "tree": "LightGBM"}
+ABLATION_LABELS = {"base_frequency": "基础行为频次（8 特征）", "plus_recent_cart_ratio": "基础频次 + 近 7 日加购转化率（9 特征）"}
+FEATURE_LABELS = {
+    "view_count": "近 30 日浏览次数", "search_count": "近 30 日搜索次数", "add_to_cart_count": "近 30 日加购次数",
+    "remove_from_cart_count": "近 30 日移出购物车次数", "purchase_count": "近 30 日购买次数", "active_days": "近 30 日活跃天数",
+    "unique_items": "近 30 日去重商品数", "days_since_last_event": "距最近交互天数", "recent_7d_views": "近 7 日浏览次数",
+    "recent_7d_searches": "近 7 日搜索次数", "recent_7d_add_to_cart": "近 7 日加购次数", "recent_7d_remove_from_cart": "近 7 日移出购物车次数",
+    "recent_7d_purchases": "近 7 日购买次数", "recent_7d_activity_ratio": "近 7 日活跃占比", "cart_to_view_ratio": "加购/浏览比率",
+    "purchase_to_view_ratio": "购买/浏览比率", "net_add_to_cart": "净加购次数（加购−移出）", "recent_7d_cart_view_ratio": "近 7 日加购/浏览比率",
 }
-EVENT_LABELS = {"view": "浏览", "search": "搜索", "add_to_cart": "加购", "remove_from_cart": "移除购物车", "purchase": "购买", "offer_view": "优惠曝光", "offer_click": "优惠点击"}
-FEATURE_LABELS = {"view_count": "浏览次数", "search_count": "搜索次数", "add_to_cart_count": "加购次数", "remove_from_cart_count": "移除购物车次数", "purchase_count": "历史购买次数", "active_days": "活跃天数", "unique_items": "浏览商品数", "days_since_last_event": "距上次行为天数"}
-FEATURE_LABELS.update({f"var_{index}": f"过去 30 天行为特征 {index}" for index in range(1, 51)})
-MODEL_LABELS = {"logistic": "逻辑回归", "tree": "树模型"}
-PAGE_OPTIONS = ["项目成果", "总览", "行为分析", "模型评估", "证据与限制"]
+CUSTOMER_LABELS = {
+    "customer_id": "客户编号", "user_segment": "RFM 用户分层", "recommendation_priority": "触达优先级",
+    "purchase_probability_7d": "未来 7 日购买倾向", "view_count": "近 30 日浏览", "add_to_cart_count": "近 30 日加购",
+    "rfm_frequency": "购买频次", "days_since_last_purchase": "距上次购买天数", "active_days": "活跃天数",
+}
+PRIORITIES = ["优先触达", "持续观察", "低频培育"]
+TEAL = "#2563EB"
 
-st.set_page_config(page_title="用户转化预测与智能运营决策系统", page_icon=":material/analytics:", layout="wide")
-
-
-def readable_chart(chart: alt.Chart) -> alt.Chart:
-    return chart.configure_axis(labelFontSize=14, titleFontSize=16).configure_legend(labelFontSize=14, titleFontSize=16)
+st.set_page_config(page_title="电商用户转化分析与 RFM 运营", page_icon=":material/bolt:", layout="wide")
 
 
-def render_static_table(frame: pd.DataFrame) -> None:
-    """Render a stable read-only table outside Streamlit's editable grid."""
-    if frame.empty:
-        st.info("暂无可展示数据。", icon=":material/info:")
-        return
-    headers = "".join(f"<th>{html.escape(str(column))}</th>" for column in frame.columns)
-    body = "".join(
-        "<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in row) + "</tr>"
-        for row in frame.itertuples(index=False, name=None)
-    )
-    st.markdown(
-        f"<table translate='no' style='width:100%;border-collapse:collapse;font-size:16px'>"
-        f"<thead><tr style='background:#EEF2FF'>{headers}</tr></thead><tbody>{body}</tbody></table>",
-        unsafe_allow_html=True,
-    )
+@st.cache_data(show_spinner=False)
+def read_json(name: str, modified_ns: int | None = None) -> dict:
+    path = REPORT_DIR / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def read_json(report_dir: Path, name: str) -> dict[str, Any]:
-    path = report_dir / name
-    if not path.exists():
-        return {}
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        st.warning(f"报告文件读取失败：{path.name}。请重新运行对应的数据入口。", icon=":material/warning:")
-        return {}
-    if not isinstance(value, dict):
-        st.warning(f"报告文件格式不正确：{path.name}。", icon=":material/warning:")
-        return {}
-    return value
+@st.cache_data(show_spinner=False)
+def read_table(name: str, modified_ns: int | None = None) -> pd.DataFrame:
+    path = REPORT_DIR / name
+    return pd.read_parquet(path) if path.exists() else pd.DataFrame()
 
 
-def read_markdown(report_dir: Path) -> str:
-    path = report_dir / "analysis_report.md"
-    if not path.exists():
-        return ""
-    try:
-        text = path.read_text(encoding="utf-8")
-        return re.sub(r"(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})\+00:00", r"\1 \2 UTC", text)
-    except (OSError, UnicodeError):
-        st.warning("分析摘要读取失败，请重新运行对应的数据入口。", icon=":material/warning:")
-        return ""
+def _read_json(name: str) -> dict:
+    path = REPORT_DIR / name
+    return read_json(name, path.stat().st_mtime_ns if path.exists() else None)
 
 
-@st.cache_data(ttl=300, max_entries=4)
-def load_report(dataset_name: str) -> dict[str, Any]:
-    report_dir = REPORT_DIRS[dataset_name]
-    return {"directory": report_dir, "quality": read_json(report_dir, "data_quality.json"), "behavior": read_json(report_dir, "behavior_summary.json"), "metrics": read_json(report_dir / "models", "metrics.json"), "evidence": read_json(report_dir, "evidence.json"), "report": read_markdown(report_dir)}
+def _read_table(name: str) -> pd.DataFrame:
+    path = REPORT_DIR / name
+    return read_table(name, path.stat().st_mtime_ns if path.exists() else None)
 
 
-def number(value: Any, digits: int = 3, empty: str = "无法计算") -> str:
-    if value is None:
-        return empty
-    try:
-        numeric = float(value)
-    except (TypeError, ValueError):
-        return empty
-    return empty if pd.isna(numeric) else f"{numeric:,.{digits}f}"
+@st.cache_data(show_spinner=False)
+def _retention_without_censoring(modified_ns: int | None) -> pd.DataFrame:
+    retention = read_table("retention.parquet", modified_ns)
+    if retention.empty:
+        return retention
+    retention["cohort_date"] = pd.to_datetime(retention["cohort_date"], utc=True)
+    cutoff = retention["cohort_date"].max() - pd.Timedelta(days=7)
+    return retention.loc[retention["cohort_date"] <= cutoff]
 
 
-def percentage(value: Any, digits: int = 1) -> str:
-    if value is None:
-        return "无法计算"
-    try:
-        numeric = float(value)
-    except (TypeError, ValueError):
-        return "无法计算"
-    return "无法计算" if pd.isna(numeric) else f"{numeric * 100:.{digits}f}%"
+def retention_without_censoring() -> pd.DataFrame:
+    path = REPORT_DIR / "retention.parquet"
+    return _retention_without_censoring(path.stat().st_mtime_ns if path.exists() else None)
 
 
-def date_range_text(quality: dict[str, Any]) -> str:
-    start = str(quality.get("start", "暂无")).replace("T", " ").replace("+00:00", "")
-    end = str(quality.get("end", "暂无")).replace("T", " ").replace("+00:00", "")
-    return f"{start} 至 {end}（UTC）"
+@st.cache_data(show_spinner=False)
+def _cart_association(modified_ns: int | None) -> dict:
+    from src.statistics.analysis import compare_add_to_cart
+
+    snapshots = read_table("snapshots.parquet", modified_ns)
+    return compare_add_to_cart(snapshots) if not snapshots.empty else {}
 
 
-def profile_of(report_data: dict[str, Any], dataset_name: str = "") -> str:
-    profile = report_data.get("quality", {}).get("profile") or report_data.get("evidence", {}).get("profile")
-    if profile:
-        return str(profile)
-    return "synthetic" if dataset_name == "合成数据演示" else "recsys"
+def cart_association() -> dict:
+    path = REPORT_DIR / "snapshots.parquet"
+    return _cart_association(path.stat().st_mtime_ns if path.exists() else None)
 
 
-def is_amex(report_data: dict[str, Any], dataset_name: str = "") -> bool:
-    return profile_of(report_data, dataset_name) == "amex_offer_click"
+def style_chart(chart: alt.Chart) -> alt.Chart:
+    return chart.configure_view(strokeOpacity=0).configure_axis(gridColor="#E3E9EC", domainColor="#CBD5DA", labelColor="#596B76", titleColor="#33434D").configure_legend(labelColor="#425563", titleColor="#202A33")
 
 
-def target_word(report_data: dict[str, Any], dataset_name: str = "") -> str:
-    return "点击" if is_amex(report_data, dataset_name) else "购买"
+def section(title: str) -> None:
+    st.markdown(f"<div class='section-title'>{title}</div>", unsafe_allow_html=True)
 
 
-def selected_model_data(evidence: dict[str, Any]) -> tuple[str | None, dict[str, Any]]:
-    model = evidence.get("model", {})
-    selected = model.get("selected_model")
-    return selected, model.get("models", {}).get(selected, {}) if selected else {}
+def render_page_header(number: str, label: str, title: str, conclusion: str) -> None:
+    st.markdown(f"<div class='page-kicker'>{number} / {label}<span class='badge blue-badge'>RecSys 2025</span><span class='badge violet-badge'>时间窗严格隔离</span></div>", unsafe_allow_html=True)
+    st.title(title)
+    with st.container(border=True):
+        st.markdown(f"**本页核心结论**　{conclusion}")
 
 
-def render_funnel(behavior: dict[str, Any]) -> None:
-    funnel = behavior.get("funnel", {})
-    keys = [key for key in ["view", "search", "add_to_cart", "purchase", "offer_view", "offer_click"] if key in funnel]
-    rows = [{"环节": EVENT_LABELS.get(key, key), "事件数": int(funnel.get(key, 0))} for key in keys]
-    chart = alt.Chart(pd.DataFrame(rows)).mark_bar(size=16, cornerRadiusEnd=5, color="#4338CA").encode(x=alt.X("事件数:Q", title="事件数", axis=alt.Axis(format="~s")), y=alt.Y("环节:N", sort=None, title=None), tooltip=[alt.Tooltip("环节:N", title="环节"), alt.Tooltip("事件数:Q", title="事件数", format=",")]).properties(height=280)
-    st.altair_chart(readable_chart(chart), width="stretch")
+def show_table(frame: pd.DataFrame, height: int = 330) -> None:
+    st.dataframe(frame, hide_index=True, width='stretch', height=height)
 
 
-def render_trend(behavior: dict[str, Any]) -> None:
-    trend = pd.DataFrame(behavior.get("daily_trend", []))
-    if trend.empty:
-        st.info("暂无趋势数据。", icon=":material/info:")
-        return
-    trend["日期"] = pd.to_datetime(trend["date"], utc=True).dt.tz_localize(None)
-    trend = trend.rename(columns={key: EVENT_LABELS[key] for key in EVENT_LABELS if key in trend})
-    labels = [label for label in EVENT_LABELS.values() if label in trend]
-    long_data = trend[["日期", *labels]].melt(id_vars="日期", var_name="行为", value_name="事件数")
-    chart = alt.Chart(long_data).mark_line(point=True, strokeWidth=2).encode(x=alt.X("日期:T", title="日期"), y=alt.Y("事件数:Q", title="事件数"), color=alt.Color("行为:N", title="行为", scale=alt.Scale(range=["#4338CA", "#0891B2", "#15803D", "#C2410C", "#64748B"])), tooltip=[alt.Tooltip("日期:T", title="日期", format="%Y-%m-%d"), alt.Tooltip("行为:N", title="行为"), alt.Tooltip("事件数:Q", title="事件数", format=",")]).properties(height=310)
-    st.altair_chart(readable_chart(chart), width="stretch")
+def show_chart(chart: alt.Chart) -> None:
+    with st.container(border=True):
+        st.altair_chart(chart, width="stretch")
 
 
-def render_activity(behavior: dict[str, Any], amex: bool = False) -> None:
-    groups = pd.DataFrame(behavior.get("activity_purchase", []))
-    if groups.empty:
-        st.info("暂无活跃度分组数据。", icon=":material/info:")
-        return
-    groups["活跃度"] = groups["activity_group"].map({"low": "低", "medium": "中", "high": "高"})
-    rate_label = "点击率" if amex else "购买率"
-    rate_column = "click_rate" if amex and "click_rate" in groups else "mean"
-    groups[rate_label] = groups[rate_column].clip(lower=0, upper=1) * 100
-    chart = alt.Chart(groups).mark_bar(size=12, cornerRadiusEnd=4, color="#0891B2").encode(x=alt.X(f"{rate_label}:Q", title=f"{rate_label}（%）", scale=alt.Scale(domain=[0, 100])), y=alt.Y("活跃度:N", sort=["低", "中", "高"], title=None), tooltip=[alt.Tooltip("活跃度:N", title="活跃度"), alt.Tooltip(f"{rate_label}:Q", title=rate_label, format=".1f"), alt.Tooltip("count:Q", title="客户数", format=",")]).properties(height=220)
-    st.altair_chart(readable_chart(chart), width="stretch")
-
-
-def render_quality(quality: dict[str, Any]) -> None:
-    rows = [{"指标": "清洗前事件数", "数值": f"{quality.get('rows_before_dedup', quality.get('rows', 0)):,.0f}"}, {"指标": "清洗移除重复行", "数值": f"{quality.get('rows_removed_by_dedup', 0):,.0f}"}, {"指标": "原始重复率", "数值": percentage(quality.get("input_duplicate_rate", quality.get("duplicate_rate")))}, {"指标": "清洗后事件数", "数值": f"{quality.get('rows', 0):,.0f}"}, {"指标": "缺失时间戳", "数值": f"{quality.get('missing_timestamp_rows', 0):,.0f}"}, {"指标": "未知事件类型", "数值": f"{quality.get('unknown_event_rows', 0):,.0f}"}]
-    render_static_table(pd.DataFrame(rows))
-    sampling = quality.get("sampling") or {}
-    if sampling.get("enabled"):
-        st.caption(f"全事件用户池 {sampling.get('candidate_users', 0):,} 人；固定种子 {sampling.get('sampling_seed')}；实际抽样 {sampling.get('selected_users', 0):,} 人。")
-    time_filter = quality.get("time_filter") or {}
-    if time_filter:
-        st.caption(f"日期过滤：{time_filter.get('start')} 至 {time_filter.get('end')}（日期型结束日包含全天）。")
-
-
-def render_model_table(metrics: dict[str, Any]) -> None:
-    rows = []
-    for model_name, model_result in metrics.get("models", {}).items():
-        test = model_result.get("test", {})
-        rows.append({"模型": MODEL_LABELS.get(model_name, model_name), "模型状态": "最终选中" if model_name == metrics.get("selected_model") else "候选模型", "正类基准率": percentage(test.get("positive_rate")), "排序区分度": number(test.get("pr_auc")), "区分能力": number(test.get("roc_auc")), "精准率（前 10%）": percentage(test.get("precision_at_10")), "召回率（前 10%）": percentage(test.get("recall_at_10")), "概率误差": number(test.get("brier")), "对数损失": number(test.get("log_loss"))})
-    if not rows:
-        st.info("暂无模型指标。", icon=":material/info:")
-        return
-    render_static_table(pd.DataFrame(rows))
-
-
-def render_calibration(model_result: dict[str, Any]) -> None:
-    curve = model_result.get("test", {}).get("calibration_curve", [])
-    if not curve:
-        st.info("测试集没有正类，校准曲线暂不可计算。", icon=":material/info:")
-        return
-    data = pd.DataFrame(curve)
-    line = alt.Chart(data).mark_line(point=True, color="#4338CA").encode(x=alt.X("mean_predicted:Q", title="平均预测概率", scale=alt.Scale(domain=[0, 1])), y=alt.Y("fraction_positive:Q", title="实际正类比例", scale=alt.Scale(domain=[0, 1])), tooltip=[alt.Tooltip("mean_predicted:Q", title="预测概率", format=".3f"), alt.Tooltip("fraction_positive:Q", title="实际比例", format=".3f")])
-    reference = alt.Chart(pd.DataFrame({"x": [0, 1], "y": [0, 1]})).mark_line(strokeDash=[5, 5], color="#94A3B8").encode(x="x:Q", y="y:Q")
-    st.altair_chart(readable_chart((line + reference).properties(height=270)), width="stretch")
-
-
-def render_segments(model_result: dict[str, Any], target: str = "购买") -> None:
-    segments = pd.DataFrame(model_result.get("test", {}).get("time_segments", []))
-    if segments.empty:
-        st.info("没有可展示的时间段误差。", icon=":material/info:")
-        return
-    if "time_segment" in segments:
-        segments["time_segment"] = pd.to_datetime(segments["time_segment"], errors="coerce").dt.strftime("%Y-%m-%d")
-    for column in ["positive_rate", "pr_auc", "roc_auc", "brier"]:
-        if column in segments:
-            segments[column] = segments[column].map(lambda value: f"无{target}正类" if value is None or pd.isna(value) else number(value))
-    segments = segments.rename(columns={"time_segment": "时间段", "n": "样本数", "positive_rate": "正类率", "pr_auc": "排序区分度", "roc_auc": "区分能力", "brier": "概率误差"})
-    render_static_table(segments)
-    st.caption(f"时间段内没有{target}正类时，排序区分度、区分能力和概率误差显示为“无{target}正类”。")
-
-
-def render_stability(model_result: dict[str, Any]) -> None:
-    stability = model_result.get("stability", {})
-    segments = pd.DataFrame(stability.get("segments", []))
-    if segments.empty:
-        st.info("暂无稳定性分层结果。", icon=":material/info:")
-        return
-    segments = segments.rename(columns={"维度": "分层维度", "分组": "分组", "n": "样本数", "positive_rate": "正类率", "pr_auc": "排序区分度", "roc_auc": "区分能力", "precision_at_10": "精准率（前 10%）", "recall_at_10": "召回率（前 10%）", "brier": "概率误差"})
-    for column in ["正类率", "精准率（前 10%）", "召回率（前 10%）"]:
-        if column in segments:
-            segments[column] = segments[column].map(percentage)
-    for column in ["排序区分度", "区分能力", "概率误差"]:
-        if column in segments:
-            segments[column] = segments[column].map(number)
-    render_static_table(segments)
-    st.caption(str(stability.get("evaluation_scope", "稳定性结果只用于最终测试集报告")))
-
-
-def render_rolling_validation(metrics: dict[str, Any]) -> None:
-    rolling = metrics.get("rolling_validation", {})
-    windows = rolling.get("windows", [])
-    if not windows:
-        st.info("开发期样本不足，无法形成扩展窗口验证。", icon=":material/info:")
-        return
-    rows = []
-    for window in windows:
-        for model_name, result in window.get("models", {}).items():
-            values = result.get("metrics") or {}
-            rows.append({
-                "模型": MODEL_LABELS.get(model_name, model_name),
-                "窗口": window["window"],
-                "训练截止": pd.to_datetime(window["train_end"], utc=True).strftime("%Y-%m-%d"),
-                "评估区间": f"{pd.to_datetime(window['evaluation_start'], utc=True).strftime('%Y-%m-%d')} 至 {pd.to_datetime(window['evaluation_end'], utc=True).strftime('%Y-%m-%d')}",
-                "训练/评估样本": f"{window.get('training_rows', 0):,} / {values.get('n', window.get('evaluation_rows', 0)):,}",
-                "正类率": percentage(values.get("positive_rate")),
-                "排序区分度": number(values.get("pr_auc")),
-                "精准率（前 10%）": percentage(values.get("precision_at_10")),
-                "召回率（前 10%）": percentage(values.get("recall_at_10")),
-            })
-    render_static_table(pd.DataFrame(rows))
-    st.caption(str(rolling.get("evaluation_scope", "扩展窗口结果仅供时间敏感性检查，不代表跨月泛化。")))
-
-
-def render_project_story(report_data: dict[str, Any], dataset_name: str) -> None:
-    quality = report_data["quality"]
-    evidence = report_data["evidence"]
-    metrics = report_data["metrics"]
-    selected, selected_result = selected_model_data(evidence)
-    test = selected_result.get("test", {})
-    event_counts = quality.get("event_counts", {})
-
-    amex = is_amex(report_data, dataset_name)
-    target = target_word(report_data, dataset_name)
-    if amex:
-        st.markdown("### 从优惠曝光中识别点击响应机会")
-        st.markdown("基于客户、优惠、事件时间和过去 30 天行为特征，预测客户是否点击营销优惠，并把数据质量、模型评估和运营边界放在同一个可复核的页面里。")
-        st.info(f"事件日期：{date_range_text(quality)}。这是 American Express Campus Challenge 公开数据的历史方法基准，标签为优惠点击；结果用于离线建模，不代表近期线上行为或业务收益。", icon=":material/verified:")
-    elif dataset_name == "合成数据演示":
-        st.markdown("### 用行为数据识别购买响应机会")
-        st.markdown("过去 30 天的用户行为，预测未来 7 天是否购买，并把数据质量、模型解释和运营边界放在同一个可复核的页面里。")
-        st.info("当前为固定种子的演示数据，用于展示完整工作流；真实数据入口可查看实际数据接入结果。", icon=":material/science:")
-    else:
-        st.markdown("### 用行为数据识别购买响应机会")
-        st.markdown("过去 30 天的用户行为，预测未来 7 天是否购买，并把数据质量、模型解释和运营边界放在同一个可复核的页面里。")
-        st.info("当前为 RecSys 2025 的历史对照子集，模型指标只用于验证数据接入和评估流程。", icon=":material/history:")
-
-    cols = st.columns(4)
-    kpis = ([
-        ("清洗后曝光", f"{quality.get('rows', 0):,}", "优惠曝光记录"),
-        ("客户数", f"{quality.get('users', 0):,}", "去重后的客户数"),
-        ("优惠数", f"{quality.get('items', 0):,}", "参与展示的优惠数"),
-        ("点击记录", f"{event_counts.get('offer_click', 0):,}", "标签为点击的曝光"),
-    ] if amex else [
-        ("清洗后事件", f"{quality.get('rows', 0):,}", "完成重复记录清理"),
-        ("覆盖用户", f"{quality.get('users', 0):,}", "来自全事件用户池"),
-        ("购买事件", f"{event_counts.get('purchase', 0):,}", "真实行为日志中的购买"),
-        ("清理重复", f"{quality.get('rows_removed_by_dedup', 0):,}", "训练前移除的完全重复记录"),
-    ])
-    for column, (label, value, help_text) in zip(cols, kpis):
+def metric_cards(labels: list[str], values: list[str], notes: list[str] | None = None) -> None:
+    columns = st.columns(len(labels), gap="small")
+    notes = notes or [""] * len(labels)
+    semantic_colors = {"优先触达": "#E11D48", "持续观察": "#F59E0B", "低频培育": "#2563EB"}
+    palette = ["#2563EB", "#4F46E5", "#F59E0B", "#E11D48"]
+    for index, (column, label, value, note) in enumerate(zip(columns, labels, values, notes)):
         with column:
-            st.metric(label, value, border=True)
-            st.caption(help_text)
+            color = semantic_colors.get(label, palette[index % len(palette)])
+            st.markdown(f"<div class='metric-card' style='border-top:4px solid {color}'><div class='metric-label'>{label}</div><div class='metric-value'>{value}</div><div class='metric-note'>{note}</div></div>", unsafe_allow_html=True)
 
-    left, right = st.columns([1.05, 0.95])
+
+def format_rate(value: object, digits: int = 1) -> str:
+    return f"{value:.{digits}%}" if isinstance(value, (int, float)) and pd.notna(value) else "暂无"
+
+
+@st.cache_data(show_spinner=False)
+def funnel_frame(report: dict) -> pd.DataFrame:
+    frame = pd.DataFrame(report.get("sql", {}).get("funnel", []))
+    if frame.empty:
+        return frame
+    order = ["浏览", "搜索", "加购", "购买"]
+    frame["阶段"] = pd.Categorical(frame["event_type"].map(EVENT_LABELS).fillna("其他"), categories=order, ordered=True)
+    frame = frame.sort_values("阶段")
+    frame["用户数"] = frame["users"].astype(int)
+    frame["整体转化率"] = frame["用户数"] / max(int(frame["用户数"].iloc[0]), 1)
+    frame["阶段转化率"] = frame["用户数"].div(frame["用户数"].shift(1)).fillna(1)
+    frame["标注"] = frame.apply(lambda row: f"{row['用户数']:,}（{row['整体转化率']:.1%}）", axis=1)
+    return frame
+
+
+@st.cache_data(show_spinner=False)
+def rfm_summary(customers: pd.DataFrame) -> pd.DataFrame:
+    counts = customers.user_segment.value_counts().rename_axis("用户分层").reset_index(name="人数")
+    counts = counts.sort_values("人数", ascending=False)
+    counts["占比"] = counts["人数"] / max(len(customers), 1)
+    counts["标注"] = counts.apply(lambda row: f"{row['人数']:,} 人 · {row['占比']:.1%}", axis=1)
+    largest_segment = counts["用户分层"].iloc[0]
+    counts["客群类型"] = counts["用户分层"].map(
+        lambda value: "最大客群" if value == largest_segment else "高意向待转化" if "高意向加购" in value else "其他分层"
+    )
+    return counts
+
+
+@st.cache_data(show_spinner=False)
+def customer_distribution(customers: pd.DataFrame) -> pd.DataFrame:
+    return customers.groupby(["user_segment", "recommendation_priority"]).size().rename("人数").reset_index().rename(
+        columns={"user_segment": "用户分层", "recommendation_priority": "触达优先级"}
+    )
+
+
+@st.cache_data(show_spinner=False)
+def filtered_customer_top50(
+    customers: pd.DataFrame, segment: str, priority: str, query: str
+) -> pd.DataFrame:
+    filtered = customers
+    if segment != "全部分层":
+        filtered = filtered.loc[filtered.user_segment.eq(segment)]
+    if priority != "全部优先级":
+        filtered = filtered.loc[filtered.recommendation_priority.eq(priority)]
+    if query:
+        filtered = filtered.loc[
+            filtered.customer_id.astype(str).str.contains(query, case=False, regex=False)
+        ]
+    return filtered.nlargest(50, "purchase_probability_7d").reset_index(drop=True)
+
+
+def render_funnel(report: dict) -> None:
+    frame = funnel_frame(report)
+    if frame.empty:
+        st.info("暂无顺序漏斗结果。")
+        return
+    order = ["浏览", "搜索", "加购", "购买"]
+    base = alt.Chart(frame)
+    bars = base.mark_bar(cornerRadiusEnd=4).encode(
+        y=alt.Y("阶段:N", sort=order, title=None, axis=alt.Axis(labelLimit=100)),
+        x=alt.X("用户数:Q", title="到达用户数", scale=alt.Scale(domainMin=0)),
+        color=alt.Color("阶段:N", scale=alt.Scale(domain=order, range=["#2563EB", "#6366F1", "#F59E0B", "#E11D48"]), legend=None),
+        tooltip=["阶段:N", alt.Tooltip("用户数:Q", format=","), alt.Tooltip("阶段转化率:Q", format=".1%"), alt.Tooltip("整体转化率:Q", format=".1%")],
+    )
+    labels = base.mark_text(align="left", baseline="middle", dx=6, color="#344B52", fontSize=12).encode(y=alt.Y("阶段:N", sort=order), x="用户数:Q", text="标注:N")
+    show_chart(style_chart((bars + labels).properties(height=205, padding={"right": 100})))
+    show_table(frame[["阶段", "用户数", "阶段转化率", "整体转化率"]].assign(阶段转化率=lambda x: x["阶段转化率"].map(format_rate), 整体转化率=lambda x: x["整体转化率"].map(format_rate)), 200)
+
+
+def render_overview(report: dict, customers: pd.DataFrame) -> None:
+    summary = report.get("business_summary", {})
+    test_tree = report.get("model", {}).get("models", {}).get("tree", {}).get("test", {})
+    start, end = report.get("event_range", ["", ""])
+    st.caption(f"样本范围 {start[:10]} 至 {end[:10]} UTC · 历史离线观察性评估")
+    metric_cards(["分析用户数", "测试集 PR-AUC", "Top-10% 召回率", "Top-10% 提升倍数"],
+                 [f"{report.get('users', 0):,}", f"{test_tree.get('pr_auc', 0):.4f}", format_rate(summary.get("top_k_recall")), f"{summary.get('lift_at_10', 0):.2f}×"],
+                 [f"{report.get('rows', 0):,} 条事件", f"ROC-AUC {test_tree.get('roc_auc', 0):.4f}", f"精确率 {format_rate(summary.get('top_k_precision'), 2)}", f"基准购买率 {format_rate(summary.get('baseline_positive_rate'), 2)}"])
+    st.markdown("<div class='steps'><div><b>1</b><span>数据契约与 SQLite 漏斗</span></div><div><b>2</b><span>30 天滑窗与 7 天无泄漏切分</span></div><div><b>3</b><span>逻辑回归 / LightGBM 与 SHAP 解释</span></div><div><b>4</b><span>RFM 分层与优先触达名单</span></div></div>", unsafe_allow_html=True)
+    left, right = st.columns([1.15, 0.85], gap="large")
     with left:
-        with st.container(border=True):
-            st.markdown("**我在这个项目里完成了什么**")
-            deliverables = ["American Express 字段映射、日期边界和质量报告", "曝光与点击趋势、活跃度与统计关联", "时间切分、逻辑回归与树模型比较", "全局重要性、Streamlit 看板与证据核验"] if amex else ["事件字段映射、日期边界和质量报告", "转化漏斗、趋势、活跃度与统计关联", "时间切分、逻辑回归与树模型比较", "全局重要性、Streamlit 看板与证据核验"]
-            render_static_table(pd.DataFrame({"环节": ["数据接入", "行为分析", "预测建模", "解释与展示"], "交付内容": deliverables}))
+        section("SQLite 顺序转化漏斗")
+        render_funnel(report)
     with right:
-        with st.container(border=True):
-            st.markdown("**工作链路**")
-            st.markdown("**优惠曝光** → **特征清洗** → **点击标签** → **模型评估** → **运营假设**" if amex else "**行为日志** → **清洗去重** → **30 天特征** → **7 天标签** → **模型评估** → **运营假设")
-            st.caption(f"数据范围：{date_range_text(quality)}")
-            st.caption(f"当前模型：{MODEL_LABELS.get(selected, selected or '暂无')}（{metrics.get('selection_note', '按验证集指标选择')}）")
-            st.caption(f"测试集：{test.get('n', 0):,} 条记录，{target}正类 {test.get('positive_rate', 0) * test.get('n', 0):.0f} 条")
+        section("RFM 用户分层分布")
+        counts = rfm_summary(customers)
+        segment_order = counts.sort_values("人数", ascending=False)["用户分层"].tolist()
+        base = alt.Chart(counts)
+        segment_colors = ["#64748B", "#F59E0B", "#2563EB", "#6366F1", "#EC4899", "#E11D48", "#0EA5E9"]
+        chart = base.mark_bar(size=18, cornerRadiusEnd=4).encode(y=alt.Y("用户分层:N", sort=segment_order, title=None), x=alt.X("人数:Q", title="人数"), color=alt.Color("用户分层:N", scale=alt.Scale(domain=["浅层浏览访客", "高意向加购待转化", "高频复购", "稳健回购", "待唤醒", "沉睡客户", "其他行为待转化"], range=segment_colors), legend=None), tooltip=["用户分层:N", alt.Tooltip("人数:Q", format=","), alt.Tooltip("占比:Q", format=".1%")])
+        labels = base.mark_text(align="left", dx=5).encode(y=alt.Y("用户分层:N", sort=segment_order), x="人数:Q", text="标注:N")
+        show_chart(style_chart((chart + labels).properties(height=350, padding={"right": 45})))
+        st.caption("RFM 分层刻画历史行为代理，不等同于已知客户价值。")
 
+
+@st.fragment
+def render_behavior_trend(behavior: dict) -> None:
+    section("行为趋势")
+    trend_mode = st.radio("趋势口径", ["周度活跃用户趋势（高意向：搜索/加购/购买）", "全量事件日趋势（含浏览）"], horizontal=True, label_visibility="collapsed")
+    if trend_mode.startswith("周度"):
+        trend = _read_table("behavior_trend.parquet")
+        if not trend.empty:
+            trend["行为"] = trend["event_name"].replace(EVENT_LABELS).map(lambda value: value if value in EVENT_LABELS.values() else "其他")
+            trend = trend.loc[trend["行为"].isin(["搜索", "加购", "购买"])]
+            chart = alt.Chart(trend).mark_line(point=True, strokeWidth=2).encode(x=alt.X("week:T", title="周"), y=alt.Y("customers:Q", title="活跃用户数"), color=alt.Color("行为:N", title="行为", scale=alt.Scale(domain=["搜索", "加购", "购买"], range=["#2563EB", "#F59E0B", "#E11D48"])), tooltip=[alt.Tooltip("week:T", title="周", format="%Y-%m-%d"), "行为:N", alt.Tooltip("customers:Q", title="活跃用户", format=",")]).properties(height=300)
+            show_chart(style_chart(chart))
+    else:
+        rows = behavior.get("daily_trend", [])
+        trend = pd.DataFrame(rows)
+        if not trend.empty:
+            trend["date"] = pd.to_datetime(trend["date"])
+            trend = trend.melt(id_vars="date", var_name="event_type", value_name="事件数")
+            trend["行为"] = trend["event_type"].map(EVENT_LABELS).fillna("其他")
+            chart = alt.Chart(trend).mark_line().encode(x=alt.X("date:T", title="日期"), y=alt.Y("事件数:Q", title="事件数"), color=alt.Color("行为:N", title="行为"), tooltip=["date:T", "行为:N", alt.Tooltip("事件数:Q", format=",")]).properties(height=300)
+            show_chart(style_chart(chart))
+
+
+@st.fragment
+def render_behavior_paths() -> None:
+    section("相邻行为流转")
+    exclude = st.checkbox("排除同类连续重复事件（如 浏览 → 浏览）", value=True)
+    paths = _read_table("behavior_paths.parquet")
+    if not paths.empty:
+        if exclude:
+            paths = paths.loc[~paths.is_same_event]
+        paths["路径"] = paths["path"].map(lambda path: " → ".join(EVENT_LABELS.get(item, item) for item in path.split(" → ")))
+        paths = paths.sort_values(["occurrences", "path"], ascending=[False, True]).head(10)
+        chart = alt.Chart(paths).mark_bar(size=16, cornerRadiusEnd=4, color="#2563EB").encode(y=alt.Y("路径:N", sort="-x", title=None), x=alt.X("occurrences:Q", title="次数"), tooltip=["路径:N", alt.Tooltip("occurrences:Q", format=",")]).properties(height=290)
+        labels = alt.Chart(paths).mark_text(align="left", dx=5, color="#334155").encode(y=alt.Y("路径:N", sort="-x"), x="occurrences:Q", text=alt.Text("occurrences:Q", format=","))
+        show_chart(style_chart((chart + labels).properties(padding={"right": 45})))
+
+
+def render_behavior(report: dict, behavior: dict) -> None:
+    render_behavior_trend(behavior)
+    left, right = st.columns(2)
+    with left:
+        section("活跃层级与购买率")
+        activity = pd.DataFrame(behavior.get("activity_purchase", []))
+        if not activity.empty:
+            col = "activity_group" if "activity_group" in activity else "activity_level"
+            activity["活跃层级"] = activity[col].map(ACTIVITY_LABELS).fillna(activity[col])
+            activity["购买率"] = activity["mean"]
+            activity["人数"] = activity["count"]
+            order = ["低活跃", "中活跃", "高活跃"]
+            base = alt.Chart(activity)
+            bars = base.mark_bar(size=38, cornerRadiusTopLeft=5, cornerRadiusTopRight=5).encode(x=alt.X("活跃层级:N", sort=order, title=None, axis=alt.Axis(labelAngle=0)), y=alt.Y("购买率:Q", axis=alt.Axis(format=".1%")), color=alt.Color("活跃层级:N", scale=alt.Scale(domain=order, range=["#94A3B8", "#F59E0B", "#2563EB"]), legend=None), tooltip=["活跃层级:N", alt.Tooltip("人数:Q", format=","), alt.Tooltip("购买率:Q", format=".2%")])
+            text = base.mark_text(dy=-7).encode(x=alt.X("活跃层级:N", sort=order), y="购买率:Q", text=alt.Text("购买率:Q", format=".2%"))
+            mean_rule = alt.Chart(pd.DataFrame({"购买率": [activity["购买率"].mean()]})).mark_rule(strokeDash=[5, 4], color="#F59E0B").encode(y="购买率:Q")
+            show_chart(style_chart((bars + text + mean_rule).properties(height=250)))
+            association = cart_association()
+            if association:
+                p_value = association.get("p_value")
+                p_text = "＜1e-300（数值下溢）" if p_value == 0 else f"{p_value:.2e}" if isinstance(p_value, (int, float)) else "暂无"
+                st.caption(f"有加购与无加购人群的卡方关联检验 p 值为 {p_text}，属于观察性关联结果。")
+    with right:
+        render_behavior_paths()
+    section("D7 活跃留存")
+    retention = retention_without_censoring()
+    if not retention.empty:
+        mean_rate = retention["retention_rate_7d"].mean()
+        area = alt.Chart(retention).mark_area(color="#93C5FD", opacity=0.08).encode(x="cohort_date:T", y="retention_rate_7d:Q")
+        chart = alt.Chart(retention).mark_line(point=True, color="#2563EB").encode(x=alt.X("cohort_date:T", title="队列日期"), y=alt.Y("retention_rate_7d:Q", title="D7 留存率", axis=alt.Axis(format=".1%")), tooltip=[alt.Tooltip("cohort_date:T", format="%Y-%m-%d"), alt.Tooltip("retention_rate_7d:Q", format=".1%"), alt.Tooltip("cohort_users:Q", format=",")]).properties(height=260)
+        rule = alt.Chart(pd.DataFrame({"留存率": [mean_rate]})).mark_rule(strokeDash=[5, 4], color="#F59E0B").encode(y="留存率:Q")
+        show_chart(style_chart(area + chart + rule))
+        st.caption(f"平均 D7 留存率 {mean_rate:.1%}。已剔除末尾 7 天尚不足完整 7 日观察窗的右删失队列，避免留存率人为归零。")
+
+
+def render_model(report: dict) -> None:
+    model = report.get("model", {})
+    models = model.get("models", {})
+    split = model.get("split", {})
+    section("按时间隔离的训练、验证与测试快照")
+    metric_cards(["训练快照", "验证快照", "测试快照"], [f"{split.get('train_rows', 0):,}", f"{split.get('valid_rows', 0):,}", f"{split.get('test_rows', 0):,}"], ["训练期", "验证期", "按 cutoff 升序切分并隔离 7 天标签窗口"])
+    rows = []
+    for model_name, values in models.items():
+        row = {"模型": MODEL_LABELS.get(model_name, model_name)}
+        for part, label in (("validation", "验证"), ("test", "测试")):
+            metrics = values.get(part, {})
+            for key, title in (("roc_auc", "ROC-AUC"), ("pr_auc", "PR-AUC"), ("precision_at_10", "Top-10% 精确率"), ("recall_at_10", "Top-10% 召回率"), ("brier", "Brier")):
+                value = metrics.get(key)
+                row[f"{label}{title}"] = format_rate(value, 2) if "率" in title else (f"{value:.4f}" if isinstance(value, (int, float)) else "暂无")
+            row[f"{label}Lift@10%"] = f"{metrics.get('precision_at_10', 0) / max(metrics.get('positive_rate', 0), 1e-12):.2f}×"
+        rows.append(row)
+    section("模型对比")
+    comparison = pd.DataFrame(rows)[["模型", "验证PR-AUC", "测试ROC-AUC", "测试PR-AUC", "测试Top-10% 精确率", "测试Top-10% 召回率", "测试Lift@10%", "测试Brier"]]
+    show_table(comparison, 160)
+    left, right = st.columns(2)
+    with left:
+        section("测试集校准可靠性")
+        calibration = []
+        for name, values in models.items():
+            calibration.extend([{**row, "模型": MODEL_LABELS.get(name, name)} for row in values.get("test", {}).get("calibration_curve", [])])
+        if calibration:
+            data = pd.DataFrame(calibration)
+            line = alt.Chart(data).mark_line(point=True).encode(x=alt.X("mean_predicted:Q", title="平均预测概率", axis=alt.Axis(format="%")), y=alt.Y("fraction_positive:Q", title="实际购买率", axis=alt.Axis(format="%")), color=alt.Color("模型:N", scale=alt.Scale(domain=["逻辑回归", "LightGBM"], range=["#F59E0B", "#2563EB"])), tooltip=["模型:N", alt.Tooltip("mean_predicted:Q", format=".2%"), alt.Tooltip("fraction_positive:Q", format=".2%")])
+            perfect = alt.Chart(pd.DataFrame({"x": [0, 0.05], "y": [0, 0.05]})).mark_line(strokeDash=[5, 4], color="#94A3B8").encode(x="x:Q", y="y:Q")
+            show_chart(style_chart((line + perfect).properties(height=260)))
+    with right:
+        section("测试集时间稳定性")
+        stability = []
+        for name, values in models.items():
+            stability.extend([{**row, "模型": MODEL_LABELS.get(name, name)} for row in values.get("test", {}).get("time_segments", [])])
+        if stability:
+            data = pd.DataFrame(stability)
+            data["时间段"] = pd.to_datetime(data["time_segment"]).dt.strftime("%m-%d")
+            chart = alt.Chart(data).mark_line(point=True).encode(x=alt.X("时间段:N", title="测试期窗口"), y=alt.Y("pr_auc:Q", title="PR-AUC"), color=alt.Color("模型:N", scale=alt.Scale(domain=["逻辑回归", "LightGBM"], range=["#F59E0B", "#2563EB"])), tooltip=["模型:N", "时间段:N", alt.Tooltip("pr_auc:Q", format=".3f"), alt.Tooltip("positive_rate:Q", format=".2%")]).properties(height=260)
+            show_chart(style_chart(chart))
+    section("特征消融")
+    ablation = []
+    for name, values in model.get("feature_ablation", {}).items():
+        test = values.get("test", {}) if isinstance(values, dict) else {}
+        if test:
+            ablation.append({"方案": ABLATION_LABELS.get(name, name), "PR-AUC": f"{test.get('pr_auc', 0):.4f}", "Top-10% 精确率": format_rate(test.get("precision_at_10"), 2), "Top-10% 召回率": format_rate(test.get("recall_at_10"), 2)})
+    if ablation:
+        show_table(pd.DataFrame(ablation), 130)
+    left, right = st.columns(2)
+    with left:
+        section("SHAP 全局特征重要性 Top-12")
+        importance = model.get("explanation", {}).get("global_importance", [])[:12]
+        if importance:
+            data = pd.DataFrame(importance)
+            data["特征"] = data["feature"].map(FEATURE_LABELS).fillna("其他特征")
+            chart = alt.Chart(data).mark_bar(size=16, cornerRadiusEnd=4, color="#2563EB").encode(y=alt.Y("特征:N", sort="-x", title=None, axis=alt.Axis(labelLimit=180)), x=alt.X("importance:Q", title="平均绝对 SHAP 值"), tooltip=["特征:N", alt.Tooltip("importance:Q", format=".4f")]).properties(height=340)
+            labels = alt.Chart(data).mark_text(align="left", dx=5, color="#334155").encode(y=alt.Y("特征:N", sort="-x"), x="importance:Q", text=alt.Text("importance:Q", format=".4f"))
+            show_chart(style_chart((chart + labels).properties(padding={"right": 45})))
+    with right:
+        section("逻辑回归调整后 OR 与 VIF")
+        stats = report.get("statistics", {})
+        vif = {item["feature"]: item.get("vif") for item in stats.get("vif", {}).get("features", [])}
+        rows = []
+        for item in stats.get("features", []):
+            ci = item.get("ci95_or") or [None, None]
+            unstable = any(value is not None and (value > 1e6 or value < 1e-6) for value in ci)
+            v = vif.get(item["feature"])
+            rows.append({"特征": FEATURE_LABELS.get(item["feature"], "其他特征"), "OR": f"{item.get('odds_ratio', 0):.3f}", "OR 95% 区间": "共线不稳（VIF=∞）" if unstable else f"[{ci[0]:.3f}, {ci[1]:.3f}]", "VIF": "∞（完全共线）" if v is None else f"{v:.2f}"})
+        if rows:
+            show_table(pd.DataFrame(rows), 680)
+            st.caption("净加购次数 = 加购次数 − 移出购物车次数构成严格线性组合，因此相关项 VIF 为无穷且单变量 OR 区间发散；其余特征 VIF 均不高于 5.43，系数推断需注意共线边界。")
+
+
+def _request_ai_answer(question: str) -> None:
+    st.session_state.selected_ai_prompt = question
+    st.session_state.custom_ai_question = question
+
+
+def _generate_ai_answer(question: str) -> None:
+    st.session_state.custom_ai_question = question
+    st.session_state.ai_answer_request = "global"
+
+
+def _request_customer_prompt(question: str, prompt_index: int) -> None:
+    st.session_state.selected_customer_prompt = question
+    st.session_state[f"custom_customer_question_input_{prompt_index}"] = question
+
+
+def _request_customer_answer(question_key: str) -> None:
+    st.session_state.ai_customer_question = st.session_state[question_key]
+    st.session_state.ai_answer_request = "profile"
+
+
+def render_customer_profile(customers: pd.DataFrame) -> tuple[str, dict] | None:
+    if customers.empty:
+        st.info("当前筛选没有匹配客户。")
+        return None
+    options = customers.customer_id.astype(str).tolist()
+    chosen = st.selectbox("选择客户画像", options, format_func=lambda cid: _customer_option(customers, cid))
+    row = customers.loc[customers.customer_id.astype(str).eq(chosen)].iloc[0]
+    section("客户画像")
+    segment_base = customers.groupby("user_segment").purchase_probability_7d.mean().get(row.user_segment)
+    metrics = ["RFM 用户分层", "触达优先级", "未来 7 日购买倾向", "近 30 日行为频次", "近 7 日行为频次"]
+    values = [str(row.user_segment), str(row.recommendation_priority), format_rate(row.purchase_probability_7d), f"浏览 {int(row.view_count)} · 加购 {int(row.add_to_cart_count)}", f"浏览 {int(row.recent_7d_views)} · 加购 {int(row.recent_7d_add_to_cart)}"]
+    metric_cards(metrics, values, ["", "", "模型排序分数，不代表因果增量", f"活跃 {int(row.active_days)} 天", f"最近交互 {row.days_since_last_event:.1f} 天"])
+    profile = {key: row.get(key) for key in ("user_segment", "recommendation_priority", "purchase_probability_7d", "view_count", "add_to_cart_count", "rfm_frequency", "active_days", "days_since_last_event", "recent_7d_views", "recent_7d_add_to_cart")}
+    profile["segment_baseline"] = segment_base
+    profile["recent_7d_activity_ratio"] = row.recent_7d_activity_ratio
+    st.caption("同分层基准为该分层客户未来 7 日倾向均值，仅作描述性参照。")
+    return chosen, profile
+
+
+def render_ai_assistant(report: dict, behavior: dict, profile: dict) -> None:
+    section("AI 运营决策助手")
+    config = load_ai_config()
+    domain = config.base_url.split("/")[2] if "://" in config.base_url else config.base_url
     with st.container(border=True):
-        st.markdown("**项目结果怎么理解**")
-        if selected:
-            next_step = "扩大真实点击样本，并通过随机实验验证触达策略" if amex else "扩大真实购买样本并进行线上实验"
-            st.markdown(f"当前报告按验证集排序区分度选择了 **{MODEL_LABELS.get(selected, selected)}**，测试集仅用于最终报告。模型和数据链路已经可以复现，下一步若要讨论业务收益，需要{next_step}。")
+        mode = "在线 AI" if config.ready else "本地摘要 fallback"
+        st.markdown(f"<span class='badge {'blue-badge' if config.ready else 'violet-badge'}'>{mode}</span>　模型：{config.model or '未配置'}　·　服务域名：{domain}　·　超时：{config.timeout_seconds:g} 秒　·　配置来源：{config.source}", unsafe_allow_html=True)
+    global_tab, profile_tab = st.tabs(["全局增长策略问答", "单客画像 AI 解读"])
+    prompts = ["当前漏斗最大流失环节和优化方向是什么？", "LightGBM 相比逻辑回归在 Top-10% 触达上优势在哪？", "如何针对不同 RFM 分层制定差异化触达优先级？", "为什么净加购相关特征 VIF 为无穷大？业务解释要注意什么？"]
+    with global_tab:
+        st.session_state.setdefault("selected_ai_prompt", prompts[0])
+        st.session_state.setdefault("custom_ai_question", prompts[0])
+        for row_index in range(2):
+            columns = st.columns(2)
+            for column_index, column in enumerate(columns):
+                prompt_index = row_index * 2 + column_index
+                with column:
+                    st.button(
+                        prompts[prompt_index], key=f"ai_prompt_{prompt_index}", width="stretch",
+                        type="primary" if st.session_state.selected_ai_prompt == prompts[prompt_index] else "secondary",
+                        on_click=_request_ai_answer, args=(prompts[prompt_index],),
+                    )
+        st.caption(f"当前已选问题：{st.session_state.selected_ai_prompt}")
+        st.text_input("自定义提问", key="custom_ai_question")
+        st.button("生成 AI 运营解读", type="primary", on_click=_generate_ai_answer, args=(st.session_state.custom_ai_question,))
+        if st.session_state.get("ai_answer_request") == "global":
+            st.session_state.ai_answer_request = None
+            with st.spinner("正在调用 AI 生成精炼运营解读..."):
+                retention = retention_without_censoring()
+                retention_mean = retention["retention_rate_7d"].mean() if not retention.empty else None
+                ai_report = {**report, "behavior_details": behavior, "retention_summary": retention_mean, "cart_association": cart_association()}
+                st.session_state.ai_answer = interpret_report(ai_report, st.session_state.custom_ai_question)
+                st.session_state.ai_answer_kind = "global"
+        if st.session_state.get("ai_answer_kind") == "global":
+            answer = st.session_state.ai_answer
+            source = "本地结构化摘要（离线/回退）" if answer.startswith(("当前使用本地结构化摘要", "在线 AI 暂不可用")) else f"在线模型生成 · {config.model}"
+            with st.container(key="ai_global_answer"):
+                st.markdown(f"<span class='badge blue-badge'>{source}</span>", unsafe_allow_html=True)
+                st.markdown(answer)
         else:
-            st.markdown("当前报告尚未生成模型结果，请先运行对应的数据入口。")
+            st.caption(static_summary(report))
+    with profile_tab:
+        customer_prompts = ["该客户为什么被归入当前触达优先级？", "结合近期浏览与加购行为，下一步建议怎么触达？", "对比同分层基准，这位客户的转化机会和风险点在哪？", "为什么离线预测分数不能直接等同于发券增量？"]
+        st.session_state.setdefault("selected_customer_prompt", customer_prompts[0])
+        selected_prompt_index = customer_prompts.index(st.session_state.selected_customer_prompt)
+        question_key = f"custom_customer_question_input_{selected_prompt_index}"
+        st.session_state.setdefault(question_key, st.session_state.selected_customer_prompt)
+        st.caption(f"当前选中：{profile.get('customer_id', '客户')} · {profile.get('user_segment')} · 倾向 {format_rate(profile.get('purchase_probability_7d'))}")
+        for row_index in range(2):
+            columns = st.columns(2)
+            for column_index, column in enumerate(columns):
+                prompt_index = row_index * 2 + column_index
+                with column:
+                    st.button(
+                        customer_prompts[prompt_index], key=f"customer_ai_prompt_{prompt_index}", width="stretch",
+                        type="primary" if st.session_state.selected_customer_prompt == customer_prompts[prompt_index] else "secondary",
+                        on_click=_request_customer_prompt, args=(customer_prompts[prompt_index], prompt_index),
+                    )
+        st.caption(f"当前已选问题：{st.session_state.selected_customer_prompt}")
+        st.text_input("补充/自定义提问", key=question_key)
+        st.button("生成单客画像 AI 解读", type="primary", on_click=_request_customer_answer, args=(question_key,))
+        if st.session_state.get("ai_answer_request") == "profile":
+            st.session_state.ai_answer_request = None
+            with st.spinner("正在调用 AI 生成精炼运营解读..."):
+                st.session_state.ai_answer = interpret_customer_profile(profile, st.session_state.ai_customer_question)
+                st.session_state.ai_answer_kind = "profile"
+        if st.session_state.get("ai_answer_kind") == "profile":
+            answer = st.session_state.ai_answer
+            source = "本地结构化摘要（离线/回退）" if answer.startswith(("当前使用本地结构化摘要", "在线 AI 暂不可用")) else f"在线模型生成 · {config.model}"
+            with st.container(key="ai_profile_answer"):
+                st.markdown(f"<span class='badge blue-badge'>{source}</span>", unsafe_allow_html=True)
+                st.markdown(answer)
 
-    with st.container(border=True):
-        st.markdown("**可以继续展开的技术细节**")
-        render_static_table(pd.DataFrame({"主题": ["数据可靠性", "模型方法", "解释与决策"], "可以展开": ["日期边界、全事件用户抽样、重复记录处理", "时间切分、排序区分度、校准和前 10% 口径", "全局特征重要性、关联与因果边界、接口与看板落地"]}))
+
+@st.fragment
+def render_operations(report: dict, customers: pd.DataFrame, behavior: dict) -> None:
+    if customers.empty:
+        st.info("暂无客户画像数据。")
+        return
+    segment_values = ["全部分层", *sorted(customers.user_segment.dropna().unique())]
+    priority_values = ["全部优先级", *PRIORITIES]
+    with st.sidebar:
+        st.markdown("### 运营筛选")
+        segment = st.selectbox("RFM 用户分层", segment_values)
+        priority = st.selectbox("触达优先级", priority_values)
+        query = st.text_input("搜索客户编号")
+    filtered = filtered_customer_top50(customers, segment, priority, query.strip())
+    counts = customers.recommendation_priority.value_counts()
+    metric_cards(["优先触达", "持续观察", "低频培育"], [f"{counts.get(name, 0):,} 人" for name in PRIORITIES])
+    section("分层与触达优先级交叉分布")
+    distribution = customer_distribution(customers)
+    chart = alt.Chart(distribution).mark_bar(size=18, cornerRadiusEnd=4).encode(x=alt.X("人数:Q", title="人数"), y=alt.Y("用户分层:N", sort="-x", title=None), color=alt.Color("触达优先级:N", sort=PRIORITIES, scale=alt.Scale(domain=PRIORITIES, range=["#E11D48", "#F59E0B", "#CBD5E1"])), tooltip=["用户分层:N", "触达优先级:N", alt.Tooltip("人数:Q", format=",")]).properties(height=250)
+    show_chart(style_chart(chart))
+    section("高意向客户名单")
+    view_columns = [name for name in CUSTOMER_LABELS if name in filtered]
+    view = filtered[view_columns].rename(columns=CUSTOMER_LABELS).copy()
+    if "未来 7 日购买倾向" in view:
+        view["未来 7 日购买倾向"] = view["未来 7 日购买倾向"].map(lambda value: format_rate(value))
+    if "距上次购买天数" in view:
+        view["距上次购买天数"] = view["距上次购买天数"].map(lambda value: f"{value:.1f}" if pd.notna(value) else "暂无")
+    show_table(view, 380)
+    profile_result = render_customer_profile(filtered)
+    if profile_result is not None:
+        chosen, profile = profile_result
+        if st.session_state.get("ai_profile_customer_id") != chosen:
+            st.session_state.ai_profile_customer_id = chosen
+            if st.session_state.get("ai_answer_kind") == "profile":
+                st.session_state.ai_answer_kind = None
+        profile["customer_id"] = chosen
+        render_ai_assistant(report, behavior, profile)
 
 
-def render_ai_assistant(report_data: dict[str, Any], dataset_name: str) -> None:
-    """展示由结构化证据生成的离线 AI 分析，不伪造外部模型调用。"""
-    quality = report_data["quality"]
-    evidence = report_data["evidence"]
-    amex = is_amex(report_data, dataset_name)
-    selected, selected_result = selected_model_data(evidence)
-    test = selected_result.get("test", {})
-    statistics = evidence.get("statistics", {})
-    top_features = evidence.get("explanation", {}).get("global_importance", [])[:3]
-    feature_text = "、".join(FEATURE_LABELS.get(item.get("feature"), item.get("feature", "未知特征")) for item in top_features) or "暂无"
-    target = "优惠点击" if amex else "购买响应"
-    ai_config = load_ai_config()
+def _customer_option(frame: pd.DataFrame, customer_id: str) -> str:
+    row = frame.loc[frame.customer_id.astype(str).eq(customer_id)].iloc[0]
+    return f"{customer_id} · {row.user_segment} · 倾向 {format_rate(row.purchase_probability_7d)}"
 
-    st.markdown("### AI 分析助手")
-    mode_text = "API 配置已就绪" if ai_config.ready else "当前使用本地证据分析；填写 .env 并启用 API 配置"
-    st.caption(f"证据约束模式：AI 只读取本地数据质量、行为摘要和模型评估结果，所有数字均来自当前报告。{mode_text}。")
-    if ai_config.ready:
-        if st.button("调用大模型 API", type="primary", icon=":material/auto_awesome:", key="call_ai_api"):
-            with st.spinner("正在调用大模型分析当前证据..."):
-                try:
-                    st.session_state["ai_api_result"] = call_ai_api(evidence, ai_config)
-                    st.session_state.pop("ai_api_error", None)
-                except AIAPIError as exc:
-                    st.session_state["ai_api_error"] = str(exc)
-        if st.session_state.get("ai_api_error"):
-            st.error(st.session_state["ai_api_error"], icon=":material/error:")
-        if st.session_state.get("ai_api_result"):
-            with st.container(border=True):
-                st.markdown("**大模型 API 返回**")
-                st.markdown(st.session_state["ai_api_result"])
+
+def main() -> None:
+    st.components.v1.html("""<script>
+    try {
+      const doc = window.parent.document;
+      doc.documentElement.lang = "zh-CN";
+      doc.documentElement.translate = false;
+      doc.documentElement.setAttribute("translate", "no");
+      doc.documentElement.classList.add("notranslate");
+      let meta = doc.querySelector('meta[name="google"]');
+      if (!meta) {
+        meta = doc.createElement("meta");
+        meta.name = "google";
+        doc.head.appendChild(meta);
+      }
+      meta.content = "notranslate";
+    } catch (error) {}
+    </script>""", height=0)
+    report = _read_json("growth_metrics.json")
+    customers = _read_table("customers.parquet")
+    behavior = _read_json("behavior_summary.json")
+    if not report:
+        st.warning("未找到 reports/latest/growth_metrics.json，请先生成项目分析结果。")
+        st.stop()
+    with st.sidebar:
+        st.markdown("### :material/bolt: 用户转化与 RFM 运营")
+        st.caption("RecSys 2025 · 离线评估工作台")
+        with st.container(border=True):
+            st.markdown("**数据口径**")
+            st.caption("分析用户　146,255")
+            st.caption("行为事件　1,186,904")
+            st.caption("时间范围　2022-06-23 至 2022-11-09")
+            st.caption("测试快照　120,659")
+        page = st.radio("导航", ["项目总览", "行为与留存", "建模与解释", "用户运营与 AI"], label_visibility="collapsed")
+        st.caption("指标反映历史离线观察结果，触达增量需通过对照实验验证。")
+    st.markdown("""<style>
+    .stApp {background:#F8FAFC;color:#0F172A}
+    section[data-testid="stSidebar"] {background:#F1F5F9;border-right:1px solid #E2E8F0}
+    .metric-card {background:white;border:1px solid #E2E8F0;border-radius:10px;padding:18px 20px;min-height:112px;box-shadow:0 2px 8px #0F172A0B}
+    .metric-label {font-size:14px;color:#475569}.metric-value {font-size:27px;font-weight:700;color:#0F172A;margin-top:7px}.metric-note {font-size:12px;color:#64748B;margin-top:3px}
+    .steps {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 24px}.steps div {background:white;border:1px solid #E2E8F0;border-radius:10px;padding:14px;display:flex;align-items:center;gap:10px}.steps div:nth-child(1){border-left:4px solid #2563EB}.steps div:nth-child(2){border-left:4px solid #4F46E5}.steps div:nth-child(3){border-left:4px solid #0EA5E9}.steps div:nth-child(4){border-left:4px solid #6366F1}.steps b {color:#2563EB;font-size:19px}.steps span {font-size:13px;color:#334155}
+    .section-title {font-size:19px;font-weight:650;margin:10px 0 12px;color:#0F172A}.page-kicker {font-size:13px;font-weight:700;color:#475569;margin:8px 0}.badge {display:inline-block;margin-left:8px;padding:4px 9px;border-radius:999px;font-size:12px}.blue-badge {background:#EFF6FF;color:#2563EB}.violet-badge {background:#EEF2FF;color:#4F46E5}
+    .st-key-ai_global_answer,.st-key-ai_profile_answer {background:#F1F5F9;border-left:3px solid #2563EB;padding:14px 18px;border-radius:8px}
+    div[data-testid="stDataFrame"] {border:1px solid #E2E8F0;border-radius:10px;background:white}
+    div[role="radiogroup"] label[data-checked="true"] {background:#EFF6FF;border-left:3px solid #2563EB}
+    </style>""", unsafe_allow_html=True)
+    if page == "项目总览":
+        summary = report.get("business_summary", {})
+        pr_auc = report.get("model", {}).get("models", {}).get("tree", {}).get("test", {}).get("pr_auc", 0)
+        render_page_header("01", "转化总览", "用户转化分析与运营决策", f"分析用户 {report.get('users', 0):,} 人，测试集 PR-AUC {pr_auc:.4f}，Top-10% 召回率 {format_rate(summary.get('top_k_recall'))}。")
+        render_overview(report, customers)
+    elif page == "行为与留存":
+        render_page_header("02", "行为与留存", page, "行为路径和 D7 留存用于定位观察到的流失与活跃差异。")
+        render_behavior(report, behavior)
+    elif page == "建模与解释":
+        render_page_header("03", "建模与解释", page, "按时间隔离的测试窗用于比较排序、校准和稳定性。")
+        render_model(report)
     else:
-        st.info("填写 .env 中的 AI_ENABLED、AI_API_KEY 和 AI_MODEL 后，点击这里调用大模型 API。", icon=":material/key:")
-    with st.container(border=True):
-        left, right = st.columns([1.1, 0.9])
-        with left:
-            st.markdown("**AI 结论**")
-            if amex:
-                st.markdown(f"当前模型为 **{MODEL_LABELS.get(selected, selected or '暂无')}**，测试集排序区分度为 **{number(test.get('pr_auc'))}**，前 10% 样本召回 **{percentage(test.get('recall_at_10'))}**。模型适合做点击响应排序，不能直接证明触达会带来增量点击。")
-            else:
-                st.markdown(f"当前模型为 **{MODEL_LABELS.get(selected, selected or '暂无')}**，用于排序识别{target}倾向；模型指标只说明离线区分能力，不等于因果效果。")
-        with right:
-            st.markdown("**AI 读取的证据**")
-            render_static_table(pd.DataFrame([
-                {"证据": "数据范围", "结果": date_range_text(quality)},
-                {"证据": "正类基准率", "结果": percentage(test.get("positive_rate"))},
-                {"证据": "观察关联差异", "结果": percentage(statistics.get("rate_difference"))},
-                {"证据": "全局重要特征", "结果": feature_text},
-            ]))
-        st.markdown("**AI 建议下一步**")
-        suggestions = ([
-            {"优先级": "1", "建议": "按模型分数排序，优先检查高响应样本的优惠类型和客户构成。"},
-            {"优先级": "2", "建议": "将触达样本随机分为处理组和对照组，验证是否产生增量点击。"},
-            {"优先级": "3", "建议": "扩大时间范围和样本量后再比较模型，避免把固定子集结果当成线上收益。"},
-        ] if amex else [
-            {"优先级": "1", "建议": "优先查看模型排序靠前的用户行为特征。"},
-            {"优先级": "2", "建议": "通过随机实验验证运营动作是否带来增量。"},
-            {"优先级": "3", "建议": "持续监控时间段误差和概率校准。"},
-        ])
-        render_static_table(pd.DataFrame(suggestions))
-        st.caption("AI 限制：观察关联不等于因果关系；建议需要业务实验和人工复核。")
+        render_page_header("04", "人群与 AI", page, "优先触达名单按模型倾向排序，运营增量仍需实验验证。")
+        render_operations(report, customers, behavior)
 
 
-def render_overview(report_data: dict[str, Any], dataset_name: str) -> None:
-    quality = report_data["quality"]
-    evidence = report_data["evidence"]
-    selected, selected_result = selected_model_data(evidence)
-    test = selected_result.get("test", {})
-    st.markdown("### 先看证据，再看模型")
-    amex = is_amex(report_data, dataset_name)
-    target = target_word(report_data, dataset_name)
-    if dataset_name == "合成数据演示":
-        st.info("这是固定种子的教学数据，用于验证代码链路和页面展示，不是真实业务证据。", icon=":material/science:")
-    elif test.get("positive_rate") == 0:
-        st.warning("当前真实子集测试集没有正类，模型效果指标暂不可比较；请扩大样本或重新抽样后再做模型选择。", icon=":material/warning:")
-    else:
-        st.success(f"当前测试集包含{target}正类，可以结合排序区分度、前 10% 指标和校准结果判断模型。", icon=":material/check_circle:")
-    cols = st.columns(4)
-    with cols[0]:
-        st.metric("清洗后事件", f"{quality.get('rows', 0):,}", border=True)
-    with cols[1]:
-        st.metric("用户数", f"{quality.get('users', 0):,}", border=True)
-    with cols[2]:
-        st.metric("正类基准率", percentage(test.get("positive_rate")), border=True)
-    with cols[3]:
-        st.metric("当前模型", MODEL_LABELS.get(selected, selected or "暂无"), border=True)
-    prediction_scope = "过去 30 天行为特征预测优惠点击" if amex else "过去 30 天行为预测未来 7 天购买"
-    st.caption(f"数据范围：{date_range_text(quality)}；来源：{quality.get('source', '未记录')}。预测口径为{prediction_scope}。")
-    with st.container(border=True):
-        st.markdown("**本次分析回答什么问题？**")
-        st.markdown("数据质量决定结论能否相信，行为漏斗解释用户如何转化，时间切分评估模型能否泛化，解释与限制帮助把结果转成待验证的运营假设。")
-
-
-def render_behavior(report_data: dict[str, Any]) -> None:
-    behavior = report_data["behavior"]
-    amex = is_amex(report_data)
-    st.markdown("### 行为分析")
-    left, right = st.columns(2)
-    with left:
-        with st.container(border=True):
-            st.markdown("**曝光到点击**" if amex else "**转化漏斗**")
-            render_funnel(behavior)
-    with right:
-        with st.container(border=True):
-            st.markdown("**每日行为趋势**")
-            render_trend(behavior)
-    left, right = st.columns(2)
-    with left:
-        with st.container(border=True):
-            st.markdown("**活跃度与点击率**" if amex else "**活跃度与购买率**")
-            render_activity(behavior, amex=amex)
-    with right:
-        with st.container(border=True):
-            st.markdown("**数据质量**")
-            render_quality(report_data["quality"])
-
-
-def render_model_evaluation(report_data: dict[str, Any]) -> None:
-    evidence = report_data["evidence"]
-    metrics = report_data["metrics"]
-    selected, selected_result = selected_model_data(evidence)
-    target = target_word(report_data)
-    st.markdown("### 模型评估")
-    if metrics.get("selection_status") == "no_positive_validation_baseline":
-        st.warning(metrics.get("selection_note", "验证集没有正类，无法比较模型。"), icon=":material/info:")
-    else:
-        st.caption(str(metrics.get("selection_note", "模型按验证集排序区分度选择。")).replace("PR-AUC", "排序区分度").replace("ROC-AUC", "区分能力").replace("Brier", "概率误差"))
-    st.caption("前 10% 指按预测分数排序后取测试集前 10% 样本，不是固定前 10 个用户。")
-    with st.container(border=True):
-        render_model_table(metrics)
-    left, right = st.columns(2)
-    with left:
-        with st.container(border=True):
-            st.markdown(f"**{MODEL_LABELS.get(selected, selected or '当前模型')} 校准曲线**")
-            render_calibration(selected_result)
-    with right:
-        with st.container(border=True):
-            st.markdown("**测试集时间段误差**")
-            render_segments(selected_result, target=target)
-    with st.container(border=True):
-        st.markdown("**开发期扩展窗口验证**")
-        render_rolling_validation(metrics)
-    with st.container(border=True):
-        st.markdown("**测试集稳定性分层**")
-        render_stability(metrics)
-
-
-def render_evidence(report_data: dict[str, Any]) -> None:
-    evidence = report_data["evidence"]
-    amex = is_amex(report_data)
-    st.markdown("### 证据与限制")
-    left, right = st.columns(2)
-    with left:
-        with st.container(border=True):
-            st.markdown("**历史行为与点击的关联**" if amex else "**加购与未来购买的关联**")
-            statistics = evidence.get("statistics", {})
-            if amex:
-                rows = [{"指标": "有历史点击记录的点击率", "数值": percentage(statistics.get("engaged_click_rate"))}, {"指标": "无历史点击记录的点击率", "数值": percentage(statistics.get("not_engaged_click_rate"))}, {"指标": "点击率差异", "数值": percentage(statistics.get("rate_difference"))}, {"指标": "解释口径", "数值": "观察关联，不代表因果增量"}]
-            else:
-                rows = [{"指标": "加购用户未来购买率", "数值": percentage(statistics.get("add_to_cart_rate"))}, {"指标": "未加购用户未来购买率", "数值": percentage(statistics.get("no_add_to_cart_rate"))}, {"指标": "购买率差异", "数值": percentage(statistics.get("rate_difference"))}, {"指标": "95% 置信区间", "数值": "、".join(percentage(value) for value in statistics.get("ci95", []))}, {"指标": "p 值", "数值": number(statistics.get("p_value"), 4)}]
-            render_static_table(pd.DataFrame(rows))
-            st.caption("统计结果表示观察到的关联，不表示干预后的因果增量。")
-    with right:
-        with st.container(border=True):
-            st.markdown("**全局特征重要性**")
-            rows = [{"特征": FEATURE_LABELS.get(item.get("feature"), item.get("feature", "未知特征")), "全局重要性": number(item.get("importance"))} for item in evidence.get("explanation", {}).get("global_importance", [])]
-            if rows:
-                render_static_table(pd.DataFrame(rows))
-            else:
-                st.info("暂无解释结果。", icon=":material/info:")
-    with st.container(border=True):
-        st.markdown("**数据边界**")
-        limitations = (["点击响应倾向不等于因果增量，触达建议必须通过随机实验验证。", "真实数据是固定种子的可控子集，不能代表线上点击提升。", "同一客户与优惠的完全重复曝光已去除；非完全重复记录仍需业务规则判断。", "当前解释为全局重要性，不代表单个客户的因果解释。"] if amex else ["购买响应倾向不等于因果 uplift，运营建议必须通过实验验证。", "真实数据是固定种子的可控子集，不能代表全量业务效果。", "重复事件已按统一事件契约去除；非完全重复的业务事件仍需业务规则判断。", "单用户 SHAP 尚未实现，当前解释为全局重要性。"])
-        if report_data["quality"].get("synthetic_demo"):
-            limitations.insert(0, "合成数据只用于验证代码路径和界面展示。")
-        render_static_table(pd.DataFrame({"限制": limitations}))
-    report = report_data.get("report", "")
-    if report:
-        with st.expander("查看文字摘要", icon=":material/description:"):
-            st.markdown(report)
-
-
-with st.sidebar:
-    st.markdown("## 用户转化项目 Demo")
-    dataset_name = st.selectbox("数据集", list(REPORT_DIRS), key="dataset_name")
-    st.caption("报告由训练入口生成，切换数据集不会重新训练模型。")
-    st.caption("预测口径：优惠曝光数据预测点击响应；历史数据用于流程对照。")
-    st.space("small")
-    st.markdown("**页面导航**")
-    page = st.segmented_control("页面", PAGE_OPTIONS, default="项目成果", key="dashboard_page", label_visibility="collapsed", width="stretch") or "项目成果"
-
-report_data = load_report(dataset_name)
-evidence = report_data["evidence"]
-quality = report_data["quality"]
-st.title("用户转化预测与智能运营决策系统")
-st.caption("从行为日志提炼转化证据、模型评估和运营假设。")
-if not evidence:
-    st.warning(f"尚未找到“{dataset_name}”报告。请在 IDE 中运行对应的数据入口。", icon=":material/warning:")
-    st.stop()
-st.caption(f"当前数据：{dataset_name} · {date_range_text(quality)} · {quality.get('rows', 0):,} 条清洗后事件")
-if page == "项目成果":
-    render_project_story(report_data, dataset_name)
-    render_ai_assistant(report_data, dataset_name)
-elif page == "总览":
-    render_overview(report_data, dataset_name)
-elif page == "行为分析":
-    render_behavior(report_data)
-elif page == "模型评估":
-    render_model_evaluation(report_data)
-else:
-    render_evidence(report_data)
+if __name__ == "__main__":
+    main()

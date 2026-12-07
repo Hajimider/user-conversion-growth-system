@@ -1,14 +1,14 @@
 [theme]
 base = "light"
-primaryColor = "#0F766E"
-backgroundColor = "#F6F8FA"
-secondaryBackgroundColor = "#F0F4F5"
-textColor = "#17212B"
-borderColor = "#D9E2E6"
-dataframeHeaderBackgroundColor = "#E8EEF0"
-chartCategoricalColors = ["#0F766E", "#2563EB", "#D97706", "#C2410C", "#64748B"]
-baseRadius = "small"
-buttonRadius = "small"
+primaryColor = "#2563EB"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+dataframeHeaderBackgroundColor = "#F1F5F9"
+chartCategoricalColors = ["#2563EB", "#4F46E5", "#0EA5E9", "#F59E0B", "#E11D48", "#64748B"]
+baseRadius = "10px"
+buttonRadius = "8px"
 showWidgetBorder = true
 showSidebarBorder = true
 font = "sans-serif"
@@ -19,8 +19,11 @@ headingFontSizes = ["36px", "28px", "23px", "19px", "16px", "14px"]
 headingFontWeights = [700, 650, 600, 600, 500, 500]
 
 [theme.sidebar]
-backgroundColor = "#F0F4F5"
-secondaryBackgroundColor = "#E8EEF0"
-textColor = "#17212B"
-borderColor = "#D9E2E6"
-primaryColor = "#0F766E"
+backgroundColor = "#F1F5F9"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+primaryColor = "#2563EB"
+
+[client]
+toolbarMode = "minimal"

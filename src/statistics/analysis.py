@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
-import warnings
 from scipy.stats import chi2_contingency, norm
 from sklearn.calibration import calibration_curve
 from sklearn.linear_model import LogisticRegression
@@ -48,6 +49,8 @@ def _vif_summary(x: pd.DataFrame) -> dict:
     design = x.astype(float).replace([np.inf, -np.inf], np.nan).fillna(0.0)
     rows = []
     for index, name in enumerate(design.columns):
+        if name == "const":
+            continue
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
@@ -89,7 +92,7 @@ def logistic_association(dataset: pd.DataFrame) -> dict:
         params = fitted.params.drop("const")
         intervals = fitted.conf_int().loc[FEATURE_COLUMNS]
         rows = [{"feature": name, "coefficient": float(params[name]), "odds_ratio": _safe_exp(params[name]), "ci95_or": [_safe_exp(intervals.loc[name, 0]), _safe_exp(intervals.loc[name, 1])]} for name in FEATURE_COLUMNS]
-        return {"model": model_name, "n": int(len(dataset)), "positive_rate": float(y.mean()), "features": rows, "calibration": _calibration_summary(y, fitted.predict(design)), "vif": _vif_summary(x), "limitation": "coefficients describe adjusted association, not causal effect"}
+        return {"model": model_name, "n": len(dataset), "positive_rate": float(y.mean()), "features": rows, "calibration": _calibration_summary(y, fitted.predict(design)), "vif": _vif_summary(design), "limitation": "coefficients describe adjusted association, not causal effect"}
     except (ImportError, np.linalg.LinAlgError, ValueError):
         pass
     model = LogisticRegression(max_iter=500).fit(x, y)
@@ -100,4 +103,4 @@ def logistic_association(dataset: pd.DataFrame) -> dict:
     rows = []
     for name, beta, std in zip(FEATURE_COLUMNS, model.coef_[0], se):
         rows.append({"feature": name, "coefficient": float(beta), "odds_ratio": _safe_exp(beta), "ci95_or": [_safe_exp(beta - 1.96 * std), _safe_exp(beta + 1.96 * std)]})
-    return {"model": "sklearn LogisticRegression; Wald-style intervals", "n": int(len(dataset)), "positive_rate": float(y.mean()), "features": rows, "calibration": _calibration_summary(y, p), "vif": _vif_summary(x), "limitation": "coefficients describe adjusted association, not causal effect"}
+    return {"model": "sklearn LogisticRegression; Wald-style intervals", "n": len(dataset), "positive_rate": float(y.mean()), "features": rows, "calibration": _calibration_summary(y, p), "vif": _vif_summary(pd.DataFrame(design, columns=["const", *FEATURE_COLUMNS])), "limitation": "coefficients describe adjusted association, not causal effect"}

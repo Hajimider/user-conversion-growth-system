@@ -4,8 +4,6 @@ data/processed/*
 !data/processed/.gitkeep
 reports/figures/*
 !reports/figures/.gitkeep
-reports/evaluation/*
-!reports/evaluation/.gitkeep
 artifacts/
 models/
 *.joblib
@@ -17,14 +15,7 @@ __pycache__/
 .pytest-tmp/
 .venv/
 .env
-
-.claude/
-.playwright-mcp/
 .vscode/
-task_plan.md
-findings.md
-progress.md
-.recsys_data_page.html
-.recsys_repo_contents.json
-.recsys_repo_readme.md
-docs/UI_TASKS.md
+
+reports/latest/*
+!reports/latest/.gitkeep

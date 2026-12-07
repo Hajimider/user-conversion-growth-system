@@ -1,0 +1,184 @@
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from app.dashboard import funnel_frame
+from src.ai.assistant import (
+    _chat_payload,
+    ai_available,
+    interpret_customer_profile,
+    interpret_report,
+    static_summary,
+)
+from src.ai.config import AIConfig, load_ai_config
+from src.features.windows import FEATURE_COLUMNS, time_split
+from src.growth import _retention_7d, _segment_latest
+from src.sql_analysis import run_sql_analysis
+from src.statistics.analysis import _vif_summary
+
+
+def test_time_split_keeps_training_label_windows_before_validation():
+    cutoffs = pd.date_range("2022-01-01", periods=10, freq="7D", tz="UTC")
+    frame = pd.DataFrame({"cutoff": cutoffs, "label_end": cutoffs + pd.Timedelta(days=7), "label": 0})
+    train, valid, test = time_split(frame)
+    assert train.label_end.max() < valid.cutoff.min()
+    assert valid.label_end.max() < test.cutoff.min()
+
+
+def test_sql_analysis_returns_real_funnel_and_activity_rows():
+    events = pd.DataFrame({
+        "user_id": ["a", "a", "a", "a", "b", "b"],
+        "timestamp": pd.to_datetime(["2022-01-01"] * 6, utc=True),
+        "event_type": ["view", "search", "add_to_cart", "purchase", "view", "purchase"],
+    })
+    result = run_sql_analysis(events)
+    assert result["engine"] == "sqlite3"
+    assert [row["event_count"] for row in result["funnel"]] == [2, 1, 1, 1]
+    assert result["activity_purchase"]
+
+
+def test_vif_uses_intercept_and_omits_constant_from_features():
+    x = np.linspace(-2, 2, 50)
+    design = pd.DataFrame({"const": 1.0, "x": x, "z": np.sin(x)})
+    result = _vif_summary(design)
+    assert result["available"]
+    assert {row["feature"] for row in result["features"]} == {"x", "z"}
+    assert all(row["vif"] is not None and row["vif"] >= 1 for row in result["features"])
+
+
+def test_rfm_segmenting_and_prediction_fields_are_supported():
+    train = pd.DataFrame({"days_since_last_purchase": [1, 2, 15, 20, 5, 8],
+                          "rfm_frequency": [4, 3, 1, 1, 2, 2],
+                          "price_bucket_preference": [1, 2, 2, 3, 1, 3]})
+    latest = pd.DataFrame({"ever_purchase": [True, False], "view_count": [2, 3], "add_to_cart_count": [1, 0],
+                           "rfm_frequency": [2, 0], "days_since_last_purchase": [5.0, np.nan],
+                           "price_bucket_preference": [2.0, np.nan], "purchase_probability_7d": [.8, .2]})
+    result = _segment_latest(train, latest)
+    assert result.user_segment.notna().all()
+    assert result.purchase_probability_7d.tolist() == [.8, .2]
+
+
+def test_ai_without_key_returns_static_metrics(monkeypatch):
+    monkeypatch.setattr(
+        "src.ai.assistant.load_ai_config",
+        lambda: AIConfig(False, "openai_compatible", "", "https://example.test/v1", "", 30, 1600),
+    )
+    report = {"users": 5, "rows": 20, "business_summary": {"baseline_positive_rate": .1,
+              "top_k_precision": .3, "lift_at_10": 3.0}, "model": {"selected_model": "logistic",
+              "models": {"logistic": {"test": {"pr_auc": .2}}}}}
+    assert not ai_available()
+    assert "本地结构化摘要" in interpret_report(report)
+    answer = interpret_report(report)
+    assert 280 <= len(answer) <= 400
+    assert not any(term in answer for term in ("【核心结论】", "【关键数据依据】", "抓手", "闭环", "赋能", "痛点", "值得注意的是", "综上所述", "总而言之"))
+    assert "5 位用户" in static_summary(report)
+    assert "30.00%" in static_summary(report)
+
+
+def test_ai_preset_callbacks_select_without_requesting_generation(monkeypatch):
+    from app import dashboard
+
+    class SessionState(dict):
+        def __getattr__(self, name):
+            try:
+                return self[name]
+            except KeyError as exc:
+                raise AttributeError(name) from exc
+
+        def __setattr__(self, name, value):
+            self[name] = value
+
+    session_state = SessionState()
+    monkeypatch.setattr(dashboard.st, "session_state", session_state)
+    dashboard._request_ai_answer("漏斗哪里流失最多？")
+    assert session_state.selected_ai_prompt == "漏斗哪里流失最多？"
+    assert session_state.custom_ai_question == "漏斗哪里流失最多？"
+    assert "ai_answer_request" not in session_state
+
+    dashboard._request_customer_prompt("该客户为什么被归入当前触达优先级？", 0)
+    assert session_state.selected_customer_prompt == "该客户为什么被归入当前触达优先级？"
+    assert session_state.custom_customer_question_input_0 == "该客户为什么被归入当前触达优先级？"
+    assert "ai_answer_request" not in session_state
+
+
+def test_customer_question_is_forwarded_and_offline_answer_is_natural(monkeypatch):
+    monkeypatch.setattr(
+        "src.ai.assistant.load_ai_config",
+        lambda: AIConfig(False, "openai_compatible", "", "https://example.test/v1", "", 30, 1600),
+    )
+    profile = {
+        "user_segment": "高意向加购待转化", "recommendation_priority": "优先触达",
+        "purchase_probability_7d": 0.72, "segment_baseline": 0.24,
+        "view_count": 9, "add_to_cart_count": 3, "rfm_frequency": 1,
+        "active_days": 5, "days_since_last_event": 1.5,
+        "recent_7d_views": 4, "recent_7d_add_to_cart": 2,
+    }
+    answer = interpret_customer_profile(profile, "结合近期浏览与加购行为，下一步建议怎么触达？")
+    assert "近期浏览与加购" in answer
+    assert 280 <= len(answer) <= 400
+    assert not any(term in answer for term in ("【核心结论】", "【关键数据依据】", "抓手", "闭环", "赋能", "痛点", "值得注意的是", "综上所述", "总而言之"))
+
+
+def test_ai_payload_uses_requested_generation_settings():
+    config = AIConfig(True, "openai_compatible", "key", "https://example.test/v1", "model", 30, 1600)
+    payload = _chat_payload([], config)
+    assert payload["temperature"] == 0.35
+    assert payload["max_tokens"] == 720
+
+
+def test_time_window_feature_list_contains_recent_cart_signal():
+    assert "recent_7d_add_to_cart" in FEATURE_COLUMNS
+    assert "recent_7d_views" in FEATURE_COLUMNS
+
+
+def test_seven_day_retention_uses_same_user_activity_on_day_seven():
+    events = pd.DataFrame({
+        "user_id": ["a", "a", "b", "b", "c"],
+        "timestamp": pd.to_datetime(["2022-01-01", "2022-01-08", "2022-01-01", "2022-01-09", "2022-01-02"], utc=True),
+    })
+    result = _retention_7d(events).set_index("cohort_date")
+    assert result.loc[pd.Timestamp("2022-01-01", tz="UTC"), "cohort_users"] == 2
+    assert result.loc[pd.Timestamp("2022-01-01", tz="UTC"), "retained_users_7d"] == 1
+    assert result.loc[pd.Timestamp("2022-01-02", tz="UTC"), "retention_rate_7d"] == 0
+
+
+def test_ai_config_supports_both_prefixes_and_environment_precedence(tmp_path, monkeypatch):
+    for key in (
+        "AI_API_KEY", "AI_BASE_URL", "AI_MODEL", "AI_ENABLED", "AI_PROVIDER",
+        "AI_TIMEOUT_SECONDS", "AI_MAX_TOKENS", "AI_ENABLE_THINKING",
+        "OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_MODEL",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text("AI_ENABLED=true\nAI_API_KEY=file-secret\nAI_BASE_URL=https://example.test/v1\nAI_MODEL=qwen-test\n", encoding="utf-8")
+    monkeypatch.setenv("AI_API_KEY", "environment-secret")
+    monkeypatch.delenv("AI_ENABLED", raising=False)
+    config = load_ai_config(env_file)
+    assert config.ready
+    assert config.api_key == "environment-secret"
+    assert config.enable_thinking is False
+
+    env_file.write_text("OPENAI_API_KEY=fallback-secret\nOPENAI_BASE_URL=https://example.test/v1\n", encoding="utf-8")
+    monkeypatch.delenv("AI_API_KEY", raising=False)
+    monkeypatch.delenv("AI_ENABLED", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    config = load_ai_config(env_file)
+    assert config.ready
+    assert config.model == "gpt-4o-mini"
+
+    env_file.write_text("AI_ENABLED=false\nAI_API_KEY=not-used\n", encoding="utf-8")
+    assert not load_ai_config(env_file).ready
+
+
+def test_dashboard_app_pages_render_and_funnel_order_is_chinese():
+    from streamlit.testing.v1 import AppTest
+
+    app_path = str(__import__("pathlib").Path(__file__).parents[1] / "app" / "dashboard.py")
+    app = AppTest.from_file(app_path, default_timeout=30).run()
+    assert not app.exception
+    for page in ["行为与留存", "建模与解释", "用户运营与 AI", "项目总览"]:
+        app.sidebar.radio[0].set_value(page).run()
+        assert not app.exception, page
+    report = __import__("json").loads((__import__("pathlib").Path(__file__).parents[1] / "reports" / "latest" / "growth_metrics.json").read_text(encoding="utf-8"))
+    assert funnel_frame(report)["阶段"].astype(str).tolist() == ["浏览", "搜索", "加购", "购买"]

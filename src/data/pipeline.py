@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
 import hashlib
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -263,7 +263,7 @@ def quality_report(events: pd.DataFrame, source: str, synthetic: bool = False) -
     return {
         "source": source,
         "synthetic_demo": synthetic,
-        "rows": int(len(events)),
+        "rows": len(events),
         "users": int(events["user_id"].nunique()),
         "items": int(events["item_id"].nunique(dropna=True)),
         "event_counts": {str(k): int(v) for k, v in events["event_type"].value_counts().items()},
