@@ -14,7 +14,7 @@ FEATURE_NAMES = {
     "unique_items": "近 30 日去重商品数", "days_since_last_event": "距最近交互天数", "recent_7d_views": "近 7 日浏览次数",
     "recent_7d_searches": "近 7 日搜索次数", "recent_7d_add_to_cart": "近 7 日加购次数", "recent_7d_remove_from_cart": "近 7 日移出购物车次数",
     "recent_7d_purchases": "近 7 日购买次数", "recent_7d_activity_ratio": "近 7 日活跃占比", "cart_to_view_ratio": "加购/浏览比率",
-    "purchase_to_view_ratio": "购买/浏览比率", "net_add_to_cart": "净加购次数（加购−移出）", "recent_7d_cart_view_ratio": "近 7 日加购/浏览比率",
+    "purchase_to_view_ratio": "购买/浏览比率", "net_add_to_cart": "净加购次数（加购−移出）",
 }
 
 
@@ -54,7 +54,7 @@ def _global_evidence(report: dict) -> dict:
             for row in statistics.get("features", [])]
     vifs = [{"特征": FEATURE_NAMES.get(row.get("feature"), "其他特征"), "VIF": row.get("vif")}
             for row in statistics.get("vif", {}).get("features", [])]
-    shap = [{"特征": FEATURE_NAMES.get(row.get("feature"), "其他特征"), "重要性": row.get("importance")} for row in importance[:12]]
+    importance_rows = [{"特征": FEATURE_NAMES.get(row.get("feature"), "其他特征"), "重要性": row.get("importance")} for row in importance[:12]]
     return {
         "样本": {"用户数": report.get("users"), "事件数": report.get("rows"), "时间范围": report.get("event_range")},
         "顺序漏斗": [{"阶段": EVENT_NAMES.get(row.get("event_type"), "其他"), "到达用户数": row.get("users")} for row in funnel],
@@ -65,12 +65,8 @@ def _global_evidence(report: dict) -> dict:
         "加购关联检验": {"卡方统计量": report.get("cart_association", {}).get("chi2"), "p 值": report.get("cart_association", {}).get("p_value")},
         "选定模型": {"logistic": "逻辑回归", "tree": "LightGBM"}.get(selected, "其他模型"),
         "模型对比": metrics,
-        "特征消融": [{"方案": {"base_frequency": "基础行为频次（8 特征）", "plus_recent_cart_ratio": "基础频次 + 近 7 日加购转化率（9 特征）"}.get(name, "其他方案"),
-                       "测试指标": {label: values.get("test", {}).get(key) for key, label in (
-                           ("pr_auc", "PR-AUC"), ("precision_at_10", "前 10% 精确率"), ("recall_at_10", "前 10% 召回率"))}}
-                      for name, values in model.get("feature_ablation", {}).items() if isinstance(values, dict)],
         "调整后 OR": odds, "共线性诊断": vifs,
-        "全局特征重要性": shap, "评估边界": "历史样本离线观察性评估，不代表触达干预的因果增量。",
+        "全局特征重要性": importance_rows, "评估边界": "历史样本离线观察性评估，不代表触达干预的因果增量。",
     }
 
 

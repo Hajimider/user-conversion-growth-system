@@ -1,7 +1,15 @@
 from __future__ import annotations
 
+import sys
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
+import pytest
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 from dashboard import funnel_frame
 from src.ai.assistant import (
@@ -14,6 +22,7 @@ from src.ai.assistant import (
 from src.ai.config import AIConfig, load_ai_config
 from src.features.windows import FEATURE_COLUMNS, time_split
 from src.growth import _retention_7d, _segment_latest
+from src.models.train import explain_model
 from src.sql_analysis import run_sql_analysis
 from src.statistics.analysis import _vif_summary
 
@@ -130,6 +139,51 @@ def test_ai_payload_uses_requested_generation_settings():
 def test_time_window_feature_list_contains_recent_cart_signal():
     assert "recent_7d_add_to_cart" in FEATURE_COLUMNS
     assert "recent_7d_views" in FEATURE_COLUMNS
+
+
+@pytest.mark.parametrize(
+    ("gain", "split", "expected_calls", "expected_method", "expected_shares"),
+    [([1, 3], [3, 1], ["gain"], "分裂增益占比", [0.75, 0.25]),
+     ([0, 0], [1, 3], ["gain", "split"], "分裂次数占比", [0.75, 0.25]),
+     ([0, 0], [0, 0], ["gain", "split"], "分裂次数占比", [0.0, 0.0])],
+)
+def test_explain_model_uses_lightgbm_native_importance(monkeypatch, gain, split, expected_calls, expected_method, expected_shares):
+    monkeypatch.setitem(sys.modules, "shap", None)
+    calls = []
+
+    def feature_importance(*, importance_type):
+        calls.append(importance_type)
+        return {"gain": gain, "split": split}[importance_type]
+
+    model = SimpleNamespace(booster_=SimpleNamespace(feature_importance=feature_importance))
+    result = explain_model(model, ["特征甲", "特征乙"], "测试版本", "tree", "指纹")
+    assert calls == expected_calls
+    feature_order = ["特征乙", "特征甲"] if expected_shares[0] else ["特征甲", "特征乙"]
+    assert result == {
+        "method": f"LightGBM 特征重要性（{expected_method}）", "feature_version": "测试版本",
+        "model_name": "tree", "model_fingerprint": "指纹",
+        "global_importance": [{"feature": feature, "importance": share} for feature, share in zip(feature_order, expected_shares)],
+    }
+
+
+def test_explain_model_normalizes_absolute_standardized_logistic_coefficients():
+    model = make_pipeline(StandardScaler(), LogisticRegression())
+    model.steps[-1][1].coef_ = np.array([[-3.0, 1.0]])
+    result = explain_model(model, ["特征甲", "特征乙"])
+    assert result["method"] == "逻辑回归标准化系数绝对值占比"
+    assert result["global_importance"] == [{"feature": "特征甲", "importance": 0.75}, {"feature": "特征乙", "importance": 0.25}]
+
+
+def test_explain_model_supports_tree_feature_importances_and_histogram_split_gains():
+    features = ["特征甲", "特征乙"]
+    native = explain_model(SimpleNamespace(feature_importances_=[2.0, 3.0]), features)
+    assert native["global_importance"] == [{"feature": "特征乙", "importance": 0.6}, {"feature": "特征甲", "importance": 0.4}]
+
+    frame = pd.DataFrame({"特征甲": np.zeros(20), "特征乙": np.arange(20)})
+    hist = HistGradientBoostingClassifier(max_iter=2, min_samples_leaf=2).fit(frame, frame["特征乙"] >= 10)
+    result = explain_model(hist, features)
+    assert result["method"] == "直方图梯度提升树特征重要性（分裂增益占比）"
+    assert result["global_importance"] == [{"feature": "特征乙", "importance": 1.0}, {"feature": "特征甲", "importance": 0.0}]
 
 
 def test_seven_day_retention_uses_same_user_activity_on_day_seven():

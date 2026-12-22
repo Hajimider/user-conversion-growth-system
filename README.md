@@ -6,7 +6,7 @@
 [![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20PyArrow-150458?logo=pandas&logoColor=white)](requirements.txt)
 [![Models](https://img.shields.io/badge/Models-Logistic%20%7C%20LightGBM-4F46E5)](requirements.txt)
 [![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](dashboard.py)
-[![Tests](https://img.shields.io/badge/Pytest-12%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
+[![Tests](https://img.shields.io/badge/Pytest-17%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
 
 ## 项目简介
 
@@ -17,7 +17,7 @@
 1. 浏览、搜索、加购到购买的每一步流失在哪里，不同活跃层级用户的购买率差多少？
 2. 哪些用户在未来 7 天更可能下单，按排序名单触达前 10% 能比随机触达集中多少？
 3. 哪些行为特征在多变量控制下与购买相关，特征之间有没有共线性隐患？
-4. 如何把购买倾向分数和 RFM 历史分层结合，落成可以直接筛查的运营人群名单？
+4. 怎么把购买倾向分数和 RFM 历史分层结合，整理成可以直接筛选的运营人群名单？
 
 ### 当前主线的可核验结果
 
@@ -25,10 +25,10 @@
 | --- | ---: | --- |
 | 数据规模 | **1,186,904 条事件 / 146,255 位用户** | Synerise RecSys Challenge 2025；对 `client_id` 做固定哈希取模抽样，保留抽中用户全部事件 |
 | 时间范围 | **2022-06-23 至 2022-11-09 UTC** | 由 Parquet 文件时间戳核验 |
-| 用户快照 | **600,246 条** | 30 天观察窗口、7 天预测窗口、按 7 天滚动生成 |
-| 测试集 | **120,659 条快照** | 按 cutoff 时间切分并隔离 7 天标签窗口，基准购买率 `0.426%` |
-| 购买排序 | **Precision@10% 2.88% / Recall@10% 67.51% / Lift@10% 6.75×** | 选定 LightGBM（验证 PR-AUC `0.0628`，测试 ROC-AUC `0.8564`） |
-| 顺序漏斗 | **144,244 → 9,792 → 3,747 → 1,340** | SQLite 统计严格按 `浏览 → 搜索 → 加购 → 购买` 顺序到达的用户数 |
+| 用户快照 | **600,246 条** | 30 天观察窗、7 天预测窗，按 7 天滚动生成 |
+| 测试集 | **120,659 条快照** | 按 cutoff 升序切分，训练/验证/测试间设 7 天隔离窗口（Embargo），基准购买率 `0.426%` |
+| 购买排序 | **Precision@10% 2.88% / Recall@10% 67.51% / Lift@10% 6.75×** | 选定 LightGBM（验证 PR-AUC `0.0628`，测试 PR-AUC `0.0521`，测试 ROC-AUC `0.8564`） |
+| 顺序漏斗 | **144,244 → 9,792 → 3,747 → 1,340** | SQLite 统计按 `浏览 → 搜索 → 加购 → 购买` 顺序到达的用户数 |
 
 > **结果边界：** 以上为历史样本上的观察性离线结果。`Precision@10%`、`Recall@10%` 和 `Lift@10%` 衡量排序富集程度，不代表线上转化提升或因果增量；验证实际触达收益需要执行随机对照实验。
 
@@ -46,19 +46,19 @@
   <tr>
     <td width="100%" valign="top">
       <img src="docs/images/dashboard_behavior.png" alt="行为与留存：高意向周度趋势、活跃分层购买率、行为流转与 D7 留存" width="100%" style="height: auto;" />
-      <p align="center"><b>行为与留存</b><br>分离高意向周趋势与全量日趋势避免量纲压扁，展示活跃层级购买率与卡方检验、跨阶段行为流转路径，以及剔除末尾 7 天右删失队列后的 D7 活跃留存曲线。</p>
+      <p align="center"><b>行为与留存</b><br>分开展示高意向周趋势与全量日趋势，避免浏览量级盖过其他事件；下方呈现活跃层级购买率与卡方检验、相邻行为流转路径，以及剔除末尾 7 天右删失队列后的 D7 活跃留存曲线。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
-      <img src="docs/images/dashboard_modeling.png" alt="建模与解释：模型对比、校准可靠性、时间稳定性、SHAP 与 OR/VIF" width="100%" style="height: auto;" />
-      <p align="center"><b>建模与解释</b><br>展示时间隔离快照切分、逻辑回归与 LightGBM 对比、带 y=x 参考线的校准可靠性曲线、3 窗口时间稳定性、特征消融，以及全中文 SHAP Top-12 和标明共线边界的 OR/VIF 表。</p>
+      <img src="docs/images/dashboard_modeling.png" alt="建模与解释：模型对比、校准可靠性、测试期时间稳定性、LightGBM 特征重要性与 OR/VIF" width="100%" style="height: auto;" />
+      <p align="center"><b>建模与解释</b><br>上半部分是时间隔离快照切分、逻辑回归与 LightGBM 对比、带 y=x 参考线的测试集十分位校准可靠性曲线和测试期 7 天分段稳定性；下半部分左侧是 LightGBM 特征重要性 Top-12（分裂增益占比），右侧是标出共线边界的逻辑回归调整后 OR 与带截距项 VIF 表。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/images/dashboard_operations_ai.png" alt="用户运营与 AI：人群分布、高意向名单、单客画像与双模式 AI 助手" width="100%" style="height: auto;" />
-      <p align="center"><b>用户运营与 AI</b><br>支持按 RFM 分层、触达优先级和客户编号筛选高意向名单，查看单客行为画像，并通过全局预设问答或单客 AI 解读快速整理运营摘要。</p>
+      <p align="center"><b>用户运营与 AI</b><br>支持按 RFM 分层、触达优先级和客户编号筛选高意向名单，查看单客行为画像，并用双模式 AI 助手做全局策略问答或单客解读。</p>
     </td>
   </tr>
 </table>
@@ -69,8 +69,8 @@
 | --- | --- |
 | 数据读取与处理 | Python、Pandas、NumPy、PyArrow、Parquet、固定哈希抽样、去重与字段映射 |
 | 统计与 SQL 分析 | SQLite 窗口与 CTE 查询、SciPy 卡方检验、statsmodels Logit OR 与带截距项 VIF |
-| 特征工程 | 30 天行为聚合、近 7 天窗口行为、活跃天数、去重商品数、时间新鲜度、转化比例、RFM 代理特征 |
-| 机器学习与解释 | scikit-learn LogisticRegression、LightGBM、SHAP、特征消融（基础频次 vs +近 7 日加购转化率） |
+| 特征工程 | 30 天行为聚合、近 7 天窗口行为、活跃天数、去重商品数、时间新鲜度、转化比例、RFM 代理特征与 KMeans 分群 |
+| 机器学习与解释 | scikit-learn LogisticRegression、LightGBM、原生特征重要性（分裂增益占比）、十分位校准与测试期 7 天分段稳定性 |
 | 看板与 AI 辅助 | Streamlit + Altair 4 页交互看板、双前缀 `.env` 兼容的 OpenAI 接口与本地摘要回退 |
 
 ## 系统架构
@@ -85,7 +85,7 @@ flowchart LR
     D --> G[LightGBM]
     F --> H[验证集 PR-AUC 选模]
     G --> H
-    H --> I[测试集排序评估与 SHAP]
+    H --> I[测试集排序评估与特征重要性]
     E --> J[运营人群与触达优先级]
     I --> J
     C --> K[Streamlit + Altair 4 页看板]
@@ -93,7 +93,7 @@ flowchart LR
     I --> L[全局/单客 AI 运营解读]
 ```
 
-**代码入口**：主流程在 [`run.py`](run.py)；增长分析与 RFM 分层见 [`src/growth.py`](src/growth.py)；时间滑窗见 [`src/features/windows.py`](src/features/windows.py)；模型训练与消融见 [`src/models/train.py`](src/models/train.py)；统计检验与 VIF 见 [`src/statistics/analysis.py`](src/statistics/analysis.py)；SQL 分析见 [`src/sql_analysis.py`](src/sql_analysis.py) 与 [`sql/recsys_analysis.sql`](sql/recsys_analysis.sql)。
+**代码入口**：主流程在 [`run.py`](run.py)；增长分析与 RFM 分层见 [`src/growth.py`](src/growth.py)；时间滑窗见 [`src/features/windows.py`](src/features/windows.py)；模型训练与解释见 [`src/models/train.py`](src/models/train.py)；统计检验与 VIF 见 [`src/statistics/analysis.py`](src/statistics/analysis.py)；SQL 分析见 [`src/sql_analysis.py`](src/sql_analysis.py) 与 [`sql/recsys_analysis.sql`](sql/recsys_analysis.sql)。
 
 ## 数据处理与特征工程
 
@@ -131,7 +131,7 @@ flowchart LR
 ```
 
 - `build_snapshot_dataset()` 只统计 `timestamp <= cutoff` 的历史行为，标签只看 `(cutoff, cutoff + 7 天]` 内是否发生 `purchase`。
-- `time_split()` 按 `cutoff` 升序切分，并隔离训练、验证、测试之间的 7 天标签窗口，防止未来信息泄漏。
+- `time_split()` 按 `cutoff` 升序切分，并在训练、验证、测试之间设置 7 天隔离窗口（Embargo），保证前一阶段的标签窗口完全结束后再开始下一阶段，避免未来信息泄漏。
 
 ### 特征设计
 
@@ -147,9 +147,9 @@ flowchart LR
 
 ## 用户行为分析与统计建模
 
-- **SQLite 漏斗与活跃分层**：[`sql/recsys_analysis.sql`](sql/recsys_analysis.sql) 统计严格顺序到达用户数（浏览 144,244 → 搜索 9,792 → 加购 3,747 → 购买 1,340），高活跃组购买率 **8.33%**，远高于低活跃组 **2.06%**。
-- **D7 留存与 RFM 分层**：按首次活跃日跟踪 7 日活跃留存，展示时剔除末尾 7 天尚不足完整观察窗的右删失队列（平均 D7 留存率 2.2%）。未购买用户按行为分为「浅层浏览访客」（35,379 人）、「高意向加购待转化」（2,691 人）等，已购买用户由训练期拟合的 KMeans 分为「高频复购」（67 人）、「稳健回购」（763 人）和「待唤醒」（782 人），结合购买倾向分为「优先触达 / 持续观察 / 低频培育」（4,066 / 16,325 / 20,304 人）。
-- **统计关联与 VIF 诊断**：用卡方检验比较有加购与无加购人群的购买率差异；用 `statsmodels.Logit` 输出调整后 OR 与 95% 区间，并通过含截距项的设计矩阵（`sm.add_constant`）计算 VIF。由于 `净加购次数 = 加购次数 − 移出购物车次数` 构成严格线性组合，这 3 项 VIF 为 ∞ 且单变量 OR 区间发散（看板中明确标注为“共线不稳”）；其余 14 个特征 VIF 均不超过 5.43。
+- **SQLite 漏斗与活跃分层**：[`sql/recsys_analysis.sql`](sql/recsys_analysis.sql) 统计按顺序到达的用户数（浏览 144,244 → 搜索 9,792 → 加购 3,747 → 购买 1,340）。按事件量三分位划分活跃度时，高活跃组购买率为 **8.33%**，低活跃组为 **2.06%**，中活跃组为 **1.62%**。
+- **D7 留存与 RFM 分层**：按首次活跃日跟踪 7 日活跃留存，剔除末尾 7 天尚不足完整观察窗的右删失队列（133 个队列，平均 D7 留存率 2.2%）。未购买用户按行为分为「浅层浏览访客」（35,379 人）、「高意向加购待转化」（2,691 人）等，已购买用户由训练期拟合的 KMeans 分为「高频复购」（67 人）、「稳健回购」（763 人）和「待唤醒」（782 人），再结合购买倾向分为「优先触达 / 持续观察 / 低频培育」（4,066 / 16,325 / 20,304 人）。
+- **统计关联与 VIF 诊断**：用卡方检验比较有加购与无加购快照的购买率差异（2.18% vs 0.20%，`χ² = 5213.02`，`p < 1e-300`）；用 `statsmodels.Logit` 输出调整后 OR 与 95% 区间，并在含截距项的设计矩阵（`sm.add_constant`）上计算 VIF。由于 `净加购次数 = 加购次数 − 移出购物车次数` 构成线性组合，这 3 项 VIF 为 ∞，单变量 OR 区间发散（看板中标为“共线不稳”）；其余 14 个特征 VIF 均不超过 5.43。
 
 ## 购买倾向预测与模型评估
 
@@ -160,7 +160,17 @@ flowchart LR
 | 逻辑回归 | 0.8325 | 0.0573 | 0.8225 | **0.0649** | 2.65% | 62.26% | **0.00427** |
 | **LightGBM（选定）** | **0.8787** | **0.0628** | **0.8564** | 0.0521 | **2.88%** | **67.51%** | 0.00463 |
 
-LightGBM 在验证集 PR-AUC（0.0628 vs 0.0573）和测试集 Top-10% 覆盖率（Recall@10% 67.51%、Lift@10% **6.75×**）上均高于逻辑回归；特征消融记录在 `reports/latest/models/metrics.json`（基础 8 维频次特征测试 PR-AUC 0.0663，加入近 7 日加购转化率后为 0.0664），SHAP 全局重要性前五为近 30 日去重商品数、近 30 日活跃天数、距最近交互天数、近 30 日浏览次数与购买/浏览比率。
+选模规则是按验证集 PR-AUC 比较。LightGBM 在验证集 PR-AUC（0.0628 vs 0.0573）、测试集 ROC-AUC（0.8564 vs 0.8225）和 Top-10% 排序指标（精确率 2.88%、召回率 67.51%、Lift@10% **6.75×**）上高于逻辑回归；不过逻辑回归在测试集整体 PR-AUC（0.0649 vs 0.0521）和 Brier 分数（0.00427 vs 0.00463）上表现更好，说明树模型在头部排序上占优，而概率校准和全量排序仍有改进空间。
+
+测试期按 7 天切片观察稳定性（仅作报告，不参与选模）：`2022-10-15`、`10-22`、`10-29` 三个窗口（看板按 7 天取整显示为 `10-13`、`10-20`、`10-27`）中，LightGBM 的 PR-AUC 在 `0.0512` 至 `0.0583` 之间，ROC-AUC 在 `0.8508` 至 `0.8635` 之间。
+
+树模型解释采用 LightGBM 原生特征重要性（分裂增益占比），与右侧逻辑回归调整后 OR 和 VIF 并列对照。排名前五的特征是：
+
+1. 距最近交互天数（`17.1%`）
+2. 购买/浏览比率（`17.1%`）
+3. 近 30 日加购次数（`12.0%`）
+4. 近 30 日去重商品数（`11.2%`）
+5. 近 30 日浏览次数（`8.4%`）
 
 ## 项目运行与复现
 
@@ -179,7 +189,7 @@ python run.py
 python -m streamlit run dashboard.py
 ```
 
-结果输出至 `reports/latest/`，包含 `growth_metrics.json`、`behavior_summary.json`、`sql_analysis.json`、`customers.parquet`、`retention.parquet`、`behavior_paths.parquet`、`behavior_trend.parquet` 与 `models/metrics.json`。
+结果输出至 `reports/latest/`，包含 `growth_metrics.json`、`behavior_summary.json`、`sql_analysis.json`、`cart_association.json`、`customers.parquet`、`retention.parquet`、`behavior_paths.parquet`、`behavior_trend.parquet` 与 `models/metrics.json`。
 
 ### 3. 可选 AI 运营解读
 
@@ -193,7 +203,7 @@ python -m ruff check .
 python -m pytest -q
 ```
 
-12 项自动化测试覆盖时间滑窗防泄漏、SQLite 顺序漏斗、带截距项 VIF、RFM 与预测字段、AI 双前缀配置与降级，以及 4 页看板无异常渲染。
+17 项自动化测试覆盖时间滑窗防泄漏、SQLite 顺序漏斗、带截距项 VIF、RFM 与预测字段、原生特征重要性（LightGBM、逻辑回归与直方图提升树）、AI 双前缀配置与降级，以及 4 页看板渲染。
 
 ## 局限性
 
@@ -208,7 +218,7 @@ python -m pytest -q
 ├── src/
 │   ├── data/pipeline.py    # 统一事件契约与 Parquet 抽样加载
 │   ├── features/windows.py # 30 天观察窗口、7 天标签与防泄漏切分
-│   ├── models/train.py     # 逻辑回归 / LightGBM 训练、特征消融与 SHAP
+│   ├── models/train.py     # 逻辑回归 / LightGBM 训练、评估与原生特征重要性
 │   ├── statistics/         # 卡方检验、Logit OR 与带截距项 VIF
 │   ├── growth.py           # 漏斗、D7 留存、RFM+KMeans 分层与报告汇总
 │   ├── sql_analysis.py     # SQLite 漏斗与活跃度查询执行器
@@ -216,5 +226,5 @@ python -m pytest -q
 ├── sql/recsys_analysis.sql # RecSys 2025 顺序漏斗与活跃分层 SQL
 ├── notebooks/              # RecSys 2025 分析与 RFM 建模 Notebook（含运行输出）
 ├── docs/                   # 数据字典、线上 A/B 实验方案与 4 页看板截图
-└── tests/test_core.py      # 12 项核心防泄漏、SQLite、VIF、AI 与看板测试
+└── tests/test_core.py      # 17 项核心防泄漏、SQLite、VIF、AI 与看板测试
 ```

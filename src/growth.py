@@ -164,7 +164,11 @@ def build_growth_report(
     retention = _retention_7d(events)
     behavior_trend, behavior_paths = _build_behavior_cache(events)
     from src.sql_analysis import run_sql_analysis
-    from src.statistics.analysis import behavior_summary, compare_add_to_cart, logistic_association
+    from src.statistics.analysis import (
+        behavior_summary,
+        compare_add_to_cart,
+        logistic_association,
+    )
     behavior = behavior_summary(events)
     sql_summary = run_sql_analysis(events)
     regression = logistic_association(snapshots)

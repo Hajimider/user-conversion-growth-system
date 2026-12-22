@@ -19,14 +19,13 @@ REPORT_DIR = ROOT / "reports" / "latest"
 EVENT_LABELS = {"view": "浏览", "search": "搜索", "add_to_cart": "加购", "remove_from_cart": "移出购物车", "purchase": "购买"}
 ACTIVITY_LABELS = {"low": "低活跃", "medium": "中活跃", "high": "高活跃"}
 MODEL_LABELS = {"logistic": "逻辑回归", "tree": "LightGBM"}
-ABLATION_LABELS = {"base_frequency": "基础行为频次（8 特征）", "plus_recent_cart_ratio": "基础频次 + 近 7 日加购转化率（9 特征）"}
 FEATURE_LABELS = {
     "view_count": "近 30 日浏览次数", "search_count": "近 30 日搜索次数", "add_to_cart_count": "近 30 日加购次数",
     "remove_from_cart_count": "近 30 日移出购物车次数", "purchase_count": "近 30 日购买次数", "active_days": "近 30 日活跃天数",
     "unique_items": "近 30 日去重商品数", "days_since_last_event": "距最近交互天数", "recent_7d_views": "近 7 日浏览次数",
     "recent_7d_searches": "近 7 日搜索次数", "recent_7d_add_to_cart": "近 7 日加购次数", "recent_7d_remove_from_cart": "近 7 日移出购物车次数",
     "recent_7d_purchases": "近 7 日购买次数", "recent_7d_activity_ratio": "近 7 日活跃占比", "cart_to_view_ratio": "加购/浏览比率",
-    "purchase_to_view_ratio": "购买/浏览比率", "net_add_to_cart": "净加购次数（加购−移出）", "recent_7d_cart_view_ratio": "近 7 日加购/浏览比率",
+    "purchase_to_view_ratio": "购买/浏览比率", "net_add_to_cart": "净加购次数（加购−移出）",
 }
 CUSTOMER_LABELS = {
     "customer_id": "客户编号", "user_segment": "RFM 用户分层", "recommendation_priority": "触达优先级",
@@ -208,7 +207,7 @@ def render_overview(report: dict, customers: pd.DataFrame) -> None:
     metric_cards(["分析用户数", "测试集 PR-AUC", "Top-10% 召回率", "Top-10% 提升倍数"],
                  [f"{report.get('users', 0):,}", f"{test_tree.get('pr_auc', 0):.4f}", format_rate(summary.get("top_k_recall")), f"{summary.get('lift_at_10', 0):.2f}×"],
                  [f"{report.get('rows', 0):,} 条事件", f"ROC-AUC {test_tree.get('roc_auc', 0):.4f}", f"精确率 {format_rate(summary.get('top_k_precision'), 2)}", f"基准购买率 {format_rate(summary.get('baseline_positive_rate'), 2)}"])
-    st.markdown("<div class='steps'><div><b>1</b><span>数据契约与 SQLite 漏斗</span></div><div><b>2</b><span>30 天滑窗与 7 天无泄漏切分</span></div><div><b>3</b><span>逻辑回归 / LightGBM 与 SHAP 解释</span></div><div><b>4</b><span>RFM 分层与优先触达名单</span></div></div>", unsafe_allow_html=True)
+    st.markdown("<div class='steps'><div><b>1</b><span>数据契约与 SQLite 漏斗</span></div><div><b>2</b><span>30 天滑窗与 7 天无泄漏切分</span></div><div><b>3</b><span>逻辑回归 / LightGBM 与特征重要性</span></div><div><b>4</b><span>RFM 分层与优先触达名单</span></div></div>", unsafe_allow_html=True)
     left, right = st.columns([1.15, 0.85], gap="large")
     with left:
         section("SQLite 顺序转化漏斗")
@@ -337,23 +336,18 @@ def render_model(report: dict) -> None:
             data["时间段"] = pd.to_datetime(data["time_segment"]).dt.strftime("%m-%d")
             chart = alt.Chart(data).mark_line(point=True).encode(x=alt.X("时间段:N", title="测试期窗口"), y=alt.Y("pr_auc:Q", title="PR-AUC"), color=alt.Color("模型:N", scale=alt.Scale(domain=["逻辑回归", "LightGBM"], range=["#F59E0B", "#2563EB"])), tooltip=["模型:N", "时间段:N", alt.Tooltip("pr_auc:Q", format=".3f"), alt.Tooltip("positive_rate:Q", format=".2%")]).properties(height=260)
             show_chart(style_chart(chart))
-    section("特征消融")
-    ablation = []
-    for name, values in model.get("feature_ablation", {}).items():
-        test = values.get("test", {}) if isinstance(values, dict) else {}
-        if test:
-            ablation.append({"方案": ABLATION_LABELS.get(name, name), "PR-AUC": f"{test.get('pr_auc', 0):.4f}", "Top-10% 精确率": format_rate(test.get("precision_at_10"), 2), "Top-10% 召回率": format_rate(test.get("recall_at_10"), 2)})
-    if ablation:
-        show_table(pd.DataFrame(ablation), 130)
     left, right = st.columns(2)
     with left:
-        section("SHAP 全局特征重要性 Top-12")
-        importance = model.get("explanation", {}).get("global_importance", [])[:12]
+        explanation = model.get("explanation", {})
+        method = explanation.get("method", "")
+        section("LightGBM 特征重要性 Top-12" if method.startswith("LightGBM ") else "特征重要性 Top-12")
+        axis_title = next((label for label in ("分裂增益占比", "分裂次数占比", "标准化系数绝对值占比") if label in method), "重要性占比")
+        importance = explanation.get("global_importance", [])[:12]
         if importance:
             data = pd.DataFrame(importance)
             data["特征"] = data["feature"].map(FEATURE_LABELS).fillna("其他特征")
-            chart = alt.Chart(data).mark_bar(size=16, cornerRadiusEnd=4, color="#2563EB").encode(y=alt.Y("特征:N", sort="-x", title=None, axis=alt.Axis(labelLimit=180)), x=alt.X("importance:Q", title="平均绝对 SHAP 值"), tooltip=["特征:N", alt.Tooltip("importance:Q", format=".4f")]).properties(height=340)
-            labels = alt.Chart(data).mark_text(align="left", dx=5, color="#334155").encode(y=alt.Y("特征:N", sort="-x"), x="importance:Q", text=alt.Text("importance:Q", format=".4f"))
+            chart = alt.Chart(data).mark_bar(size=16, cornerRadiusEnd=4, color="#2563EB").encode(y=alt.Y("特征:N", sort="-x", title=None, axis=alt.Axis(labelLimit=180)), x=alt.X("importance:Q", title=axis_title, axis=alt.Axis(format=".0%")), tooltip=["特征:N", alt.Tooltip("importance:Q", format=".1%")]).properties(height=340)
+            labels = alt.Chart(data).mark_text(align="left", dx=5, color="#334155").encode(y=alt.Y("特征:N", sort="-x"), x="importance:Q", text=alt.Text("importance:Q", format=".1%"))
             show_chart(style_chart((chart + labels).properties(padding={"right": 45})))
     with right:
         section("逻辑回归调整后 OR 与 VIF")

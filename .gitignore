@@ -5,7 +5,7 @@ data/processed/*
 reports/figures/*
 !reports/figures/.gitkeep
 artifacts/
-models/
+/models/
 *.joblib
 *.pkl
 *.parquet
