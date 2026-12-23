@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from dashboard import funnel_frame
+from dashboard import funnel_frame, segment_baseline
 from src.ai.assistant import (
     _chat_payload,
     ai_available,
@@ -20,7 +20,9 @@ from src.ai.assistant import (
     static_summary,
 )
 from src.ai.config import AIConfig, load_ai_config
-from src.features.windows import FEATURE_COLUMNS, time_split
+from src.features.windows import FEATURE_COLUMNS, build_scoring_snapshot, build_snapshot_dataset, time_split
+from src.data.pipeline import normalize_events, quality_report
+from src.experiments import build_ab_test_plan, two_proportion_sample_size
 from src.growth import _retention_7d, _segment_latest
 from src.models.train import explain_model
 from src.sql_analysis import run_sql_analysis
@@ -43,7 +45,7 @@ def test_sql_analysis_returns_real_funnel_and_activity_rows():
     })
     result = run_sql_analysis(events)
     assert result["engine"] == "sqlite3"
-    assert [row["event_count"] for row in result["funnel"]] == [2, 1, 1, 1]
+    assert [row["reached_users"] for row in result["funnel"]] == [2, 1, 1]
     assert result["activity_purchase"]
 
 
@@ -57,11 +59,11 @@ def test_vif_uses_intercept_and_omits_constant_from_features():
 
 
 def test_rfm_segmenting_and_prediction_fields_are_supported():
-    train = pd.DataFrame({"days_since_last_purchase": [1, 2, 15, 20, 5, 8],
+    train = pd.DataFrame({"days_since_last_purchase_30d": [1, 2, 15, 20, 5, 8],
                           "rfm_frequency": [4, 3, 1, 1, 2, 2],
                           "price_bucket_preference": [1, 2, 2, 3, 1, 3]})
     latest = pd.DataFrame({"ever_purchase": [True, False], "view_count": [2, 3], "add_to_cart_count": [1, 0],
-                           "rfm_frequency": [2, 0], "days_since_last_purchase": [5.0, np.nan],
+                           "rfm_frequency": [2, 0], "days_since_last_purchase_30d": [5.0, np.nan],
                            "price_bucket_preference": [2.0, np.nan], "purchase_probability_7d": [.8, .2]})
     result = _segment_latest(train, latest)
     assert result.user_segment.notna().all()
@@ -133,7 +135,11 @@ def test_ai_payload_uses_requested_generation_settings():
     config = AIConfig(True, "openai_compatible", "key", "https://example.test/v1", "model", 30, 1600)
     payload = _chat_payload([], config)
     assert payload["temperature"] == 0.35
-    assert payload["max_tokens"] == 720
+    assert payload["max_tokens"] == config.max_tokens
+    thinking_config = AIConfig(True, "openai_compatible", "key", "https://dashscope.test/v1", "qwen-test", 30, 900, True)
+    thinking_payload = _chat_payload([], thinking_config)
+    assert thinking_payload["max_tokens"] == 900
+    assert thinking_payload["enable_thinking"] is True
 
 
 def test_time_window_feature_list_contains_recent_cart_signal():
@@ -235,4 +241,73 @@ def test_dashboard_app_pages_render_and_funnel_order_is_chinese():
         app.sidebar.radio[0].set_value(page).run()
         assert not app.exception, page
     report = __import__("json").loads((__import__("pathlib").Path(__file__).parents[1] / "reports" / "latest" / "growth_metrics.json").read_text(encoding="utf-8"))
-    assert funnel_frame(report)["阶段"].astype(str).tolist() == ["浏览", "搜索", "加购", "购买"]
+    assert funnel_frame(report)["阶段"].astype(str).tolist() == ["浏览", "加购", "购买"]
+
+
+def test_snapshot_dataset_and_future_scoring_contract():
+    timestamps = pd.date_range("2022-01-01", periods=45, freq="D", tz="UTC")
+    events = pd.DataFrame({
+        "user_id": ["a", "b"] * len(timestamps),
+        "timestamp": timestamps.repeat(2),
+        "event_type": ["view", "add_to_cart"] * len(timestamps),
+        "item_id": ["1", "2"] * len(timestamps),
+    })
+    catalog = pd.DataFrame({"sku": ["1", "2"], "price": [3, 9], "category": [10, 20]})
+    snapshots = build_snapshot_dataset(events, catalog=catalog)
+    scoring = build_scoring_snapshot(events, catalog=catalog)
+    assert {"label", "unique_categories_30d", "mean_price_bucket_30d"}.issubset(snapshots)
+    assert "label" not in scoring
+    assert scoring.cutoff.max() == timestamps.max()
+    assert scoring.unique_categories_30d.eq(1).all()
+
+
+def test_pipeline_quality_contract_reports_normalized_events():
+    raw = pd.DataFrame({
+        "client_id": [1, 1, 2],
+        "timestamp": ["2022-01-01", "2022-01-01", "2022-01-02"],
+        "event_type": ["page_visit", "page_visit", "product_buy"],
+        "sku": [10, 10, 20],
+    })
+    normalized = normalize_events(raw)
+    report = quality_report(normalized, "test")
+    assert normalized.event_type.tolist() == ["view", "view", "purchase"]
+    assert report["duplicate_rows"] == 1
+    assert report["unknown_event_rows"] == 0
+
+
+def test_cluster_robust_logit_drops_exact_linear_collinearity():
+    from src.statistics.analysis import logistic_association
+
+    rng = np.random.default_rng(2026)
+    users = np.repeat(np.arange(120), 3)
+    frame = pd.DataFrame({name: rng.normal(size=len(users)) for name in FEATURE_COLUMNS})
+    frame["net_add_to_cart"] = frame["add_to_cart_count"] - frame["remove_from_cart_count"]
+    probability = 1 / (1 + np.exp(-(-2 + frame["add_to_cart_count"] * 0.3)))
+    frame["label"] = rng.binomial(1, probability)
+    frame["user_id"] = users
+    frame["cutoff"] = pd.Timestamp("2022-01-01", tz="UTC")
+    result = logistic_association(frame)
+    assert result["cov_type"] == "cluster"
+    assert result["n_clusters"] == 120
+    assert result["dropped_collinear"] == ["net_add_to_cart"]
+    assert all(item["feature"] != "net_add_to_cart" for item in result["features"])
+    assert all(item["vif"] is not None for item in result["vif"]["features"])
+
+
+def test_ab_plan_uses_observed_seven_day_baseline():
+    sample = two_proportion_sample_size(0.02, 0.10)
+    plan = build_ab_test_plan(0.02, test_rows=900, relative_lift=0.10)
+    assert sample > 0
+    assert plan["baseline_rate"] == 0.02
+    assert plan["test_snapshot_count"] == 900
+    assert plan["primary_metric"].startswith("意向处理")
+
+
+def test_segment_baseline_uses_complete_customer_population():
+    customers = pd.DataFrame({
+        "user_segment": ["甲", "甲", "甲", "乙"],
+        "purchase_probability_7d": [0.1, 0.3, 0.9, 0.2],
+    })
+    visible_preview = customers.iloc[:2]
+    assert segment_baseline(customers, "甲") == pytest.approx(0.4333333333)
+    assert segment_baseline(visible_preview, "甲") != segment_baseline(customers, "甲")

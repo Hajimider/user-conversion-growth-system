@@ -22,14 +22,15 @@ def run_sql_analysis(events: pd.DataFrame) -> dict[str, Any]:
     if events.empty:
         raise ValueError("SQL analysis requires at least one event")
     work = events[["user_id", "timestamp", "event_type"]].copy()
-    work["timestamp"] = pd.to_datetime(work["timestamp"], utc=True).dt.strftime("%Y-%m-%d %H:%M:%S")
+    work["timestamp"] = pd.to_datetime(work["timestamp"], utc=True).dt.strftime("%Y-%m-%d %H:%M:%S.%f")
     with sqlite3.connect(":memory:") as connection:
         work.to_sql("events", connection, index=False, if_exists="replace")
         connection.executescript(SQL_FILE.read_text(encoding="utf-8"))
         return {
             "engine": "sqlite3",
             "rows": len(work),
-            "funnel": _records(connection, "SELECT * FROM funnel_summary"),
+            "funnel": _records(connection, "SELECT * FROM funnel_summary ORDER BY stage_order"),
+            "behavior_uv": _records(connection, "SELECT * FROM behavior_uv ORDER BY event_type"),
             "daily_trend": _records(connection, "SELECT * FROM daily_behavior ORDER BY event_date"),
-            "activity_purchase": _records(connection, "SELECT * FROM activity_purchase ORDER BY activity_group"),
+            "activity_purchase": _records(connection, "SELECT * FROM activity_purchase ORDER BY activity_order"),
         }

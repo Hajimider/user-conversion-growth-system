@@ -1,29 +1,42 @@
 [theme]
 base = "light"
 primaryColor = "#2563EB"
-backgroundColor = "#F8FAFC"
+backgroundColor = "#F4F7FB"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
-borderColor = "#E2E8F0"
-dataframeHeaderBackgroundColor = "#F1F5F9"
-chartCategoricalColors = ["#2563EB", "#4F46E5", "#0EA5E9", "#F59E0B", "#E11D48", "#64748B"]
-baseRadius = "10px"
-buttonRadius = "8px"
+textColor = "#0B2545"
+linkColor = "#1D4ED8"
+borderColor = "#DCE5F2"
+dataframeBorderColor = "#DCE5F2"
+dataframeHeaderBackgroundColor = "#F0F5FC"
+codeBackgroundColor = "#EEF4FC"
+codeTextColor = "#0B2545"
+redColor = "#E11D48"
+orangeColor = "#D97706"
+yellowColor = "#F59E0B"
+greenColor = "#059669"
+blueColor = "#2563EB"
+grayColor = "#64748B"
+chartCategoricalColors = ["#2563EB", "#059669", "#D97706", "#0EA5E9", "#E11D48", "#6488B4"]
+baseRadius = "8px"
+buttonRadius = "6px"
 showWidgetBorder = true
 showSidebarBorder = true
+linkUnderline = false
 font = "sans-serif"
 headingFont = "sans-serif"
 codeFont = "monospace"
-baseFontSize = 16
-headingFontSizes = ["36px", "28px", "23px", "19px", "16px", "14px"]
-headingFontWeights = [700, 650, 600, 600, 500, 500]
+baseFontSize = 14
+baseFontWeight = 400
+headingFontSizes = ["24px", "18px", "15px", "14px", "13px", "12px"]
+headingFontWeights = [600, 600, 600, 500, 500, 500]
 
 [theme.sidebar]
-backgroundColor = "#F1F5F9"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
-borderColor = "#E2E8F0"
-primaryColor = "#2563EB"
+backgroundColor = "#0B2545"
+secondaryBackgroundColor = "#13315C"
+codeBackgroundColor = "#13315C"
+textColor = "#E2E8F0"
+borderColor = "#1E3A5F"
+primaryColor = "#10B981"
 
 [client]
 toolbarMode = "minimal"

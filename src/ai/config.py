@@ -61,9 +61,9 @@ def load_ai_config(path: str | Path | None = None) -> AIConfig:
     except ValueError:
         timeout = 30.0
     try:
-        max_tokens = max(1, int(_value(env, "AI_MAX_TOKENS", default="420")))
+        max_tokens = max(1, int(_value(env, "AI_MAX_TOKENS", default="720")))
     except ValueError:
-        max_tokens = 420
+        max_tokens = 720
     base_url = _value(env, "AI_BASE_URL", "OPENAI_BASE_URL", default="https://api.openai.com/v1").rstrip("/")
     if base_url.casefold().endswith("/chat/completions"):
         base_url = base_url[:-len("/chat/completions")].rstrip("/")

@@ -1,10 +1,4 @@
 {
-  "funnel": {
-    "view": 1042109,
-    "search": 73588,
-    "add_to_cart": 44646,
-    "purchase": 11671
-  },
   "daily_trend": [
     {
       "date": "2022-06-23 00:00:00+00:00",
@@ -1129,22 +1123,40 @@
   ],
   "activity_purchase": [
     {
+      "activity_group": "none",
+      "count": 1749,
+      "users": 1749,
+      "sum": 1749,
+      "buyers": 1749,
+      "mean": 1.0,
+      "purchase_rate": 1.0
+    },
+    {
       "activity_group": "low",
-      "count": 48752,
-      "sum": 1003,
-      "mean": 0.020573514932720707
+      "count": 62258,
+      "users": 62258,
+      "sum": 76,
+      "buyers": 76,
+      "mean": 0.00122072665360275,
+      "purchase_rate": 0.00122072665360275
     },
     {
       "activity_group": "medium",
-      "count": 48751,
-      "sum": 790,
-      "mean": 0.01620479579906053
+      "count": 46310,
+      "users": 46310,
+      "sum": 213,
+      "buyers": 213,
+      "mean": 0.004599438566184409,
+      "purchase_rate": 0.004599438566184409
     },
     {
       "activity_group": "high",
-      "count": 48752,
-      "sum": 4060,
-      "mean": 0.08327863472267805
+      "count": 35938,
+      "users": 35938,
+      "sum": 3815,
+      "buyers": 3815,
+      "mean": 0.10615504479937671,
+      "purchase_rate": 0.10615504479937671
     }
   ]
 }

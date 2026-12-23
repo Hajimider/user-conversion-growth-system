@@ -1,0 +1,75 @@
+{
+  "source": "Synerise RecSys Challenge 2025",
+  "synthetic_demo": false,
+  "rows": 1186904,
+  "users": 146255,
+  "items": 33392,
+  "event_counts": {
+    "view": 1042109,
+    "search": 73588,
+    "add_to_cart": 44646,
+    "remove_from_cart": 14890,
+    "purchase": 11671
+  },
+  "unknown_event_rows": 0,
+  "missing_timestamp_rows": 0,
+  "duplicate_rows": 0,
+  "duplicate_rate": 0.0,
+  "missing_rates": {
+    "user_id": 0.0,
+    "timestamp": 0.0,
+    "event_type": 0.0,
+    "item_id": 0.9400060999036148,
+    "session_id": 1.0,
+    "event_type_raw": 0.0
+  },
+  "timestamp_anomaly_rows": 0,
+  "start": "2022-06-23T00:26:20+00:00",
+  "end": "2022-11-09T23:58:10+00:00",
+  "license_note": "Verify the source license and calendar range after download.",
+  "sampling": {
+    "method": "按 client_id 固定哈希取模，保留抽中用户的全部行为",
+    "modulus": 128,
+    "input_rows": 175637473
+  },
+  "columns": [
+    "user_id",
+    "timestamp",
+    "event_type",
+    "item_id",
+    "session_id",
+    "event_type_raw"
+  ],
+  "before_cleaning": {
+    "source": "Synerise RecSys Challenge 2025",
+    "synthetic_demo": false,
+    "rows": 1378764,
+    "users": 146255,
+    "items": 33392,
+    "event_counts": {
+      "view": 1224502,
+      "search": 79191,
+      "add_to_cart": 45561,
+      "remove_from_cart": 15651,
+      "purchase": 13859
+    },
+    "unknown_event_rows": 0,
+    "missing_timestamp_rows": 0,
+    "duplicate_rows": 191860,
+    "duplicate_rate": 0.13915361874838625,
+    "missing_rates": {
+      "user_id": 0.0,
+      "timestamp": 0.0,
+      "event_type": 0.0,
+      "item_id": 0.9455519581306155,
+      "session_id": 1.0,
+      "event_type_raw": 0.0
+    },
+    "timestamp_anomaly_rows": 0,
+    "start": "2022-06-23T00:26:20+00:00",
+    "end": "2022-11-09T23:58:10+00:00",
+    "license_note": "Verify the source license and calendar range after download."
+  },
+  "invalid_rows_removed": 0,
+  "duplicate_rows_removed": 191860
+}

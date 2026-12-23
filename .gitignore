@@ -1,5 +1,6 @@
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/README.md
 data/processed/*
 !data/processed/.gitkeep
 reports/figures/*
@@ -23,6 +24,8 @@ reports/latest/*
 !reports/latest/behavior_summary.json
 !reports/latest/sql_analysis.json
 !reports/latest/cart_association.json
+!reports/latest/data_quality.json
+!reports/latest/ab_test_plan.json
 !reports/latest/behavior_paths.parquet
 !reports/latest/behavior_trend.parquet
 !reports/latest/retention.parquet

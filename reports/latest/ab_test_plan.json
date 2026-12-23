@@ -1,0 +1,27 @@
+{
+  "status": "design_only",
+  "sample_size_status": "historical_planning_estimate",
+  "baseline_rate": 0.004259939167405664,
+  "baseline_source": "历史测试集 120,659 条快照的实际未来 7 天购买率",
+  "test_snapshot_count": 120659,
+  "prediction_days": 7,
+  "treatment_rate_assumption": 0.0046859330841462305,
+  "minimum_detectable_relative_lift": 0.1,
+  "minimum_detectable_absolute_lift": 0.00042599391674056643,
+  "alpha": 0.05,
+  "power": 0.8,
+  "per_arm_sample_size": 385191,
+  "total_sample_size": 770382,
+  "randomization_unit": "同一客户只入组一次，按 1:1 随机分组",
+  "treatment": "按模型分数排序触达组内前 10% 客户",
+  "control": "随机触达组内 10% 客户，保持渠道、优惠和触达频次一致",
+  "primary_metric": "意向处理（ITT）7 天购买率，分母为组内所有随机入组客户",
+  "outcome_unit": "自随机入组起 7 天内是否至少购买一次",
+  "sample_size_limitation": "历史快照可能重复覆盖同一客户。上线前用近期去重合格客户的 ITT 购买率复核样本量；MDE 指组级相对提升，已触达人群提升不能直接代入。",
+  "guardrail_metrics": [
+    "触达率",
+    "重复触达率",
+    "投诉或退订率"
+  ],
+  "stop_rule": "达到预设样本量且最后一批客户观察满 7 天后统一检验"
+}

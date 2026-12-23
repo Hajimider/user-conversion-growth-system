@@ -8,6 +8,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from lightgbm import LGBMClassifier, early_stopping
 from sklearn.calibration import calibration_curve
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
@@ -18,9 +19,19 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
-from src.features.windows import FEATURE_COLUMNS, FEATURE_VERSION, time_split
+from src.features.windows import FEATURE_COLUMNS, FEATURE_VERSION
+
+LOG1P_COLUMNS = {
+    "view_count", "search_count", "add_to_cart_count", "remove_from_cart_count",
+    "purchase_count", "unique_items", "unique_categories_30d", "recent_7d_views",
+    "recent_7d_searches", "recent_7d_add_to_cart", "recent_7d_remove_from_cart", "recent_7d_purchases",
+}
+
+
+def _log_counts(frame: pd.DataFrame) -> pd.DataFrame:
+    return frame.assign(**{column: np.log1p(frame[column]) for column in frame if column in LOG1P_COLUMNS})
 
 
 def _safe_metric(fn, y, p, default=None):
@@ -37,7 +48,9 @@ def _top_k(y: pd.Series, p: np.ndarray, fraction: float = 0.1) -> tuple[float | 
     positives = int(np.asarray(y).sum())
     if positives == 0:
         return None, None
-    n = max(1, int(len(y) * fraction)); idx = np.argsort(-p)[:n]; truth = np.asarray(y)[idx]
+    n = max(1, int(len(y) * fraction))
+    idx = np.argsort(-p, kind="stable")[:n]
+    truth = np.asarray(y)[idx]
     return float(truth.mean()), float(truth.sum() / positives)
 
 
@@ -83,24 +96,37 @@ def _model_fingerprint(model) -> str:
     return hashlib.sha256(pickle.dumps(model, protocol=4)).hexdigest()
 
 
-def train_models(dataset: pd.DataFrame, output_dir: str | Path, feature_columns: list[str] | None = None, feature_version: str = FEATURE_VERSION) -> dict:
-    output_dir = Path(output_dir); output_dir.mkdir(parents=True, exist_ok=True)
+def train_models(
+    splits: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame],
+    output_dir: str | Path,
+    feature_columns: list[str] | None = None,
+    feature_version: str = FEATURE_VERSION,
+) -> dict:
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
     feature_columns = feature_columns or FEATURE_COLUMNS
-    dataset = dataset.copy()
-    dataset[feature_columns] = dataset[feature_columns].apply(pd.to_numeric, errors="coerce").fillna(0)
-    train, valid, test = time_split(dataset)
-    x_train, y_train = train[feature_columns], train["label"].astype(int)
-    try:
-        from lightgbm import LGBMClassifier
-        tree_model = LGBMClassifier(n_estimators=160, learning_rate=0.08, num_leaves=15, random_state=2026, n_jobs=1, verbosity=-1)
-        tree_backend = "LightGBM"
-    except ImportError:
-        tree_model = HistGradientBoostingClassifier(max_iter=160, learning_rate=0.08, max_leaf_nodes=15, random_state=2026)
-        tree_backend = "HistGradientBoosting fallback"
-    models = {"logistic": make_pipeline(StandardScaler(), LogisticRegression(max_iter=400, solver="liblinear")), "tree": tree_model}
-    results = {"feature_version": feature_version, "feature_columns": feature_columns, "split": {"train_rows": len(train), "valid_rows": len(valid), "test_rows": len(test), "train_end": str(train.cutoff.max()), "test_start": str(test.cutoff.min())}, "tree_backend": tree_backend, "models": {}, "artifacts": {}}
+    train, valid, test = splits
+    x_train, y_train = train[feature_columns].fillna(0), train["label"].astype(int)
+    tree_model = LGBMClassifier(
+        max_depth=4, num_leaves=15, min_child_samples=60, subsample=0.8, subsample_freq=1,
+        colsample_bytree=0.8, reg_lambda=2, n_estimators=160, learning_rate=0.05,
+        random_state=2026, n_jobs=1, verbosity=-1, metric="average_precision",
+    )
+    models = {
+        "logistic": make_pipeline(
+            FunctionTransformer(_log_counts, feature_names_out="one-to-one"),
+            StandardScaler(),
+            LogisticRegression(max_iter=400, solver="liblinear", random_state=2026),
+        ),
+        "tree": tree_model,
+    }
+    results = {"feature_version": feature_version, "feature_columns": feature_columns, "split": {"train_rows": len(train), "valid_rows": len(valid), "test_rows": len(test), "train_end": str(train.cutoff.max()), "test_start": str(test.cutoff.min())}, "tree_backend": "LightGBM", "models": {}, "artifacts": {}}
     for name, model in models.items():
-        model.fit(x_train, y_train)
+        if name == "tree" and valid.label.nunique() == 2:
+            model.fit(x_train, y_train, eval_set=[(valid[feature_columns].fillna(0), valid.label)],
+                      callbacks=[early_stopping(20, first_metric_only=True, verbose=False)])
+        else:
+            model.fit(x_train, y_train)
         results["models"][name] = {"validation": _evaluate(model, valid, feature_columns), "test": _evaluate(model, test, feature_columns)}
         fingerprint = _model_fingerprint(model)
         joblib.dump({"model": model, "feature_columns": feature_columns, "feature_version": feature_version, "model_name": name, "model_fingerprint": fingerprint}, output_dir / f"{name}.joblib")
@@ -111,8 +137,12 @@ def train_models(dataset: pd.DataFrame, output_dir: str | Path, feature_columns:
     results["selection_note"] = "模型按验证集 PR-AUC 选择。" if comparable else "验证集没有正类，无法比较模型；保留逻辑回归作为可解释基线，不代表优胜模型。"
     bundle = joblib.load(output_dir / f"{final_name}.joblib")
     results["selected_model"] = final_name
+    results["tree_iterations"] = tree_model.n_estimators_
     results["stability"] = {"evaluation_scope": "最终测试集，仅用于报告，不参与选模", "segments": _stability_segments(bundle["model"], test, feature_columns)}
     results["explanation"] = explain_model(bundle["model"], feature_columns=bundle["feature_columns"], feature_version=bundle["feature_version"], model_name=final_name, model_fingerprint=bundle["model_fingerprint"])
+    results["lightgbm_explanation"] = explain_model(
+        tree_model, feature_columns, feature_version, "tree", results["artifacts"]["tree"]["model_fingerprint"],
+    )
     (output_dir / "selected_model.txt").write_text(final_name, encoding="utf-8")
     (output_dir / "metrics.json").write_text(json.dumps(results, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     return results

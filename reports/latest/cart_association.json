@@ -1,13 +1,18 @@
 {
-  "method": "chi-square on user snapshots",
-  "add_to_cart_rate": 0.021750566893424035,
-  "no_add_to_cart_rate": 0.0019555291394020777,
-  "rate_difference": 0.019795037754021957,
+  "method": "Pearson chi-square and Newcombe 95% CI",
+  "scope": "训练期，每名用户最后一条快照",
+  "n": 88462,
+  "add_to_cart_n": 6532,
+  "no_add_to_cart_n": 81930,
+  "add_to_cart_rate": 0.013165952235150031,
+  "no_add_to_cart_rate": 0.0009398266813133163,
+  "rate_difference": 0.012226125553836715,
   "ci95": [
-    0.018571721334842046,
-    0.02101835417320187
+    0.009723067514663352,
+    0.015296193858823708
   ],
-  "chi2": 5213.021462968679,
-  "p_value": 0.0,
-  "interpretation": "association only; observational logs do not establish causality"
+  "chi2": 491.67734530958523,
+  "p_value": 6.149533125211534e-109,
+  "cramers_v": 0.07455241599705843,
+  "interpretation": "观察性关联"
 }

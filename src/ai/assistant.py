@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import json
 from itertools import pairwise
@@ -57,7 +57,7 @@ def _global_evidence(report: dict) -> dict:
     importance_rows = [{"特征": FEATURE_NAMES.get(row.get("feature"), "其他特征"), "重要性": row.get("importance")} for row in importance[:12]]
     return {
         "样本": {"用户数": report.get("users"), "事件数": report.get("rows"), "时间范围": report.get("event_range")},
-        "顺序漏斗": [{"阶段": EVENT_NAMES.get(row.get("event_type"), "其他"), "到达用户数": row.get("users")} for row in funnel],
+        "顺序漏斗": [{"阶段": EVENT_NAMES.get(row.get("event_type"), "其他"), "到达用户数": row.get("reached_users")} for row in funnel],
         "排序表现": {"基准购买率": business.get("baseline_positive_rate"), "前 10% 精确率": business.get("top_k_precision"),
                    "前 10% 召回率": business.get("top_k_recall"), "提升倍数": business.get("lift_at_10")},
         "分层人数": report.get("segment_counts", {}), "活跃层级购买率": activity,
@@ -74,7 +74,7 @@ def static_summary(report: dict) -> str:
     evidence = _global_evidence(report)
     funnel = evidence["顺序漏斗"]
     if funnel:
-        biggest = max(pairwise(funnel), key=lambda pair: (pair[0].get("users", 0) - pair[1].get("users", 0)), default=None)
+        biggest = max(pairwise(funnel), key=lambda pair: (pair[0].get("到达用户数", 0) - pair[1].get("到达用户数", 0)), default=None)
         drop = f"从{biggest[0].get('阶段', '其他')}到{biggest[1].get('阶段', '其他')}" if biggest else ""
     else:
         drop = ""
@@ -87,9 +87,9 @@ def static_summary(report: dict) -> str:
 
 
 def _chat_payload(messages: list[dict], config: AIConfig) -> dict:
-    payload = {"model": config.model, "messages": messages, "temperature": 0.35, "max_tokens": 720}
+    payload = {"model": config.model, "messages": messages, "temperature": 0.35, "max_tokens": config.max_tokens}
     if any(token in config.model.lower() or token in config.base_url.lower() for token in ("qwen", "dashscope")):
-        payload["enable_thinking"] = False
+        payload["enable_thinking"] = config.enable_thinking
     return payload
 
 
