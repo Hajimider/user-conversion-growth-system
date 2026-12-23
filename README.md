@@ -6,7 +6,7 @@
 [![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20PyArrow-150458?logo=pandas&logoColor=white)](requirements.txt)
 [![Models](https://img.shields.io/badge/Models-Logistic%20%7C%20LightGBM-4F46E5)](requirements.txt)
 [![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](dashboard.py)
-[![Tests](https://img.shields.io/badge/Pytest-30%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
+[![Tests](https://img.shields.io/badge/Pytest-37%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
 
 ## 想解决什么问题
 
@@ -25,9 +25,9 @@
 | 时间范围 | 2022-06-23 至 2022-11-09 UTC | 共 140 天，DAU 在 1,350 到 3,256 之间，日均 2,084 |
 | 历史滑窗快照 | 600,246 条 | 30 天观察窗、7 天预测窗，步长 7 天 |
 | 时间隔离测试集 | 120,659 条快照 | 训练、验证、测试按 `cutoff` 升序切分，段间各隔开 7 天；测试集基准购买率 `0.426%`（514 个正样本） |
-| 购买排序表现 | Precision@10% `2.94%` / Recall@10% `69.07%` / Lift@10% `6.91×` | LightGBM（验证 PR-AUC `0.0822`，测试 PR-AUC `0.0842`，ROC-AUC `0.8703`，Brier `0.0040`） |
+| 购买排序表现 | Precision@10% `2.85%` / Recall@10% `66.93%` / Lift@10% `6.69×` | 逻辑回归（按验证 PR-AUC 选定：`0.0770`；测试 PR-AUC `0.0824`，ROC-AUC `0.8612`，Brier `0.0041`） |
 | 主转化漏斗 | 144,244 → 14,457（10.0%）→ 3,464（2.4%） | SQLite 顺序漏斗 `浏览 → 加购 → 购买`，另有 5 类行为独立 UV |
-| 未来 7 天打分 | 44,964 位脱敏客户 | 截止 `2022-11-09`，预测至 `2022-11-16`，已删明文 `user_id`；优先触达 2,713、持续观察 19,229、低频培育 23,022 |
+| 未来 7 天打分 | 44,964 位脱敏客户 | 截止 `2022-11-09`，预测至 `2022-11-16`，已删明文 `user_id`；优先触达 3,806、持续观察 18,247、低频培育 22,911 |
 | A/B 估算样本量 | 每组 385,191 / 合计 770,382 人 | 基准 `0.426%`、组级相对提升 10%、双侧 α=0.05、功效 80% |
 
 > 这批数字全部来自 2022 年历史日志的离线评估。`Precision@10%`、`Recall@10%`、`Lift@10%` 只能说明排序有没有把潜在买家往前排，推不出“发券就能多卖多少”；真要验证触达增量，得按 [docs/ab_test_plan.md](docs/ab_test_plan.md) 跑线上对照实验。
@@ -40,25 +40,25 @@
   <tr>
     <td width="100%" valign="top">
       <img src="docs/images/dashboard_overview.png" alt="项目总览：四项汇总指标、SQLite 浏览-加购-购买漏斗与进度条表、RFM 分层分布" width="100%" style="height: auto;" />
-      <p align="center"><b>项目总览</b><br>深蓝侧栏列出样本概览与页面切换。主区首屏并排展示汇总指标、SQLite <code>浏览 → 加购 → 购买</code> 顺序漏斗（图 + 带进度条的转化率表）以及 44,964 位待运营客户的 RFM 分层分布。</p>
+      <p align="center"><b>项目总览</b><br>深蓝侧栏列出样本概览与页面切换。主区并排展示汇总指标、SQLite <code>浏览 → 加购 → 购买</code> 顺序漏斗（图 + 带进度条的转化率表）以及 44,964 位待运营客户的 RFM 分层分布，下方接入 <code>data_quality.json</code> 数据质量审计摘要。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/images/dashboard_behavior.png" alt="行为与留存：可切换趋势图、活跃层级购买率、相邻流转 Top-10 与 D7 留存" width="100%" style="height: auto;" />
-      <p align="center"><b>行为与留存</b><br>顶部用分段按钮切换周度高意向 UV 和含浏览的全量日事件量；下方并排展示剔除购买自计数的活跃层级购买率（虚线为按人数加权的合并购买率，直接购买无前置交互的用户另行单列）和按会话间隔过滤并排重后的相邻行为流转 Top-10，页面底部为 D7 留存曲线。</p>
+      <p align="center"><b>行为与留存</b><br>顶部用分段按钮切换 19 个完整自然周的高意向 UV（剔除首尾不完整周）和含浏览的全量日事件量；下方并排展示剔除购买自计数的活跃层级购买率（虚线为按人数加权的合并购买率 `2.84%`，直接购买无前置交互的用户另行单列）和按会话间隔过滤并排重后的相邻行为流转 Top-10，页面底部为 D7 留存曲线（同时披露用户加权 `2.29%` 与队列日均 `2.25%` 及左删失说明）。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/images/dashboard_modeling.png" alt="建模与解释：快照切分、模型对比表、校准曲线、窗口稳定性、特征重要性与 OR/VIF" width="100%" style="height: auto;" />
-      <p align="center"><b>建模与解释</b><br>上半屏放按时间切分的快照量、逻辑回归与 LightGBM 对比表、十分位校准曲线和测试期 3 个 7 天窗口的 PR-AUC 走势；下半屏并排给出 LightGBM 分裂增益占比 Top-12 和聚类稳健 Logit 的调整后 OR 与 VIF 表。</p>
+      <p align="center"><b>建模与解释</b><br>上半屏放按时间切分的快照量、逻辑回归与 LightGBM 对比表（附训练集末段早停隔离说明）、十分位校准曲线和测试期 3 个精确截点窗口（`10-15` / `10-22` / `10-29`）的 PR-AUC 走势；下半屏动态展示主选模型（当前为逻辑回归）的特征重要性 Top-12，并排给出聚类稳健 Logit 的调整后 OR 与 VIF 表（最大 VIF `13.88`）。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/images/dashboard_operations_ai.png" alt="用户运营与 AI：筛选与导出同行、优先级交叉堆叠图、进度条客户名单、单客画像与 AI 助手" width="100%" style="height: auto;" />
-      <p align="center"><b>用户运营与 AI</b><br>筛选栏和脱敏 CSV 下载按钮排在同一行；中间是 3 档触达人数与分层交叉堆叠图，下方为带购买倾向进度条的前 50 人预览表（标题报真实命中总数）。滚到底部有单客画像（基准按全量同分层计算）和 AI 运营助手，连接参数收在右上角弹层里。</p>
+      <p align="center"><b>用户运营与 AI</b><br>筛选栏和脱敏 CSV 下载按钮排在同一行；中间是 3 档触达人数与分层交叉堆叠图，下方为带购买倾向进度条、分位带、建议动作与频控提示的前 50 人预览表（标题报真实命中总数，导出为全量 CSV）。滚到底部有单客画像（基准按全量同分层计算）、A/B 上线实验规划卡片和 AI 运营助手，连接参数收在右上角弹层里。</p>
     </td>
   </tr>
 </table>
@@ -69,9 +69,9 @@
 | --- | --- |
 | 数据读取与配置 | Python 3.10+、Pandas、NumPy、PyArrow、Parquet、PyYAML、固定哈希抽样、字段对齐与去重 |
 | SQL 与统计 | SQLite 内存库 CTE、SciPy 卡方检验、Newcombe 95% 区间、Cramér's V、`statsmodels.Logit`（客户级聚类稳健标准误与 VIF） |
-| 特征工程 | 30 天与近 7 天计数、活跃天数、去重商品/类目数、价格分位桶统计、距上次交互天数、转化比率、RFM 代理与 KMeans |
-| 模型与解释 | scikit-learn LogisticRegression（12 个右偏计数列做 `log1p`）、LightGBM（早停 + 正则化）、分裂增益占比、校准曲线与分窗稳定性 |
-| 看板与 AI | Streamlit + Altair 4 页看板、`st.column_config` 进度条与 `st.segmented_control`、脱敏 CSV 下载、双前缀 `.env` AI 接入与本地摘要回退 |
+| 特征工程 | 30 天与近 7 天计数、活跃天数、去重商品/类目数、价格分位桶统计（缺失保留 NaN）、距上次交互天数、转化比率、RFM 代理与 KMeans |
+| 模型与解释 | scikit-learn LogisticRegression（`log1p` + 训练集条件中位数插补）、LightGBM（原生缺失路由 + 训练集末段早停隔离）、校准曲线与精确截点分窗稳定性 |
+| 看板与 AI | Streamlit（`>=1.51`）+ Altair 4 页看板、`st.column_config` 与 `st.segmented_control`、数据质量/A/B 卡片、脱敏策略 CSV 下载、双前缀 `.env` AI 接入（标准库 `urllib`）与本地摘要回退 |
 | 工程检查 | `pyproject.toml`、`config.yaml`、`run.py` CLI 与 `logging`、Ruff、Pytest、GitHub Actions CI |
 
 ## 流程怎么串的
@@ -160,6 +160,7 @@ flowchart LR
 - 顺序漏斗：浏览 `144,244` → 加购 `14,457`（折算浏览 `10.02%`）→ 购买 `3,464`（折算加购 `23.96%`，相对浏览 `2.40%`）。
 - 5 类行为各自 UV：浏览 `144,244`、加购 `14,744`、搜索 `9,964`、购买 `5,853`、移出购物车 `4,276`。
 - DAU：140 天里每天在 `1,350` 至 `3,256` 人波动，均值 `2,084.1`。
+- 周度趋势口径：只保留覆盖自然周完整 7 个日历日的周，已剔除首周 `2022-06-20` 与末周 `2022-11-07`，`behavior_trend.parquet` 共保留 **`19` 个完整自然周**（`2022-06-27` 至 `2022-10-31`），防止半截周被误读成流量骤降。
 
 ### 活跃分层与 D7 留存
 
@@ -174,7 +175,7 @@ flowchart LR
 
 三个常规层级的购买率一路往上涨（`0.12% → 0.46% → 10.62%`），看板虚线标的是按人数加权的合并购买率 **`2.84%`**（`4,104 / 144,506`），不是三组比率的简单平均（`3.73%`）。剩下 `1,749` 个没有任何浏览/搜索/加购却直接下单的人，如果放进柱图，那根 `100%` 的柱子会把前三个层级全压成地平线，所以只在图表副注里单独交代人数。
 
-D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完：末尾 7 天观察窗不足的队列直接剔除，写入 `retention.parquet` 的是 `133` 个完整队列（`2022-06-23` 至 `2022-11-02`），平均 D7 留存率 `2.25%`。
+D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完：末尾 7 天观察窗不足的队列直接剔除，写入 `retention.parquet` 的是 `133` 个完整队列（`2022-06-23` 至 `2022-11-02`）。`growth_metrics.json.retention_summary` 同时记录两个口径：**按用户人数加权留存率 `2.29%`**（`3,195 / 139,413`）和**按队列日均留存率 `2.25%`**；另外首日队列受观测窗起点左删失影响，已在看板留存图底部明确披露。
 
 ### 相邻行为流转 Top-10
 
@@ -200,32 +201,32 @@ D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完�
 这部分只在训练集上跑，不碰验证集和测试集：
 
 - **加购关联卡方检验**：每个训练期用户只留最后一条快照（`n = 88,462`），免得同一人重复计数。有加购记录的购买率 `1.32%`（`n = 6,532`），没有的 `0.09%`（`n = 81,930`），差 `+1.22` 个百分点（Newcombe 95% CI `[0.97%, 1.53%]`），Pearson `χ² = 491.68`，`p = 6.15e-109`，Cramér's V 为 `0.0746`。这只能说明“加过购的人更容易买”，不是因果证据。
-- **多变量 `statsmodels.Logit`**：在 `317,303` 条训练快照上拟合，先删了完全共线的 `net_add_to_cart`（等于 `add_to_cart_count - remove_from_cart_count`），解决掉之前 `VIF = ∞` 和置信区间炸裂的问题。标准误按客户聚类（`cov_type="cluster"`，`88,462` 簇）。调整后较明显的几个变量：`purchase_to_view_ratio`（OR `2.80`，95% CI `[1.38, 5.68]`）、`purchase_count`（OR `1.19`，`[1.09, 1.31]`）、`active_days`（OR `1.14`，`[1.11, 1.17]`）、`days_since_last_event`（OR `0.95`，`[0.94, 0.96]`）。保留的 19 个特征都拿到了有限区间；不过 `mean_price_bucket_30d`（VIF `58.50`）和 `max_price_bucket_30d`（VIF `68.33`）同源，`unique_items`（`14.02`）、`add_to_cart_count`（`9.90`）等 6 个特征 VIF 也在 `5.78` 到 `14.02` 之间，解读系数方向时要留心。
+- **多变量 `statsmodels.Logit`**：在 `317,303` 条训练快照上拟合（标准误按客户聚类，`cov_type="cluster"`，`88,462` 簇）。建模前删去了完全共线项（净加购次数，即加购减去移出）和冗余项（最高价格桶），改用价差特征 `price_bucket_spread`（最高 − 平均，OR `1.039`，VIF `2.07`），缺失值仅在训练快照范围内按中位数插补。调整后较明显的几个变量：`purchase_to_view_ratio`（OR `4.95`，95% CI `[2.15, 11.43]`）、`unique_categories_30d`（OR `1.26`，`[1.09, 1.45]`）、`active_days`（OR `1.16`，`[1.13, 1.20]`）、`purchase_count`（OR `1.16`，`[1.04, 1.30]`）、`days_since_last_event`（OR `0.94`，`[0.92, 0.95]`）。保留的 19 个特征全部拿到有限置信区间，价格桶高共线性已消除，**最大 VIF 由 `68.33` 降至 `13.88`**（`unique_items`）；其余 5 个 VIF≥5 的特征为 `add_to_cart_count`（`9.87`）、`remove_from_cart_count`（`9.06`）、`unique_categories_30d`（`7.68`）、`view_count`（`6.24`）、`recent_7d_add_to_cart`（`5.78`），解读单变量方向时仍需留意计数项相关。
 
 ## 模型训练与对比
 
-逻辑回归标准化前先给 12 个右偏计数列做了 `log1p`，随机种子固定 `2026`。LightGBM 设了比较温和的正则化（`max_depth=4`、`num_leaves=15`、`min_child_samples=60`、`subsample=0.8`、`colsample_bytree=0.8`、`reg_lambda=2`、`learning_rate=0.05`），按验证集 `average_precision` 早停在第 `75` 轮。
+价格桶特征保留原生缺失（`NaN` 与真实价格桶 `0` 严格区分）。逻辑回归标准化前给右偏计数列做 `log1p`，仅在训练管道内按训练集条件中位数插补，随机种子固定 `2026`。LightGBM 直接使用原生缺失路由，并设较温和正则化（`max_depth=4`、`num_leaves=15`、`min_child_samples=60`、`subsample=0.8`、`colsample_bytree=0.8`、`reg_lambda=2`、`learning_rate=0.05`）；**早停只使用训练集末段子集**（拟合 `235,073` 条 / 早停 `82,230` 条，停在第 `15` 轮），最终选型验证集完全不参与早停。
 
 | 模型 | 验证 ROC-AUC | 验证 PR-AUC | 测试 ROC-AUC | 测试 PR-AUC | 测试 Top-10% 精确率 | 测试 Top-10% 召回率 | 测试 Lift@10% | 测试 Brier |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 逻辑回归（`log1p`） | 0.8728 | 0.0784 | 0.8611 | 0.0832 | 2.85% | 66.93% | 6.69× | 0.0041 |
-| LightGBM（选定） | 0.8832 | 0.0822 | 0.8703 | 0.0842 | 2.94% | 69.07% | 6.91× | 0.0040 |
+| 逻辑回归（选定） | 0.8733 | 0.0770 | 0.8612 | 0.0824 | 2.85% | 66.93% | 6.69× | 0.0041 |
+| LightGBM（备选） | 0.8811 | 0.0751 | 0.8680 | 0.0810 | 2.95% | 69.26% | 6.93× | 0.0041 |
 
-按验证集 PR-AUC 选了 LightGBM，测试集上各项指标也全面略好一些，Brier 降到 `0.004045`（逻辑回归 `0.004099`）。
+按验证集 PR-AUC 选出**逻辑回归**（`0.0770` vs LightGBM `0.0751`），在测试集 PR-AUC 上也略高于 LightGBM（`0.0824` vs `0.0810`）；LightGBM 在测试集 Top-10% 精确率（`2.95%` vs `2.85%`）、召回率（`69.26%` vs `66.93%`）、ROC-AUC（`0.8680` vs `0.8612`）和 Brier（`0.004081` vs `0.004118`）上仍有微弱优势，属于典型的排序指标权衡。
 
-测试期按 7 天拆成 3 个窗口看波动（只做检查，不参与选模）：`2022-10-15`、`2022-10-22`、`2022-10-29`（看板横轴按 7 天桶起点标成 `10-13`、`10-20`、`10-27`），LightGBM 的 PR-AUC 在 `0.0778`–`0.0945`，ROC-AUC 在 `0.8622`–`0.8808`，Brier 在 `0.0036`–`0.0047`。
+测试期按 7 天拆成 3 个精确截点窗口看波动（只做检查，不参与选模）：`2022-10-15`、`2022-10-22`、`2022-10-29`，主选逻辑回归的 PR-AUC 在 `0.0754`–`0.0917`，ROC-AUC 在 `0.8522`–`0.8779`，Brier 在 `0.0037`–`0.0048`。
 
-### 特征重要性（分裂增益占比）
+### 特征重要性
 
-用 LightGBM 原生分裂增益占比，前五如下：
+主选模型（逻辑回归）按标准化系数绝对值占比，前五如下：
 
-1. 近 30 日购买次数 `purchase_count`（`17.5%`）
-2. 近 30 日最高价格桶 `max_price_bucket_30d`（`17.4%`）
-3. 购买/浏览比率 `purchase_to_view_ratio`（`16.2%`）
-4. 近 30 日平均价格桶 `mean_price_bucket_30d`（`13.1%`）
-5. 距最近交互天数 `days_since_last_event`（`10.2%`）
+1. 距最近交互天数 `days_since_last_event`（`19.4%`）
+2. 近 30 日去重类目数 `unique_categories_30d`（`17.3%`）
+3. 近 30 日购买次数 `purchase_count`（`10.6%`）
+4. 近 30 日平均价格桶 `mean_price_bucket_30d`（`9.6%`）
+5. 近 30 日最高价格桶 `max_price_bucket_30d`（`9.5%`）
 
-补进来的 3 个商品属性特征里，有 2 个直接冲进了前五，跟历史购买频次、最近活跃度一起撑起了主要排序能力。
+补进来的 3 个商品属性特征全部进入前五。作为对比参考，LightGBM 分裂增益占比前五为：`purchase_to_view_ratio`（`24.7%`）、`purchase_count`（`18.0%`）、`mean_price_bucket_30d`（`15.8%`）、`max_price_bucket_30d`（`13.2%`）、`days_since_last_event`（`10.1%`）。
 
 ## 未来打分与触达名单
 
@@ -235,16 +236,16 @@ D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完�
 
 | RFM 分层 | 总人数 | 优先触达 | 持续观察 | 低频培育 |
 | --- | --- | --- | --- | --- |
-| 浅层浏览访客 | 39,332 | 0 | 17,159 | 22,173 |
-| 高意向加购待转化 | 2,900 | 1,172 | 1,727 | 1 |
-| 沉睡客户 | 1,169 | 0 | 332 | 837 |
-| 待唤醒 | 780 | 777 | 3 | 0 |
-| 稳健回购 | 708 | 702 | 6 | 0 |
-| 高频复购 | 62 | 62 | 0 | 0 |
-| 其他行为待转化 | 13 | 0 | 2 | 11 |
-| 合计 | 44,964 | 2,713 | 19,229 | 23,022 |
+| 浅层浏览访客 | 39,332 | 0 | 17,285 | 22,047 |
+| 高意向加购待转化 | 3,142 | 2,315 | 801 | 26 |
+| 沉睡客户 | 927 | 0 | 103 | 824 |
+| 稳健回购 | 754 | 754 | 0 | 0 |
+| 待唤醒 | 547 | 492 | 55 | 0 |
+| 高频复购 | 249 | 245 | 2 | 2 |
+| 其他行为待转化 | 13 | 0 | 1 | 12 |
+| 合计 | 44,964 | 3,806 | 18,247 | 22,911 |
 
-第 4 页支持按分层、优先级和脱敏编号筛选。页面表格只预览前 50 人，但标题直接写出筛选后的真实命中总数，CSV 下载也是全量结果（`anonymized_contact_list.csv`）。单客画像里的“同分层均值”始终用全量客户算，避免被前 50 人预览表拉偏。
+第 4 页支持按分层、优先级和脱敏编号筛选。页面表格预览前 50 人（标题报真实命中总数），并已完整展示 `购买倾向分位带`（`propensity_band`）、`建议动作`（`recommended_action`）与 `频控提示`（`frequency_cap_note`）；CSV 下载（`anonymized_contact_list.csv`）同样包含以上全部策略列与全量筛选结果。单客画像里的“同分层均值”始终用全量客户算，避免被前 50 人预览表拉偏；页面下方直接展示 `ab_test_plan.json` 线上 A/B 实验样本量规划卡片。
 
 ## 运行与复现
 
@@ -254,7 +255,7 @@ D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完�
 python -m pip install -r requirements.txt
 ```
 
-看板依赖 `streamlit>=1.51,<2`（已同步写在 `requirements.txt` 与 `pyproject.toml`），用到 `st.segmented_control`、`st.space` 与 `st.column_config` 等新组件能力。
+看板依赖 `streamlit>=1.51,<2`（用到 `st.segmented_control`、`st.space` 与 `st.column_config` 等新组件能力），统计检验显式声明 `scipy>=1.10,<2`；已清理未使用的 `requests` 依赖，并同步写在 `requirements.txt` 与 `pyproject.toml`。
 
 ### 跑主流程和看板
 
@@ -281,13 +282,13 @@ python -m ruff check .
 python -m pytest -q
 ```
 
-目前 30 项测试覆盖时间滑窗防泄漏、无标签打分契约、质量审计、SQLite 漏斗、流转口径排除同秒与超 24 小时间隔、聚类稳健 Logit 共线剔除与带截距 VIF、原生特征重要性（LightGBM、逻辑回归、直方图梯度提升树）、A/B 功效计算、全量同分层基准、AI 双前缀配置与回退，以及看板专项校验（4 页冒烟渲染、全局 AI 自定义提问保留不被覆盖、加购关联回退仅用训练期、空客户表防护、零正样本/`None` 精确率与 VIF 缺键安全处理、活跃层级加权合并购买率、流转口径动态展示）。
+目前 37 项测试覆盖时间滑窗防泄漏、无标签打分契约、质量审计、SQLite 漏斗、流转口径排除同秒与超 24 小时间隔、完整自然周趋势截断、D7 加权与日均留存口径、价格桶原生缺失与早停隔离、聚类稳健 Logit 共线剔除/冗余处理与带截距 VIF、原生特征重要性、A/B 功效计算、全量同分层基准、AI 双前缀配置与回退，以及看板专项校验（4 页冒烟渲染、全局 AI 自定义提问保留、加购关联回退防泄漏、空客户表防护、零正样本/`None` 精确率与 VIF 缺键安全处理、活跃层级加权合并购买率、流转口径动态展示、策略列 CSV 导出、数据质量与 A/B 规划卡片、最新主选模型与 VIF/留存/完整周披露）。
 
 ## 局限
 
 - 数据来自 2022 年公开比赛日志的哈希抽样，价格只有匿名分位桶，算不出真实 GMV、客单价或毛利。
 - 历史快照会多次扫到同一用户，离线排序和卡方检验都只反映相关性；真要上触达策略，样本量要按 [`docs/ab_test_plan.md`](docs/ab_test_plan.md) 用去重合格用户的 ITT 购买率重算。
-- 聚类稳健 Logit 已经删掉了 `net_add_to_cart`，但 `mean_price_bucket_30d` 和 `max_price_bucket_30d` 这类同源统计特征还是有较高 VIF，看单变量系数符号别太机械。
+- 聚类稳健 Logit 已剔除完全共线项与冗余最高价格桶，最大 VIF 降至 `13.88`，但 `unique_items`、`add_to_cart_count` 等 6 个计数特征 VIF 仍在 `5.78`–`13.88` 之间，解读单变量系数方向时别太机械。
 
 ## 目录结构
 
@@ -309,5 +310,7 @@ python -m pytest -q
 ├── sql/recsys_analysis.sql      # 顺序漏斗、DAU 与活跃分层 SQL
 ├── notebooks/                   # RecSys 2025 分析与 RFM Notebook
 ├── docs/                        # 数据字典、A/B 方案与看板截图
-└── tests/test_core.py           # 30 项测试
+├── tests/
+│   ├── test_core.py             # 核心契约与看板测试（33 项）
+│   └── test_pipeline_and_models.py  # 缺失值、早停、完整周与 RFM 测试（4 项）
 ```

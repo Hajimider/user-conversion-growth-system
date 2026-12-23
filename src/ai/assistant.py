@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 from itertools import pairwise
@@ -58,13 +58,21 @@ def _global_evidence(report: dict) -> dict:
     vifs = [{"特征": FEATURE_NAMES.get(row.get("feature"), "其他特征"), "VIF": row.get("vif")}
             for row in statistics.get("vif", {}).get("features", [])]
     importance_rows = [{"特征": FEATURE_NAMES.get(row.get("feature"), "其他特征"), "重要性": row.get("importance")} for row in importance[:12]]
+    retention = report.get("retention_summary")
+    if isinstance(retention, dict):
+        retention_weighted = retention.get("d7_weighted_rate")
+        retention_unweighted = retention.get("d7_unweighted_daily_mean")
+    else:
+        retention_weighted = retention
+        retention_unweighted = retention
     return {
         "样本": {"用户数": report.get("users"), "事件数": report.get("rows"), "时间范围": report.get("event_range")},
         "顺序漏斗": [{"阶段": EVENT_NAMES.get(row.get("event_type"), "其他"), "到达用户数": row.get("reached_users")} for row in funnel],
         "排序表现": {"基准购买率": business.get("baseline_positive_rate"), "前 10% 精确率": business.get("top_k_precision"),
                    "前 10% 召回率": business.get("top_k_recall"), "提升倍数": business.get("lift_at_10")},
         "分层人数": report.get("segment_counts", {}), "活跃层级购买率": activity,
-        "D7 平均活跃留存率": report.get("retention_summary"),
+        "D7 加权活跃留存率": retention_weighted,
+        "D7 日均活跃留存率": retention_unweighted,
         "加购关联检验": {"卡方统计量": report.get("cart_association", {}).get("chi2"), "p 值": report.get("cart_association", {}).get("p_value")},
         "选定模型": {"logistic": "逻辑回归", "tree": "LightGBM"}.get(selected, "其他模型"),
         "模型对比": metrics,

@@ -14,7 +14,10 @@ def main() -> None:
     parser.add_argument("--sample-modulus", type=int)
     args = parser.parse_args()
     config = {"sample_modulus": SAMPLE_MODULUS, "experiment_relative_lift": 0.10}
-    if args.config.exists():
+    if not args.config.exists():
+        if args.config != Path("config.yaml") or "--config" in __import__("sys").argv:
+            raise FileNotFoundError(f"配置文件不存在: {args.config}")
+    else:
         import yaml
         config.update(yaml.safe_load(args.config.read_text(encoding="utf-8")) or {})
     if args.sample_modulus is not None:

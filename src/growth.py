@@ -134,12 +134,25 @@ def _segment_latest(train: pd.DataFrame, latest: pd.DataFrame) -> pd.DataFrame:
     current = latest.copy()
     current["user_segment"] = np.where(current.ever_purchase, "沉睡客户", "其他行为待转化")
     current.loc[~current.ever_purchase & current.view_count.gt(0), "user_segment"] = "浅层浏览访客"
-    current.loc[~current.ever_purchase & current.add_to_cart_count.gt(0), "user_segment"] = "高意向加购待转化"
+    current.loc[current.add_to_cart_count.gt(0), "user_segment"] = "高意向加购待转化"
+    # A previously purchasing customer with fresh cart intent is a reactivation target.
+    current.loc[current.ever_purchase & current.rfm_frequency.eq(0) & current.add_to_cart_count.gt(0), "user_segment"] = "高意向加购待转化"
     eligible = current.rfm_frequency.gt(0)
     current.loc[eligible, "user_segment"] = "稳健回购"
-    purchased = train.loc[train.rfm_frequency.gt(0), features].copy()
+    # Fit on one latest purchased snapshot per customer to avoid repeated-window weighting.
+    train_columns = [column for column in ["user_id", "cutoff", *features] if column in train.columns]
+    purchased = train.loc[train.rfm_frequency.gt(0), train_columns].copy()
+    if {"user_id", "cutoff"}.issubset(purchased.columns):
+        purchased = (purchased.sort_values(["user_id", "cutoff"], kind="stable")
+                     .drop_duplicates("user_id", keep="last")
+                     .drop(columns=["user_id", "cutoff"]))
+    else:
+        purchased = purchased[features]
     if len(purchased) < 6 or not eligible.any():
         return current
+    frequency_cap = float(purchased["rfm_frequency"].quantile(0.99))
+    frequency_cap = max(frequency_cap, 1.0)
+    purchased["rfm_frequency"] = np.log1p(purchased["rfm_frequency"].clip(upper=frequency_cap))
     medians = purchased.median().fillna(0)
     purchased = purchased.fillna(medians)
     if len(purchased.drop_duplicates()) < 3:
@@ -149,7 +162,9 @@ def _segment_latest(train: pd.DataFrame, latest: pd.DataFrame) -> pd.DataFrame:
     profile = purchased.assign(cluster=cluster.labels_).groupby("cluster")[features].mean()
     ranked = profile.sort_values(["rfm_frequency", "days_since_last_purchase_30d"], ascending=[False, True]).index
     names = dict(zip(ranked, ["高频复购", "稳健回购", "待唤醒"]))
-    labels = cluster.predict(scaler.transform(current.loc[eligible, features].fillna(medians)))
+    scoring = current.loc[eligible, features].copy()
+    scoring["rfm_frequency"] = np.log1p(scoring["rfm_frequency"].clip(upper=frequency_cap))
+    labels = cluster.predict(scaler.transform(scoring.fillna(medians)))
     current.loc[eligible, "user_segment"] = pd.Series(labels, index=current.index[eligible]).map(names)
     return current
 
@@ -171,32 +186,31 @@ def _assign_contact_strategy(customers: pd.DataFrame) -> pd.DataFrame:
 
 def _build_behavior_cache(events: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     behavior = events[["user_id", "timestamp", "event_type"]].copy()
-    behavior["week"] = behavior.timestamp.dt.tz_localize(None).dt.to_period("W").dt.start_time
+    timestamps = behavior["timestamp"].dt.tz_localize(None)
+    behavior["week"] = timestamps.dt.to_period("W").dt.start_time
     behavior["event_name"] = behavior.event_type.map(EVENT_LABELS)
-    trend = behavior.groupby(["week", "event_name"]).user_id.nunique().rename("customers").reset_index()
+    # Keep only natural weeks with all seven calendar days observed. This removes the
+    # truncated first and last weeks from trend interpretation.
+    observed_days = behavior.assign(day=timestamps.dt.normalize()).groupby("week")["day"].nunique()
+    complete_weeks = observed_days.index[observed_days.eq(7)]
+    trend_behavior = behavior.loc[behavior.week.isin(complete_weeks)]
+    trend = trend_behavior.groupby(["week", "event_name"]).user_id.nunique().rename("customers").reset_index()
+    trend.attrs["weekly_trend_rule"] = "仅保留覆盖自然周完整 7 个日历日的周，首尾不完整周剔除"
+    trend.attrs["excluded_incomplete_weeks"] = [str(value.date()) for value in observed_days.index[~observed_days.index.isin(complete_weeks)]]
+    trend.attrs["complete_week_count"] = int(len(complete_weeks))
     transitions = behavior.sort_values(["user_id", "timestamp"], kind="stable")
     transitions["next_event"] = transitions.groupby("user_id").event_name.shift(-1)
     transitions["next_timestamp"] = transitions.groupby("user_id").timestamp.shift(-1)
-    transitions["delta_seconds"] = (
-        transitions["next_timestamp"] - transitions["timestamp"]
-    ).dt.total_seconds()
+    transitions["delta_seconds"] = (transitions["next_timestamp"] - transitions["timestamp"]).dt.total_seconds()
     transitions = transitions.dropna(subset=["next_event"]).copy()
     transitions.attrs["excluded_same_second_pairs"] = int((transitions["delta_seconds"] <= 0).sum())
-    transitions.attrs["excluded_over_gap_pairs"] = int(
-        (transitions["delta_seconds"] > TRANSITION_MAX_GAP_SECONDS).sum()
-    )
-    transitions = transitions.loc[
-        transitions["delta_seconds"].gt(0)
-        & transitions["delta_seconds"].le(TRANSITION_MAX_GAP_SECONDS)
-    ].copy()
+    transitions.attrs["excluded_over_gap_pairs"] = int((transitions["delta_seconds"] > TRANSITION_MAX_GAP_SECONDS).sum())
+    transitions = transitions.loc[transitions["delta_seconds"].gt(0) & transitions["delta_seconds"].le(TRANSITION_MAX_GAP_SECONDS)].copy()
     transitions["path"] = transitions.event_name + " → " + transitions.next_event
     transitions["is_same_event"] = transitions.event_name.eq(transitions.next_event)
     paths = (transitions.groupby(["path", "is_same_event"]).size().rename("occurrences").reset_index()
              .sort_values(["occurrences", "path"], ascending=[False, True]).reset_index(drop=True))
-    paths.attrs["transition_rule"] = (
-        f"按用户时间升序，仅统计 0 < delta_seconds <= {TRANSITION_MAX_GAP_SECONDS} 的相邻事件；"
-        "同秒并发事件与超过会话间隔的事件对排除"
-    )
+    paths.attrs["transition_rule"] = (f"按用户时间升序，仅统计 0 < delta_seconds <= {TRANSITION_MAX_GAP_SECONDS} 的相邻事件；同秒并发事件与超过会话间隔的事件对排除")
     paths.attrs["excluded_same_second_pairs"] = transitions.attrs["excluded_same_second_pairs"]
     paths.attrs["excluded_over_gap_pairs"] = transitions.attrs["excluded_over_gap_pairs"]
     return trend, paths
@@ -249,7 +263,7 @@ def build_growth_report(
     progress(2, "训练模型并为最新时点客户打分")
     metrics = train_models((train, valid, test), output / "models")
     bundle = joblib.load(output / "models" / f"{metrics['selected_model']}.joblib")
-    latest["purchase_probability_7d"] = bundle["model"].predict_proba(latest[bundle["feature_columns"]].fillna(0))[:, 1]
+    latest["purchase_probability_7d"] = bundle["model"].predict_proba(latest[bundle["feature_columns"]])[:, 1]
     latest = _assign_contact_strategy(latest).drop(columns="user_id")
     selected_test = metrics["models"][metrics["selected_model"]]["test"]
     baseline_rate = selected_test["positive_rate"]
@@ -265,6 +279,9 @@ def build_growth_report(
     behavior["excluded_same_second_pairs"] = paths.attrs.get("excluded_same_second_pairs", 0)
     behavior["excluded_over_gap_pairs"] = paths.attrs.get("excluded_over_gap_pairs", 0)
     behavior["top_transitions"] = paths.loc[~paths["is_same_event"]].head(10).to_dict("records")
+    behavior["weekly_trend_rule"] = trend.attrs.get("weekly_trend_rule")
+    behavior["excluded_incomplete_weeks"] = trend.attrs.get("excluded_incomplete_weeks", [])
+    behavior["complete_week_count"] = trend.attrs.get("complete_week_count", 0)
     sql_summary = run_sql_analysis(events)
     regression = logistic_association(train)
     cart_stats = compare_add_to_cart(train)
@@ -287,6 +304,12 @@ def build_growth_report(
                     "prediction_end": (latest.cutoff.iloc[0] + pd.Timedelta(days=7)).isoformat()},
         "segment_counts": latest.user_segment.value_counts().to_dict(),
         "priority_counts": latest.recommendation_priority.value_counts().to_dict(),
+        "retention_summary": {
+            "d7_weighted_rate": float(retention.retained_users_7d.sum() / retention.cohort_users.sum()) if not retention.empty and retention.cohort_users.sum() else None,
+            "d7_unweighted_daily_mean": float(retention.retention_rate_7d.mean()) if not retention.empty else None,
+            "cohort_count": int(len(retention)),
+            "left_censoring_note": "首日队列受观测窗起点左删失影响，D7 口径仅纳入可完整观测 7 天的队列。",
+        },
         "behavior": behavior, "sql": sql_summary, "statistics": regression,
         "model": metrics,
         "limitations": ["数据为 2022 年历史行为。", "商品价格为匿名分位桶。", "模型输出是离线预测结果。"],

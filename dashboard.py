@@ -48,13 +48,17 @@ FEATURE_LABELS = {
     "net_add_to_cart": "净加购次数（加购−移出）",
     "mean_price_bucket_30d": "近 30 日平均价格桶",
     "max_price_bucket_30d": "近 30 日最高价格桶",
+    "price_bucket_spread": "近 30 日价格桶跨度（最高−均值）",
     "unique_categories_30d": "近 30 日去重类目数",
 }
 CUSTOMER_LABELS = {
     "customer_id": "客户编号",
     "user_segment": "RFM 用户分层",
+    "propensity_band": "购买倾向分位带",
     "recommendation_priority": "触达优先级",
     "purchase_probability_7d": "未来 7 日购买倾向",
+    "recommended_action": "建议动作",
+    "frequency_cap_note": "频控提示",
     "view_count": "近 30 日浏览",
     "add_to_cart_count": "近 30 日加购",
     "rfm_frequency": "近 30 日购买频次",
@@ -315,20 +319,92 @@ def customer_distribution(customers: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-@st.cache_data(show_spinner=False)
-def filtered_customer_top50(
-    customers: pd.DataFrame, segment: str, priority: str, query: str
-) -> pd.DataFrame:
-    filtered = customers
-    if segment != "全部分层":
-        filtered = filtered.loc[filtered.user_segment.eq(segment)]
-    if priority != "全部优先级":
-        filtered = filtered.loc[filtered.recommendation_priority.eq(priority)]
-    if query:
-        filtered = filtered.loc[
-            filtered.customer_id.astype(str).str.contains(query, case=False, regex=False)
-        ]
-    return filtered.nlargest(50, "purchase_probability_7d").reset_index(drop=True)
+def render_data_quality_card(quality: dict | None) -> None:
+    if not quality:
+        return
+    before = quality.get("before_cleaning") or {}
+    sampling = quality.get("sampling") or {}
+    missing = quality.get("missing_rates") or {}
+    input_rows = _finite_number(sampling.get("input_rows"))
+    modulus = _finite_number(sampling.get("modulus"))
+    before_rows = _finite_number(before.get("rows"))
+    after_rows = _finite_number(quality.get("rows"))
+    dup_removed = _finite_number(quality.get("duplicate_rows_removed"))
+    dup_rate = _finite_number(before.get("duplicate_rate"))
+    items = _finite_number(quality.get("items"))
+    item_missing = _finite_number(missing.get("item_id"))
+    session_missing = _finite_number(missing.get("session_id"))
+    unknown_rows = _finite_number(quality.get("unknown_event_rows"))
+    missing_ts = _finite_number(quality.get("missing_timestamp_rows"))
+    anomaly_ts = _finite_number(quality.get("timestamp_anomaly_rows"))
+    with st.container(border=True):
+        card_header(
+            "数据质量审计摘要",
+            f"来源：{quality.get('source', '未知')} · 固定哈希抽样模数 {int(modulus) if modulus is not None else '—'}",
+        )
+        metric_cards(
+            ["原始日志行数", "去重前 / 后行数", "完全重复剔除", "商品覆盖与缺失率"],
+            [
+                f"{int(input_rows):,}" if input_rows is not None else "暂无",
+                f"{int(before_rows):,} → {int(after_rows):,}"
+                if before_rows is not None and after_rows is not None
+                else "暂无",
+                f"{int(dup_removed):,}" if dup_removed is not None else "暂无",
+                f"{int(items):,} 件商品" if items is not None else "暂无",
+            ],
+            [
+                f"保留抽中用户全部行为（模数 {int(modulus)}）" if modulus is not None else "未提供抽样信息",
+                f"未知事件 {int(unknown_rows or 0)} · 缺失/异常时间 {int((missing_ts or 0) + (anomaly_ts or 0))}",
+                f"重复占比 {dup_rate:.2%}" if dup_rate is not None else "清洗后重复为 0",
+                f"item_id 缺失 {item_missing:.2%} · session_id 缺失 {session_missing:.1%}"
+                if item_missing is not None and session_missing is not None
+                else "缺失率详见 data_quality.json",
+            ],
+            compact=True,
+        )
+
+
+def render_ab_plan_card(ab_plan: dict | None) -> None:
+    if not ab_plan:
+        return
+    baseline_rate = _finite_number(ab_plan.get("baseline_rate"))
+    mde_rel = _finite_number(ab_plan.get("minimum_detectable_relative_lift"))
+    treat_rate = _finite_number(ab_plan.get("treatment_rate_assumption"))
+    alpha = _finite_number(ab_plan.get("alpha"))
+    power = _finite_number(ab_plan.get("power"))
+    per_arm = _finite_number(ab_plan.get("per_arm_sample_size"))
+    total = _finite_number(ab_plan.get("total_sample_size"))
+    test_count = _finite_number(ab_plan.get("test_snapshot_count"))
+    with st.container(border=True):
+        card_header(
+            "A/B 上线实验规划（待执行）",
+            f"仅作历史离线样本量估算，不代表线上实验结论；检验快照基数 {int(test_count):,}" if test_count is not None else "仅作历史离线样本量估算，不代表线上实验结论",
+        )
+        metric_cards(
+            ["历史基准购买率", "组级相对 MDE", "每组估算样本量", "总样本量（1:1）"],
+            [
+                f"{baseline_rate:.3%}" if baseline_rate is not None else "暂无",
+                f"{mde_rel:.0%}" if mde_rel is not None else "暂无",
+                f"{int(per_arm):,} 人" if per_arm is not None else "暂无",
+                f"{int(total):,} 人" if total is not None else "暂无",
+            ],
+            [
+                f"处理组假设 {treat_rate:.3%}" if treat_rate is not None else "暂无假设率",
+                f"双侧 α={alpha:g} · 功效 {power:.0%}" if alpha is not None and power is not None else "正态近似估算",
+                str(ab_plan.get("treatment") or "按模型分触达前 10%"),
+                str(ab_plan.get("control") or "随机触达 10% 对照"),
+            ],
+            compact=True,
+        )
+        notes = []
+        if ab_plan.get("primary_metric"):
+            notes.append(f"主指标：{ab_plan['primary_metric']}")
+        if ab_plan.get("stop_rule"):
+            notes.append(f"停表规则：{ab_plan['stop_rule']}")
+        if ab_plan.get("sample_size_limitation"):
+            notes.append(f"口径提示：{ab_plan['sample_size_limitation']}")
+        if notes:
+            st.caption(" ｜ ".join(notes))
 
 
 def render_funnel_card(report: dict) -> None:
@@ -383,7 +459,7 @@ def render_funnel_card(report: dict) -> None:
         )
 
 
-def render_overview(report: dict, customers: pd.DataFrame) -> None:
+def render_overview(report: dict, customers: pd.DataFrame, quality: dict | None = None) -> None:
     summary = report.get("business_summary", {})
     selected_name = report.get("model", {}).get("selected_model", "logistic")
     selected = report.get("model", {}).get("models", {}).get(selected_name, {}).get("test", {})
@@ -460,6 +536,9 @@ def render_overview(report: dict, customers: pd.DataFrame) -> None:
                 width="stretch",
             )
             st.caption("注：日志没有真实金额字段，这里用历史频次和价格桶做分层代理。")
+    if quality:
+        st.space(8)
+        render_data_quality_card(quality)
 
 
 @st.fragment
@@ -507,6 +586,18 @@ def render_behavior_trend(behavior: dict) -> None:
                     .properties(height=230, padding={"top": 2, "right": 12, "left": 4, "bottom": 4})
                 )
                 st.altair_chart(style_chart(chart), width="stretch")
+                week_parts = []
+                weekly_rule = str(behavior.get("weekly_trend_rule") or "").strip()
+                complete_weeks = _finite_number(behavior.get("complete_week_count"))
+                excluded_weeks = behavior.get("excluded_incomplete_weeks") or []
+                if weekly_rule:
+                    week_parts.append(f"口径：{weekly_rule}")
+                if complete_weeks is not None:
+                    week_parts.append(f"保留 {int(complete_weeks)} 个完整自然周")
+                if excluded_weeks:
+                    week_parts.append(f"剔除不完整周：{'、'.join(str(w) for w in excluded_weeks)}")
+                if week_parts:
+                    st.caption(" ｜ ".join(week_parts))
         else:
             trend = pd.DataFrame(behavior.get("daily_trend", []))
             if not trend.empty:
@@ -705,8 +796,23 @@ def render_behavior(report: dict, behavior: dict) -> None:
     with st.container(border=True):
         retention = retention_without_censoring()
         if not retention.empty:
-            mean_rate = retention["retention_rate_7d"].mean()
-            card_header("D7 活跃留存趋势", f"均值 {mean_rate:.2%}，已去掉末尾观察不满 7 天的队列")
+            ret_summary = report.get("retention_summary") or {}
+            daily_mean = _finite_number(ret_summary.get("d7_unweighted_daily_mean"))
+            if daily_mean is None:
+                daily_mean = float(retention["retention_rate_7d"].mean())
+            weighted_rate = _finite_number(ret_summary.get("d7_weighted_rate"))
+            if weighted_rate is None and {"retained_users_7d", "cohort_users"}.issubset(retention.columns):
+                cohort_total = float(pd.to_numeric(retention["cohort_users"], errors="coerce").fillna(0).sum())
+                retained_total = float(pd.to_numeric(retention["retained_users_7d"], errors="coerce").fillna(0).sum())
+                weighted_rate = (retained_total / cohort_total) if cohort_total > 0 else None
+            cohort_count = int(_finite_number(ret_summary.get("cohort_count")) or len(retention))
+            ref_rate = weighted_rate if weighted_rate is not None else daily_mean
+            header_note = (
+                f"用户加权 {weighted_rate:.2%} · 队列日均 {daily_mean:.2%}（共 {cohort_count} 个完整队列）"
+                if weighted_rate is not None
+                else f"队列日均 {daily_mean:.2%}（共 {cohort_count} 个完整队列）"
+            )
+            card_header("D7 活跃留存趋势", header_note)
             area = alt.Chart(retention).mark_area(color=EMERALD_BRIGHT, opacity=0.10).encode(
                 x="cohort_date:T",
                 y="retention_rate_7d:Q",
@@ -720,13 +826,23 @@ def render_behavior(report: dict, behavior: dict) -> None:
                     alt.Tooltip("cohort_users:Q", title="队列人数", format=","),
                 ],
             )
-            rule = alt.Chart(pd.DataFrame({"留存率": [mean_rate]})).mark_rule(
+            rule_label = f"加权 {ref_rate:.2%}" if weighted_rate is not None else f"日均 {ref_rate:.2%}"
+            rule_df = pd.DataFrame({"留存率": [ref_rate], "参考线": [rule_label]})
+            rule = alt.Chart(rule_df).mark_rule(
                 strokeDash=[4, 4], color=BLUE_STEEL, strokeWidth=1.2
-            ).encode(y="留存率:Q")
+            ).encode(
+                y="留存率:Q",
+                tooltip=[alt.Tooltip("参考线:N", title="口径"), alt.Tooltip("留存率:Q", title="D7 留存率", format=".2%")],
+            )
             st.altair_chart(
                 style_chart((area + chart + rule).properties(height=240, padding={"top": 4, "right": 12, "left": 4, "bottom": 4})),
                 width="stretch",
             )
+            left_note = str(ret_summary.get("left_censoring_note") or "").strip()
+            caption_parts = [f"虚线参考：{rule_label}", "末尾观察不满 7 天的队列已右删失剔除"]
+            if left_note:
+                caption_parts.append(left_note)
+            st.caption(" ｜ ".join(caption_parts))
 
 
 def render_model(report: dict) -> None:
@@ -793,6 +909,19 @@ def render_model(report: dict) -> None:
                     "测试 Brier": st.column_config.NumberColumn("Brier", format="%.4f"),
                 },
             )
+        early_stop = model.get("early_stopping") or {}
+        if early_stop.get("used"):
+            fit_rows = _finite_number(early_stop.get("fit_rows"))
+            es_rows = _finite_number(early_stop.get("early_stop_rows"))
+            best_iter = _finite_number(early_stop.get("best_iteration"))
+            valid_flag = "验证集未参与早停" if early_stop.get("valid_used_for_early_stopping") is False else "详见训练记录"
+            parts = ["LightGBM 早停隔离"]
+            if fit_rows is not None and es_rows is not None:
+                parts.append(f"训练拟合 {int(fit_rows):,} 条 / 早停子集 {int(es_rows):,} 条")
+            if best_iter is not None:
+                parts.append(f"最佳轮次 {int(best_iter)}")
+            parts.append(valid_flag)
+            st.caption(" ｜ ".join(parts))
     st.space(8)
     left, right = st.columns(2, gap="medium")
     with left:
@@ -871,10 +1000,13 @@ def render_model(report: dict) -> None:
             explanation = model.get("explanation", {})
             method = explanation.get("method", "")
             axis_title = next((label for label in ("分裂增益占比", "分裂次数占比", "标准化系数绝对值占比") if label in method), "重要性占比")
-            card_header(
-                "LightGBM 特征重要性 Top-12" if method.startswith("LightGBM ") else "特征重要性 Top-12",
-                f"按{axis_title}排序",
-            )
+            if method.startswith("LightGBM "):
+                imp_title = "LightGBM 特征重要性 Top-12"
+            elif method.startswith("逻辑回归"):
+                imp_title = "逻辑回归特征重要性 Top-12"
+            else:
+                imp_title = "特征重要性 Top-12"
+            card_header(imp_title, f"主选模型 · 按{axis_title}排序")
             importance = explanation.get("global_importance", [])[:12]
             if importance:
                 data = pd.DataFrame(importance).copy()
@@ -915,9 +1047,15 @@ def render_model(report: dict) -> None:
             vif = {item["feature"]: item.get("vif") for item in vif_features if isinstance(item, dict) and "feature" in item}
             finite_vifs = [num for value in vif.values() if (num := _finite_number(value)) is not None]
             maximum_vif = max(finite_vifs, default=0.0)
-            dropped = stats.get("dropped_collinear", [])
-            dropped_note = f"已删去完全共线特征 {', '.join(dropped)}；" if dropped else ""
-            card_header("逻辑回归调整后 OR 与 VIF", f"{dropped_note}剩余最大 VIF {maximum_vif:.2f}")
+            dropped = [FEATURE_LABELS.get(name, name) for name in (stats.get("dropped_collinear") or [])]
+            dropped_redundant = [FEATURE_LABELS.get(name, name) for name in (stats.get("dropped_redundant") or [])]
+            note_parts = []
+            if dropped:
+                note_parts.append(f"已删去完全共线项（{'、'.join(dropped)}）")
+            if dropped_redundant:
+                note_parts.append(f"已删去冗余项（{'、'.join(dropped_redundant)}）")
+            note_parts.append(f"剩余最大 VIF {maximum_vif:.2f}")
+            card_header("逻辑回归调整后 OR 与 VIF", "；".join(note_parts))
             has_infinite_vif = any(v is None for v in vif.values())
             rows = []
             for item in stats.get("features") or []:
@@ -969,6 +1107,9 @@ def render_model(report: dict) -> None:
                         "VIF": vif_col,
                     },
                 )
+                imputation = stats.get("imputation") or {}
+                if imputation.get("fit_scope") == "training_snapshots":
+                    st.caption("缺失值仅在训练快照范围内按中位数插补；高 VIF 计数特征需结合业务相关性审慎解读。")
 
 
 def _request_ai_answer(question: str) -> None:
@@ -1035,11 +1176,23 @@ def render_customer_profile(customers: pd.DataFrame, all_customers: pd.DataFrame
             ],
             compact=True,
         )
+        strategy_notes = []
+        if pd.notna(row.get("propensity_band")):
+            strategy_notes.append(f"倾向分位带：{row.get('propensity_band')}")
+        if pd.notna(row.get("recommended_action")):
+            strategy_notes.append(f"建议动作：{row.get('recommended_action')}")
+        if pd.notna(row.get("frequency_cap_note")):
+            strategy_notes.append(f"频控提示：{row.get('frequency_cap_note')}")
+        if strategy_notes:
+            st.caption(" ｜ ".join(strategy_notes))
     profile = {
         key: row.get(key)
         for key in (
             "user_segment",
+            "propensity_band",
             "recommendation_priority",
+            "recommended_action",
+            "frequency_cap_note",
             "purchase_probability_7d",
             "view_count",
             "add_to_cart_count",
@@ -1083,9 +1236,9 @@ def render_ai_assistant(report: dict, behavior: dict, profile: dict) -> None:
         global_tab, profile_tab = st.tabs(["全局增长策略问答", "单客画像 AI 解读"])
         prompts = [
             "当前漏斗最大流失环节和优化方向是什么？",
-            "LightGBM 相比逻辑回归在 Top-10% 触达上优势在哪？",
+            "当前主选模型与备选模型在验证集 PR-AUC 和测试集 Top-10% 表现上有何取舍？",
             "如何针对不同 RFM 分层制定差异化触达优先级？",
-            "价格桶特征的 VIF 为什么较高？业务解释时应注意哪些共线性问题？",
+            "剔除冗余价格桶后，为何去重商品数等计数特征的 VIF 仍高于 5？解读系数时要注意什么？",
         ]
         with global_tab:
             st.session_state.setdefault("selected_ai_prompt", prompts[0])
@@ -1117,11 +1270,13 @@ def render_ai_assistant(report: dict, behavior: dict, profile: dict) -> None:
                 st.session_state.ai_answer_request = None
                 with st.spinner("生成中..."):
                     retention = retention_without_censoring()
-                    retention_mean = retention["retention_rate_7d"].mean() if not retention.empty else None
+                    retention_summary = report.get("retention_summary") or (
+                        retention["retention_rate_7d"].mean() if not retention.empty else None
+                    )
                     ai_report = {
                         **report,
                         "behavior_details": behavior,
-                        "retention_summary": retention_mean,
+                        "retention_summary": retention_summary,
                         "cart_association": cart_association(),
                     }
                     st.session_state.ai_answer = interpret_report(ai_report, st.session_state.custom_ai_question)
@@ -1199,6 +1354,7 @@ def render_operations(
     customers: pd.DataFrame,
     behavior: dict,
     filtered_all: pd.DataFrame,
+    ab_plan: dict | None = None,
 ) -> None:
     if customers.empty:
         st.info("没有客户数据。")
@@ -1266,10 +1422,13 @@ def render_operations(
             column_config={
                 "客户编号": st.column_config.TextColumn("客户编号", pinned=True),
                 "RFM 用户分层": st.column_config.TextColumn("RFM 分层"),
+                "购买倾向分位带": st.column_config.TextColumn("分位带", width="small"),
                 "触达优先级": st.column_config.TextColumn("优先级", width="small"),
                 "未来 7 日购买倾向": st.column_config.ProgressColumn(
                     "7 日购买倾向", min_value=0.0, max_value=1.0, format="percent", color="green"
                 ),
+                "建议动作": st.column_config.TextColumn("建议动作"),
+                "频控提示": st.column_config.TextColumn("频控提示"),
                 "近 30 日浏览": st.column_config.NumberColumn("30 日浏览", format="localized"),
                 "近 30 日加购": st.column_config.NumberColumn("30 日加购", format="localized"),
                 "近 30 日购买频次": st.column_config.NumberColumn("30 日购买", format="localized"),
@@ -1287,8 +1446,14 @@ def render_operations(
             if st.session_state.get("ai_answer_kind") == "profile":
                 st.session_state.ai_answer_kind = None
         profile["customer_id"] = chosen
+        if ab_plan:
+            st.space(8)
+            render_ab_plan_card(ab_plan)
         st.space(8)
         render_ai_assistant(report, behavior, profile)
+    elif ab_plan:
+        st.space(8)
+        render_ab_plan_card(ab_plan)
 
 
 def _customer_option(frame: pd.DataFrame, customer_id: str) -> str:
@@ -1572,6 +1737,8 @@ def main() -> None:
     report = _read_json("growth_metrics.json")
     customers = _read_table("customers.parquet")
     behavior = _read_json("behavior_summary.json")
+    quality = _read_json("data_quality.json")
+    ab_plan = _read_json("ab_test_plan.json")
     if not report:
         st.warning("找不到 reports/latest/growth_metrics.json，请先跑一遍 python run.py。")
         st.stop()
@@ -1581,12 +1748,15 @@ def main() -> None:
     if page == "项目总览":
         summary = report.get("business_summary", {})
         selected_name = report.get("model", {}).get("selected_model", "logistic")
-        pr_auc = report.get("model", {}).get("models", {}).get(selected_name, {}).get("test", {}).get("pr_auc", 0)
+        pr_auc = _finite_number(
+            report.get("model", {}).get("models", {}).get(selected_name, {}).get("test", {}).get("pr_auc")
+        )
+        pr_text = f"{pr_auc:.4f}" if pr_auc is not None else "暂无"
         render_page_header(
             "用户转化分析与运营决策",
-            f"{start[:10]} – {end[:10]} UTC · 主选模型测试 PR-AUC {pr_auc:.4f}，Top-10% 召回 {format_rate(summary.get('top_k_recall'))}",
+            f"{start[:10]} – {end[:10]} UTC · 主选{MODEL_LABELS.get(selected_name, selected_name)}测试 PR-AUC {pr_text}，Top-10% 召回 {format_rate(summary.get('top_k_recall'))}",
         )
-        render_overview(report, customers)
+        render_overview(report, customers, quality)
     elif page == "行为与留存":
         render_page_header(
             "行为与留存",
@@ -1636,7 +1806,7 @@ def main() -> None:
                 width="stretch",
             )
         st.space(4)
-        render_operations(report, customers, behavior, filtered_all)
+        render_operations(report, customers, behavior, filtered_all, ab_plan)
 
 
 if __name__ == "__main__":

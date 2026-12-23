@@ -1213,5 +1213,11 @@
       "is_same_event": false,
       "occurrences": 1393
     }
-  ]
+  ],
+  "weekly_trend_rule": "仅保留覆盖自然周完整 7 个日历日的周，首尾不完整周剔除",
+  "excluded_incomplete_weeks": [
+    "2022-06-20",
+    "2022-11-07"
+  ],
+  "complete_week_count": 19
 }

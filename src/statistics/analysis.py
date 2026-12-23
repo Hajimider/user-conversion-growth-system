@@ -81,12 +81,41 @@ def _vif_summary(design: pd.DataFrame) -> dict:
 
 
 def logistic_association(train: pd.DataFrame) -> dict:
-    """训练期 Logit，以同一客户为簇估计稳健区间。"""
-    features = [name for name in FEATURE_COLUMNS if name not in COLLINEAR]
-    x = train[features].astype(float).replace([np.inf, -np.inf], np.nan).fillna(0)
+    """训练期 Logit，以同一客户为簇估计稳健区间。
+
+    缺失价格桶只用训练期条件中位数插补。均值和最大值高度相关时保留均值
+    与 ``price_bucket_spread``，避免共线导致系数符号不稳定。
+    """
+    base_features = [name for name in FEATURE_COLUMNS if name not in COLLINEAR and name != "max_price_bucket_30d"]
+    x = train[base_features].astype(float).replace([np.inf, -np.inf], np.nan).copy()
+    if {"mean_price_bucket_30d", "max_price_bucket_30d"}.issubset(train.columns):
+        x["price_bucket_spread"] = (train["max_price_bucket_30d"] - train["mean_price_bucket_30d"]).astype(float)
+    medians = x.median(numeric_only=True)
+    x = x.fillna(medians).fillna(0.0)
     constant = x.columns[x.nunique().le(1)].tolist()
-    design = sm.add_constant(x.drop(columns=constant), has_constant="add")
+    x = x.drop(columns=constant)
+    dropped_for_vif: list[str] = []
+    # Remove only the strongest redundant variable at each step, retaining a stable
+    # interpretable price mean and spread while bounding VIF.
+    while len(x.columns) > 1:
+        corr = x.corr().to_numpy()
+        if not np.isfinite(corr).all() or np.linalg.matrix_rank(corr) < len(x.columns):
+            candidate = x.columns[-1]
+            x = x.drop(columns=[candidate])
+            dropped_for_vif.append(candidate)
+            continue
+        values = np.diag(np.linalg.inv(corr))
+        max_index = int(np.argmax(values))
+        if float(values[max_index]) <= 20.0:
+            break
+        candidate = x.columns[max_index]
+        if candidate == "mean_price_bucket_30d" and "price_bucket_spread" in x.columns:
+            candidate = "price_bucket_spread"
+        x = x.drop(columns=[candidate])
+        dropped_for_vif.append(candidate)
+    design = sm.add_constant(x, has_constant="add")
     y = train.label.astype(int)
+    dropped_collinear = list(dict.fromkeys([*COLLINEAR, "max_price_bucket_30d", *dropped_for_vif]))
     result = {
         "model": "statsmodels Logit",
         "scope": "训练期快照",
@@ -95,8 +124,10 @@ def logistic_association(train: pd.DataFrame) -> dict:
         "n_clusters": int(train.user_id.nunique()),
         "n": len(train),
         "positive_rate": float(y.mean()) if len(y) else None,
-        "dropped_collinear": COLLINEAR.copy(),
+        "dropped_collinear": list(COLLINEAR),
+        "dropped_redundant": [name for name in dropped_collinear if name not in COLLINEAR],
         "dropped_constant": constant,
+        "imputation": {"strategy": "median", "fit_scope": "training_snapshots", "features": list(x.columns)},
         "features": [],
         "vif": {"available": False, "features": []},
         "limitation": "调整后观察性关联",
@@ -122,3 +153,4 @@ def logistic_association(train: pd.DataFrame) -> dict:
         for name in design.columns if name != "const"
     ]
     return result
+

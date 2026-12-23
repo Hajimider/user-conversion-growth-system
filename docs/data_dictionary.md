@@ -31,7 +31,7 @@
 
 | 文件（位于 `reports/latest/`） | 内容与口径 |
 | --- | --- |
-| `snapshots.parquet` | 30 天滑窗特征（`conversion_features_v3`，20 维，含 `mean_price_bucket_30d`、`max_price_bucket_30d`、`unique_categories_30d`）、`cutoff`、`label`、`label_end` 及 RFM 代理字段 |
+| `snapshots.parquet` | 30 天滑窗特征（`conversion_features_v3`，20 维，含 `mean_price_bucket_30d`、`max_price_bucket_30d`、`unique_categories_30d`）、`cutoff`、`label`、`label_end` 及 RFM 代理字段。价格桶缺失保留为 NaN，真实价格桶 `0` 不与缺失混淆。|
 | `customers.parquet` | `2022-11-09` 未来 7 天打分表（`44,964` 行，无标签）；已删明文 `user_id`，只留 BLAKE2s 哈希脱敏的 `customer_id`，另含 `user_segment`、`purchase_probability_7d`、`propensity_band`、`recommendation_priority`、`recommended_action`、`frequency_cap_note` |
 | `retention.parquet` | D7 活跃留存表（`133` 个队列，末尾观察不满 7 天的已去掉） |
 | `sql_analysis.json` | SQLite 顺序漏斗（`view → add_to_cart → purchase`）、5 类行为 UV、日去重 DAU 与不含购买自计数的活跃分层购买率 |
@@ -43,3 +43,10 @@
 ### 相邻行为流转口径
 
 `behavior_paths.parquet` 与 `behavior_summary.json` 中的相邻行为流转仅统计同一用户时间严格递增且间隔不超过 24 小时（`0 < delta_seconds <= 86400`）的相邻跨事件对，剔除无法判定先后顺序的同秒并发事件及超过 24 小时的跨天间隔；具体排除数量记录在 `behavior_summary.json` 的 `excluded_same_second_pairs` 与 `excluded_over_gap_pairs` 字段中。
+
+## 统计与趋势口径更新
+
+- LightGBM 保留价格桶 NaN，使用原生缺失路由。逻辑回归仅在训练管道内按训练集条件中位数插补。统计 Logit 删除 `max_price_bucket_30d` 的冗余项，增加 `price_bucket_spread = max - mean`，并记录 `dropped_redundant` 与 VIF。
+- `behavior_summary.json` 的周趋势只保留覆盖完整 7 个自然日的周。本次数据剔除首周 `2022-06-20` 和末周 `2022-11-07`，共保留 19 个完整周。
+- `growth_metrics.json.retention_summary` 同时记录按用户人数加权的 D7 留存率 `d7_weighted_rate` 和按队列日均的 `d7_unweighted_daily_mean`，并披露首日队列观测窗起点左删失。
+- LightGBM 早停只使用训练集末段子集，最终模型选型验证集不参与早停。

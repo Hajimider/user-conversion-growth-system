@@ -570,3 +570,72 @@ def test_render_behavior_paths_displays_dynamic_transition_rule():
     assert "自定义口径：0 < delta_seconds <= 3600" in captions
     assert "1,234" in captions
     assert "5,678" in captions
+
+
+def test_dashboard_exports_strategy_columns_and_drops_dead_helper():
+    from pathlib import Path
+
+    import dashboard
+
+    assert not hasattr(dashboard, "filtered_customer_top50")
+    for col in ("propensity_band", "recommended_action", "frequency_cap_note"):
+        assert col in dashboard.CUSTOMER_LABELS
+
+    customers = pd.read_parquet(Path(__file__).parents[1] / "reports" / "latest" / "customers.parquet")
+    export_columns = [name for name in dashboard.CUSTOMER_LABELS if name in customers]
+    for col in ("propensity_band", "recommended_action", "frequency_cap_note"):
+        assert col in export_columns
+    export = customers[export_columns].rename(columns=dashboard.CUSTOMER_LABELS)
+    csv_header = export.head(2).to_csv(index=False).splitlines()[0]
+    for label in ("购买倾向分位带", "建议动作", "频控提示"):
+        assert label in csv_header
+    assert "user_id" not in export.columns
+
+
+def test_data_quality_and_ab_plan_cards_render_in_dashboard():
+    from streamlit.testing.v1 import AppTest
+
+    def _run_cards():
+        import json
+
+        import dashboard
+
+        quality = json.loads((dashboard.REPORT_DIR / "data_quality.json").read_text(encoding="utf-8"))
+        ab_plan = json.loads((dashboard.REPORT_DIR / "ab_test_plan.json").read_text(encoding="utf-8"))
+        dashboard.render_data_quality_card({})
+        dashboard.render_ab_plan_card({})
+        dashboard.render_data_quality_card(quality)
+        dashboard.render_ab_plan_card(ab_plan)
+
+    app = AppTest.from_function(_run_cards, default_timeout=30).run()
+    assert not app.exception
+    rendered = " ".join(m.value for m in app.markdown) + " " + " ".join(c.value for c in app.caption)
+    for token in ("175,637,473", "191,860", "385,191", "770,382"):
+        assert token in rendered
+
+
+def test_behavior_and_model_pages_reflect_latest_p1_disclosures():
+    from streamlit.testing.v1 import AppTest
+
+    app_path = str(__import__("pathlib").Path(__file__).parents[1] / "dashboard.py")
+    app = AppTest.from_file(app_path, default_timeout=30).run()
+    assert not app.exception
+
+    # 行为与留存页：完整自然周 + D7 加权/日均与左删失说明
+    app.sidebar.radio[0].set_value("行为与留存").run()
+    assert not app.exception
+    behavior_text = " ".join(m.value for m in app.markdown) + " " + " ".join(c.value for c in app.caption)
+    assert "19 个完整自然周" in behavior_text
+    assert "2022-06-20" in behavior_text
+    assert "2.29%" in behavior_text
+    assert "2.25%" in behavior_text
+    assert "左删失" in behavior_text
+
+    # 建模与解释页：主选模型动态标题 + 无裸露 net_add_to_cart + 早停隔离说明
+    app.sidebar.radio[0].set_value("建模与解释").run()
+    assert not app.exception
+    model_text = " ".join(m.value for m in app.markdown) + " " + " ".join(c.value for c in app.caption)
+    assert "逻辑回归特征重要性 Top-12" in model_text
+    assert "net_add_to_cart" not in model_text
+    assert "13.88" in model_text
+    assert "早停隔离" in model_text

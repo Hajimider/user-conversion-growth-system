@@ -21,9 +21,9 @@
     "test_rows": 120659,
     "baseline_positive_rate": 0.004259939167405664,
     "top_k_fraction": 0.1,
-    "top_k_precision": 0.029423953584749276,
-    "top_k_recall": 0.6906614785992218,
-    "lift_at_10": 6.9071299914051805
+    "top_k_precision": 0.02851222544550352,
+    "top_k_recall": 0.669260700389105,
+    "lift_at_10": 6.6931062451926255
   },
   "scoring": {
     "cutoff": "2022-11-09T23:58:10+00:00",
@@ -33,17 +33,23 @@
   },
   "segment_counts": {
     "浅层浏览访客": 39332,
-    "高意向加购待转化": 2900,
-    "沉睡客户": 1169,
-    "待唤醒": 780,
-    "稳健回购": 708,
-    "高频复购": 62,
+    "高意向加购待转化": 3142,
+    "沉睡客户": 927,
+    "稳健回购": 754,
+    "待唤醒": 547,
+    "高频复购": 249,
     "其他行为待转化": 13
   },
   "priority_counts": {
-    "低频培育": 23022,
-    "持续观察": 19229,
-    "优先触达": 2713
+    "低频培育": 22911,
+    "持续观察": 18247,
+    "优先触达": 3806
+  },
+  "retention_summary": {
+    "d7_weighted_rate": 0.022917518452368144,
+    "d7_unweighted_daily_mean": 0.022458983881342112,
+    "cohort_count": 133,
+    "left_censoring_note": "首日队列受观测窗起点左删失影响，D7 口径仅纳入可完整观测 7 天的队列。"
   },
   "behavior": {
     "daily_trend": [
@@ -1205,7 +1211,68 @@
         "mean": 0.10615504479937671,
         "purchase_rate": 0.10615504479937671
       }
-    ]
+    ],
+    "transition_rule": "按用户时间升序，仅统计 0 < delta_seconds <= 86400 的相邻事件；同秒并发事件与超过会话间隔的事件对排除",
+    "excluded_same_second_pairs": 64090,
+    "excluded_over_gap_pairs": 121874,
+    "top_transitions": [
+      {
+        "path": "搜索 → 浏览",
+        "is_same_event": false,
+        "occurrences": 60934
+      },
+      {
+        "path": "浏览 → 加购",
+        "is_same_event": false,
+        "occurrences": 35997
+      },
+      {
+        "path": "加购 → 浏览",
+        "is_same_event": false,
+        "occurrences": 25587
+      },
+      {
+        "path": "浏览 → 搜索",
+        "is_same_event": false,
+        "occurrences": 12609
+      },
+      {
+        "path": "浏览 → 移出购物车",
+        "is_same_event": false,
+        "occurrences": 7037
+      },
+      {
+        "path": "移出购物车 → 浏览",
+        "is_same_event": false,
+        "occurrences": 5966
+      },
+      {
+        "path": "浏览 → 购买",
+        "is_same_event": false,
+        "occurrences": 4873
+      },
+      {
+        "path": "购买 → 浏览",
+        "is_same_event": false,
+        "occurrences": 4481
+      },
+      {
+        "path": "加购 → 移出购物车",
+        "is_same_event": false,
+        "occurrences": 1961
+      },
+      {
+        "path": "搜索 → 加购",
+        "is_same_event": false,
+        "occurrences": 1393
+      }
+    ],
+    "weekly_trend_rule": "仅保留覆盖自然周完整 7 个日历日的周，首尾不完整周剔除",
+    "excluded_incomplete_weeks": [
+      "2022-06-20",
+      "2022-11-07"
+    ],
+    "complete_week_count": 19
   },
   "sql": {
     "engine": "sqlite3",
@@ -2553,177 +2620,205 @@
     "dropped_collinear": [
       "net_add_to_cart"
     ],
+    "dropped_redundant": [
+      "max_price_bucket_30d"
+    ],
     "dropped_constant": [],
+    "imputation": {
+      "strategy": "median",
+      "fit_scope": "training_snapshots",
+      "features": [
+        "view_count",
+        "search_count",
+        "add_to_cart_count",
+        "remove_from_cart_count",
+        "purchase_count",
+        "active_days",
+        "unique_items",
+        "days_since_last_event",
+        "recent_7d_views",
+        "recent_7d_searches",
+        "recent_7d_add_to_cart",
+        "recent_7d_remove_from_cart",
+        "recent_7d_purchases",
+        "recent_7d_activity_ratio",
+        "cart_to_view_ratio",
+        "purchase_to_view_ratio",
+        "mean_price_bucket_30d",
+        "unique_categories_30d",
+        "price_bucket_spread"
+      ]
+    },
     "features": [
       {
         "feature": "view_count",
-        "coefficient": -0.003538151800170354,
-        "odds_ratio": 0.9964681000833657,
+        "coefficient": -0.0024953425558327112,
+        "odds_ratio": 0.9975077682233782,
         "ci95_or": [
-          0.9935417891558446,
-          0.9994030299695837
+          0.9939251936347722,
+          1.0011032560983817
         ]
       },
       {
         "feature": "search_count",
-        "coefficient": 0.0009625440816160665,
-        "odds_ratio": 1.0009630074758378,
+        "coefficient": -0.0023990557041229325,
+        "odds_ratio": 0.9976038197301109,
         "ci95_or": [
-          0.9828442527276144,
-          1.0194157818540435
+          0.9738233689578275,
+          1.021964981396135
         ]
       },
       {
         "feature": "add_to_cart_count",
-        "coefficient": -0.020227254825631896,
-        "odds_ratio": 0.9799759437373117,
+        "coefficient": 0.004806218870263394,
+        "odds_ratio": 1.0048177872661668,
         "ci95_or": [
-          0.9422773960140599,
-          1.0191827315037332
+          0.9586747831867782,
+          1.0531817497589941
         ]
       },
       {
         "feature": "remove_from_cart_count",
-        "coefficient": 0.018630582092873094,
-        "odds_ratio": 1.0188052142008817,
+        "coefficient": -0.023650528891448377,
+        "odds_ratio": 0.976626953031021,
         "ci95_or": [
-          0.9628304784297064,
-          1.078034075298213
+          0.9132195588060854,
+          1.0444369004028171
         ]
       },
       {
         "feature": "purchase_count",
-        "coefficient": 0.1748061443156654,
-        "odds_ratio": 1.1910153091439115,
+        "coefficient": 0.15011282398429407,
+        "odds_ratio": 1.1619653328915551,
         "ci95_or": [
-          1.0866231489358085,
-          1.3054364505343012
+          1.0375159640839995,
+          1.3013423229914471
         ]
       },
       {
         "feature": "active_days",
-        "coefficient": 0.1305890731084544,
-        "odds_ratio": 1.13949943412997,
+        "coefficient": 0.15126397330184818,
+        "odds_ratio": 1.1633036986731689,
         "ci95_or": [
-          1.1111831646969959,
-          1.1685372867726926
+          1.1322267375820132,
+          1.195233649257157
         ]
       },
       {
         "feature": "unique_items",
-        "coefficient": -0.05501401579631116,
-        "odds_ratio": 0.9464718823034032,
+        "coefficient": -0.13982645903357627,
+        "odds_ratio": 0.8695091177589019,
         "ci95_or": [
-          0.8806055047567605,
-          1.0172648469173333
+          0.7848132555173409,
+          0.9633452296463649
         ]
       },
       {
         "feature": "days_since_last_event",
-        "coefficient": -0.05390686600977592,
-        "odds_ratio": 0.9475203487434555,
+        "coefficient": -0.06562233898916155,
+        "odds_ratio": 0.9364844711876703,
         "ci95_or": [
-          0.935249138353776,
-          0.9599525671450673
+          0.9237769780417111,
+          0.9493667688436931
         ]
       },
       {
         "feature": "recent_7d_views",
-        "coefficient": 0.005892271080955963,
-        "odds_ratio": 1.0059096646559735,
+        "coefficient": 0.006656443187065215,
+        "odds_ratio": 1.0066786465428021,
         "ci95_or": [
-          1.0022437428502986,
-          1.009588995358218
+          0.9989529019992625,
+          1.0144641407788777
         ]
       },
       {
         "feature": "recent_7d_searches",
-        "coefficient": 0.005010351932688601,
-        "odds_ratio": 1.0050229247352183,
+        "coefficient": 0.0029414146734932523,
+        "odds_ratio": 1.0029457448782357,
         "ci95_or": [
-          0.9808799556949381,
-          1.0297601387192303
+          0.9716584957429132,
+          1.0352404384631713
         ]
       },
       {
         "feature": "recent_7d_add_to_cart",
-        "coefficient": 0.032178543664221085,
-        "odds_ratio": 1.0327018712220815,
+        "coefficient": 0.02716980659486885,
+        "odds_ratio": 1.0275422714042983,
         "ci95_or": [
-          0.9727517246938945,
-          1.0963467118613295
+          0.9618349050162974,
+          1.0977384102158512
         ]
       },
       {
         "feature": "recent_7d_remove_from_cart",
-        "coefficient": 0.013509826010079277,
-        "odds_ratio": 1.013601496059791,
+        "coefficient": 0.04202524460499066,
+        "odds_ratio": 1.0429208065422422,
         "ci95_or": [
-          0.9389378514777376,
-          1.0942023385229411
+          0.9487965712522702,
+          1.1463825246365933
         ]
       },
       {
         "feature": "recent_7d_purchases",
-        "coefficient": -0.0043138924565624725,
-        "odds_ratio": 0.9956953990119006,
+        "coefficient": 0.016823581922479687,
+        "odds_ratio": 1.0169658953304654,
         "ci95_or": [
-          0.9269783657655727,
-          1.0695064353467225
+          0.9342274120468993,
+          1.1070319912785604
         ]
       },
       {
         "feature": "recent_7d_activity_ratio",
-        "coefficient": -0.06927790822772213,
-        "odds_ratio": 0.9330673369531189,
+        "coefficient": -0.21019789393544636,
+        "odds_ratio": 0.8104238521347483,
         "ci95_or": [
-          0.7664491383501656,
-          1.1359066267108642
+          0.6618755161890137,
+          0.9923117021922955
         ]
       },
       {
         "feature": "cart_to_view_ratio",
-        "coefficient": 0.1368994627026739,
-        "odds_ratio": 1.1467128553135792,
+        "coefficient": 0.8037478148088798,
+        "odds_ratio": 2.2338974933894384,
         "ci95_or": [
-          0.8372772059223696,
-          1.570507787910974
+          1.5791143855807914,
+          3.1601877967416563
         ]
       },
       {
         "feature": "purchase_to_view_ratio",
-        "coefficient": 1.028777978941924,
-        "odds_ratio": 2.797644963877819,
+        "coefficient": 1.6002056256019057,
+        "odds_ratio": 4.954050999387599,
         "ci95_or": [
-          1.3771702964158683,
-          5.683260352245816
+          2.1464666729428212,
+          11.433963365890584
         ]
       },
       {
         "feature": "mean_price_bucket_30d",
-        "coefficient": -0.012085823389405994,
-        "odds_ratio": 0.9879869168373497,
+        "coefficient": 0.004340705284362652,
+        "odds_ratio": 1.0043501397914112,
         "ci95_or": [
-          0.9803718672304725,
-          0.9956611164284864
-        ]
-      },
-      {
-        "feature": "max_price_bucket_30d",
-        "coefficient": 0.034350873264635665,
-        "odds_ratio": 1.0349476784989864,
-        "ci95_or": [
-          1.0268851239711478,
-          1.0430735359065695
+          0.9956685672901603,
+          1.0131074098727308
         ]
       },
       {
         "feature": "unique_categories_30d",
-        "coefficient": 0.07841707633316254,
-        "odds_ratio": 1.0815736633894197,
+        "coefficient": 0.22876592550010957,
+        "odds_ratio": 1.2570477617436122,
         "ci95_or": [
-          0.9780012589075999,
-          1.1961146048464657
+          1.0936797652252321,
+          1.4448187902417724
+        ]
+      },
+      {
+        "feature": "price_bucket_spread",
+        "coefficient": 0.03799694144975251,
+        "odds_ratio": 1.038728055871687,
+        "ci95_or": [
+          1.0280237823995084,
+          1.0495437873398077
         ]
       }
     ],
@@ -2732,79 +2827,79 @@
       "features": [
         {
           "feature": "view_count",
-          "vif": 6.2591164512920425
+          "vif": 6.238271837773347
         },
         {
           "feature": "search_count",
-          "vif": 4.402056838763071
+          "vif": 4.3737245441839745
         },
         {
           "feature": "add_to_cart_count",
-          "vif": 9.902360660635328
+          "vif": 9.870176774843666
         },
         {
           "feature": "remove_from_cart_count",
-          "vif": 9.059276067727046
+          "vif": 9.055757102680625
         },
         {
           "feature": "purchase_count",
-          "vif": 2.2995681469218114
+          "vif": 2.300661793275329
         },
         {
           "feature": "active_days",
-          "vif": 1.6775427904260527
+          "vif": 1.6738601751418423
         },
         {
           "feature": "unique_items",
-          "vif": 14.016379804063469
+          "vif": 13.882932845075715
         },
         {
           "feature": "days_since_last_event",
-          "vif": 2.2174813243798748
+          "vif": 2.217035046912251
         },
         {
           "feature": "recent_7d_views",
-          "vif": 4.254791940406831
+          "vif": 4.252800073045569
         },
         {
           "feature": "recent_7d_searches",
-          "vif": 3.3181405130643995
+          "vif": 3.3179990957814014
         },
         {
           "feature": "recent_7d_add_to_cart",
-          "vif": 5.777912155350143
+          "vif": 5.775797740600279
         },
         {
           "feature": "recent_7d_remove_from_cart",
-          "vif": 4.627253372944107
+          "vif": 4.627249206688314
         },
         {
           "feature": "recent_7d_purchases",
-          "vif": 1.5894648306490446
+          "vif": 1.589452663218296
         },
         {
           "feature": "recent_7d_activity_ratio",
-          "vif": 2.2311829072601825
+          "vif": 2.2308725198892208
         },
         {
           "feature": "cart_to_view_ratio",
-          "vif": 1.4312751229773457
+          "vif": 1.2750900444493245
         },
         {
           "feature": "purchase_to_view_ratio",
-          "vif": 1.1655743774836202
+          "vif": 1.1524953309498425
         },
         {
           "feature": "mean_price_bucket_30d",
-          "vif": 58.50046425591849
-        },
-        {
-          "feature": "max_price_bucket_30d",
-          "vif": 68.32982546403632
+          "vif": 1.0677976824278916
         },
         {
           "feature": "unique_categories_30d",
-          "vif": 8.648608182173406
+          "vif": 7.681171787631747
+        },
+        {
+          "feature": "price_bucket_spread",
+          "vif": 2.0719603281319516
         }
       ],
       "threshold_note": "VIF 大于 5 表示需要关注共线性，不能单独作为删除变量依据"
@@ -2850,70 +2945,70 @@
           "positive_rate": 0.0035387100353871004,
           "top_k_fraction": 0.1,
           "top_k_n": 8110,
-          "roc_auc": 0.8728331428833563,
-          "pr_auc": 0.0783555487689848,
+          "roc_auc": 0.8732876963336339,
+          "pr_auc": 0.07700645000303802,
           "precision_at_10": 0.025770653514180026,
           "recall_at_10": 0.7282229965156795,
-          "brier": 0.003416551536635196,
-          "log_loss": 0.01842753139512396,
+          "brier": 0.0034401793546860204,
+          "log_loss": 0.018558502302224163,
           "calibration_curve": [
             {
-              "mean_predicted": 0.0007393870277676673,
+              "mean_predicted": 0.0007454322168929714,
               "fraction_positive": 0.0007397361607693256
             },
             {
-              "mean_predicted": 0.0008979397593441947,
+              "mean_predicted": 0.0009094572995030287,
               "fraction_positive": 0.0006165228113440197
             },
             {
-              "mean_predicted": 0.0010849474270112588,
+              "mean_predicted": 0.0011019480314844975,
               "fraction_positive": 0.0004932182490752158
             },
             {
-              "mean_predicted": 0.0012920143042004192,
+              "mean_predicted": 0.0013157194159077062,
               "fraction_positive": 0.0007398273736128237
             },
             {
-              "mean_predicted": 0.0015417900911454203,
-              "fraction_positive": 0.0004931574405128837
+              "mean_predicted": 0.0015734887899470002,
+              "fraction_positive": 0.0003698680803846628
             },
             {
-              "mean_predicted": 0.0018149968277192932,
+              "mean_predicted": 0.001855017672571658,
               "fraction_positive": 0.0007398273736128237
             },
             {
-              "mean_predicted": 0.002118885123164822,
+              "mean_predicted": 0.002168622818676245,
+              "fraction_positive": 0.0013563501849568433
+            },
+            {
+              "mean_predicted": 0.0025365495718556,
               "fraction_positive": 0.0012330456226880395
             },
             {
-              "mean_predicted": 0.0024678448260379926,
-              "fraction_positive": 0.0012330456226880395
-            },
-            {
-              "mean_predicted": 0.0033042023488403273,
+              "mean_predicted": 0.003422659573561985,
               "fraction_positive": 0.0033292231812577064
             },
             {
-              "mean_predicted": 0.022107197519957527,
+              "mean_predicted": 0.021818036916639638,
               "fraction_positive": 0.025767476266798175
             }
           ],
           "time_segments": [
             {
-              "time_segment": "2022-09-22 00:00:00+00:00",
+              "time_segment": "2022-09-24",
               "n": 41057,
               "positive_rate": 0.0032637552670677352,
-              "pr_auc": 0.0821461304533103,
-              "roc_auc": 0.8777171980432126,
-              "brier": 0.0031440518550317972
+              "pr_auc": 0.08084433818997477,
+              "roc_auc": 0.8780872049108611,
+              "brier": 0.0031764763698027224
             },
             {
-              "time_segment": "2022-09-29 00:00:00+00:00",
+              "time_segment": "2022-10-01",
               "n": 40046,
               "positive_rate": 0.0038206063027518356,
-              "pr_auc": 0.08022532097475847,
-              "roc_auc": 0.8683521721257961,
-              "brier": 0.003695930736245411
+              "pr_auc": 0.0789732542512583,
+              "roc_auc": 0.8689305165828396,
+              "brier": 0.0037105397764598184
             }
           ]
         },
@@ -2922,78 +3017,78 @@
           "positive_rate": 0.004259939167405664,
           "top_k_fraction": 0.1,
           "top_k_n": 12065,
-          "roc_auc": 0.8611121969513815,
-          "pr_auc": 0.08315260018317713,
+          "roc_auc": 0.8611991055554953,
+          "pr_auc": 0.08238765115098766,
           "precision_at_10": 0.02851222544550352,
           "recall_at_10": 0.669260700389105,
-          "brier": 0.004099306698723513,
-          "log_loss": 0.021922343084566143,
+          "brier": 0.0041182531501533235,
+          "log_loss": 0.022015763405618824,
           "calibration_curve": [
             {
-              "mean_predicted": 0.0007463946960069722,
+              "mean_predicted": 0.0007525423308589087,
               "fraction_positive": 0.0007458975634012929
             },
             {
-              "mean_predicted": 0.0009231188721532011,
+              "mean_predicted": 0.0009351937720775894,
               "fraction_positive": 0.0006630200563567048
             },
             {
-              "mean_predicted": 0.0011179002593969777,
-              "fraction_positive": 0.0007458975634012929
+              "mean_predicted": 0.0011356217028226298,
+              "fraction_positive": 0.0006630200563567048
             },
             {
-              "mean_predicted": 0.0013408294889145998,
-              "fraction_positive": 0.0009116525774904691
+              "mean_predicted": 0.001365752192366363,
+              "fraction_positive": 0.0010774075915796454
             },
             {
-              "mean_predicted": 0.001595137173863753,
+              "mean_predicted": 0.0016279767849133836,
               "fraction_positive": 0.000994530084535057
             },
             {
-              "mean_predicted": 0.0018795530233455856,
-              "fraction_positive": 0.0009946125155408205
+              "mean_predicted": 0.0019208175764809435,
+              "fraction_positive": 0.0010774968918358888
             },
             {
-              "mean_predicted": 0.0021887606760162847,
-              "fraction_positive": 0.0014089176197579977
+              "mean_predicted": 0.002241339195102737,
+              "fraction_positive": 0.0012431626056688214
             },
             {
-              "mean_predicted": 0.002538968214092879,
+              "mean_predicted": 0.002611158908043598,
               "fraction_positive": 0.0022376926902038788
             },
             {
-              "mean_predicted": 0.0034461904592201116,
+              "mean_predicted": 0.0035669099748463066,
               "fraction_positive": 0.005387037957898227
             },
             {
-              "mean_predicted": 0.02445871261011735,
+              "mean_predicted": 0.024136855863968708,
               "fraction_positive": 0.028509862423338306
             }
           ],
           "time_segments": [
             {
-              "time_segment": "2022-10-13 00:00:00+00:00",
+              "time_segment": "2022-10-15",
               "n": 40083,
               "positive_rate": 0.004016665419255046,
-              "pr_auc": 0.07688953760127584,
-              "roc_auc": 0.8770502324252789,
-              "brier": 0.0038868465445550345
+              "pr_auc": 0.07537237187072642,
+              "roc_auc": 0.877894736350791,
+              "brier": 0.0039097912851381745
             },
             {
-              "time_segment": "2022-10-20 00:00:00+00:00",
+              "time_segment": "2022-10-22",
               "n": 39881,
               "positive_rate": 0.00493969559439332,
-              "pr_auc": 0.0869022710029618,
-              "roc_auc": 0.8531341122788814,
-              "brier": 0.004742459050149207
+              "pr_auc": 0.08664092774553492,
+              "roc_auc": 0.852223619896676,
+              "brier": 0.004756550422602807
             },
             {
-              "time_segment": "2022-10-27 00:00:00+00:00",
+              "time_segment": "2022-10-29",
               "n": 40695,
               "positive_rate": 0.003833394765941762,
-              "pr_auc": 0.09275370958428059,
-              "roc_auc": 0.8555195503412036,
-              "brier": 0.0036782840038550257
+              "pr_auc": 0.09172995734598431,
+              "roc_auc": 0.8559893416975486,
+              "brier": 0.0036980502606790483
             }
           ]
         }
@@ -3004,70 +3099,58 @@
           "positive_rate": 0.0035387100353871004,
           "top_k_fraction": 0.1,
           "top_k_n": 8110,
-          "roc_auc": 0.8831867693429458,
-          "pr_auc": 0.08215595786845728,
-          "precision_at_10": 0.025770653514180026,
-          "recall_at_10": 0.7282229965156795,
-          "brier": 0.0033734099784337975,
-          "log_loss": 0.018080253292509566,
+          "roc_auc": 0.881143154286211,
+          "pr_auc": 0.075104123082121,
+          "precision_at_10": 0.02564734895191122,
+          "recall_at_10": 0.7247386759581882,
+          "brier": 0.0034042990116771436,
+          "log_loss": 0.019004266318856492,
           "calibration_curve": [
             {
-              "mean_predicted": 0.0008111068157450787,
-              "fraction_positive": 0.00044943820224719103
+              "mean_predicted": 0.002142281443248233,
+              "fraction_positive": 0.00046618374811733485
             },
             {
-              "mean_predicted": 0.0008575273149540125,
-              "fraction_positive": 0.00045715778474399166
+              "mean_predicted": 0.002162209136638099,
+              "fraction_positive": 0.00045369110117311556
             },
             {
-              "mean_predicted": 0.0008635347790020352,
-              "fraction_positive": 0.0
+              "mean_predicted": 0.0022763318995226325,
+              "fraction_positive": 0.000958641468090934
             },
             {
-              "mean_predicted": 0.0008946932662625132,
-              "fraction_positive": 0.0004971414367387521
+              "mean_predicted": 0.0024252960634107397,
+              "fraction_positive": 0.002108036890645586
             },
             {
-              "mean_predicted": 0.0010259054114520843,
-              "fraction_positive": 0.0005450185306300414
+              "mean_predicted": 0.002787107497666913,
+              "fraction_positive": 0.0015912049761319254
             },
             {
-              "mean_predicted": 0.001166773135641036,
-              "fraction_positive": 0.0007075137965190322
+              "mean_predicted": 0.003673813984243021,
+              "fraction_positive": 0.0031324395439168025
             },
             {
-              "mean_predicted": 0.0015872540956436542,
-              "fraction_positive": 0.0016410737310983473
-            },
-            {
-              "mean_predicted": 0.0022367613191646343,
-              "fraction_positive": 0.0018066847335140017
-            },
-            {
-              "mean_predicted": 0.0036868671297502296,
-              "fraction_positive": 0.003138337936228973
-            },
-            {
-              "mean_predicted": 0.02468619311073663,
-              "fraction_positive": 0.025767476266798175
+              "mean_predicted": 0.014863524851158064,
+              "fraction_positive": 0.02599350162459385
             }
           ],
           "time_segments": [
             {
-              "time_segment": "2022-09-22 00:00:00+00:00",
+              "time_segment": "2022-09-24",
               "n": 41057,
               "positive_rate": 0.0032637552670677352,
-              "pr_auc": 0.08072362443286057,
-              "roc_auc": 0.890336821135872,
-              "brier": 0.0031263971034192614
+              "pr_auc": 0.073487998124845,
+              "roc_auc": 0.8859323899525904,
+              "brier": 0.003141747774199592
             },
             {
-              "time_segment": "2022-09-29 00:00:00+00:00",
+              "time_segment": "2022-10-01",
               "n": 40046,
               "positive_rate": 0.0038206063027518356,
-              "pr_auc": 0.0886512987347633,
-              "roc_auc": 0.876766100954039,
-              "brier": 0.003626658932373562
+              "pr_auc": 0.0801475251558617,
+              "roc_auc": 0.8768496578019406,
+              "brier": 0.0036734786090680403
             }
           ]
         },
@@ -3076,78 +3159,66 @@
           "positive_rate": 0.004259939167405664,
           "top_k_fraction": 0.1,
           "top_k_n": 12065,
-          "roc_auc": 0.8703308809896213,
-          "pr_auc": 0.08424396724579472,
-          "precision_at_10": 0.029423953584749276,
-          "recall_at_10": 0.6906614785992218,
-          "brier": 0.004045498958878565,
-          "log_loss": 0.021343436064745244,
+          "roc_auc": 0.8679627146381003,
+          "pr_auc": 0.08098023935991744,
+          "precision_at_10": 0.029506837961044342,
+          "recall_at_10": 0.6926070038910506,
+          "brier": 0.004081250326209064,
+          "log_loss": 0.022183227646922033,
           "calibration_curve": [
             {
-              "mean_predicted": 0.0008116279236349592,
-              "fraction_positive": 0.0008045052292839903
+              "mean_predicted": 0.002142281443246593,
+              "fraction_positive": 0.0006141091579028172
             },
             {
-              "mean_predicted": 0.0008574406310941436,
-              "fraction_positive": 0.0004236490303144417
+              "mean_predicted": 0.0021622091366372267,
+              "fraction_positive": 0.0007978723404255319
             },
             {
-              "mean_predicted": 0.0008785180932227943,
-              "fraction_positive": 0.0005947955390334573
+              "mean_predicted": 0.0022770728285500023,
+              "fraction_positive": 0.0014776505356483192
             },
             {
-              "mean_predicted": 0.0009395264127290758,
-              "fraction_positive": 0.0006557377049180328
+              "mean_predicted": 0.0024273426022967987,
+              "fraction_positive": 0.0020771020272515785
             },
             {
-              "mean_predicted": 0.0010447538211975438,
-              "fraction_positive": 0.0009026085386767759
+              "mean_predicted": 0.002828224569665415,
+              "fraction_positive": 0.0022981218797052064
             },
             {
-              "mean_predicted": 0.0012320585340653573,
-              "fraction_positive": 0.0015896921017402945
+              "mean_predicted": 0.0038310165725284843,
+              "fraction_positive": 0.004090513489991297
             },
             {
-              "mean_predicted": 0.0016859083151551523,
-              "fraction_positive": 0.0017435409732128706
-            },
-            {
-              "mean_predicted": 0.0023525574286074958,
-              "fraction_positive": 0.0022061418990469467
-            },
-            {
-              "mean_predicted": 0.003979854492673512,
-              "fraction_positive": 0.004476498383486694
-            },
-            {
-              "mean_predicted": 0.028128723814943263,
-              "fraction_positive": 0.029421515000828777
+              "mean_predicted": 0.016434224549344886,
+              "fraction_positive": 0.0294728102947281
             }
           ],
           "time_segments": [
             {
-              "time_segment": "2022-10-13 00:00:00+00:00",
+              "time_segment": "2022-10-15",
               "n": 40083,
               "positive_rate": 0.004016665419255046,
-              "pr_auc": 0.07780405799820189,
-              "roc_auc": 0.8807937123353271,
-              "brier": 0.003844275536620252
+              "pr_auc": 0.07834370531075992,
+              "roc_auc": 0.8801415088615347,
+              "brier": 0.0038554785979485087
             },
             {
-              "time_segment": "2022-10-20 00:00:00+00:00",
+              "time_segment": "2022-10-22",
               "n": 39881,
               "positive_rate": 0.00493969559439332,
-              "pr_auc": 0.09118558560038595,
-              "roc_auc": 0.8622173546653078,
-              "brier": 0.004682734815729082
+              "pr_auc": 0.08354918165973851,
+              "roc_auc": 0.858760476802271,
+              "brier": 0.004745301902315286
             },
             {
-              "time_segment": "2022-10-27 00:00:00+00:00",
+              "time_segment": "2022-10-29",
               "n": 40695,
               "positive_rate": 0.003833394765941762,
-              "pr_auc": 0.09445217954823298,
-              "roc_auc": 0.8701799343588731,
-              "brier": 0.0036192066681137165
+              "pr_auc": 0.0899330565961603,
+              "roc_auc": 0.8673966854330208,
+              "brier": 0.0036528578277983375
             }
           ]
         }
@@ -3156,19 +3227,26 @@
     "artifacts": {
       "logistic": {
         "path": "logistic.joblib",
-        "model_fingerprint": "91a473d7f5a3f048665018695c137e6b5a5a9f6642281562140da8f0352bfe51",
+        "model_fingerprint": "ae20172bcb4fb3fdd77a30b237f954179571d3c6f2725afe7b121e2275c7f53f",
         "feature_version": "conversion_features_v3"
       },
       "tree": {
         "path": "tree.joblib",
-        "model_fingerprint": "83d634a945fae9d92179344b127dd83a5f3c3affe58ac49a183ce1810f2f7a0a",
+        "model_fingerprint": "90e081a933364f22be52921289a383f2a784837492c7b832b81c8d1f973c2ddc",
         "feature_version": "conversion_features_v3"
       }
     },
     "selection_status": "validation_pr_auc",
     "selection_note": "模型按验证集 PR-AUC 选择。",
-    "selected_model": "tree",
-    "tree_iterations": 75,
+    "selected_model": "logistic",
+    "tree_iterations": 15,
+    "early_stopping": {
+      "used": true,
+      "fit_rows": 235073,
+      "early_stop_rows": 82230,
+      "best_iteration": 15,
+      "valid_used_for_early_stopping": false
+    },
     "stability": {
       "evaluation_scope": "最终测试集，仅用于报告，不参与选模",
       "segments": [
@@ -3177,121 +3255,121 @@
           "分组": "2022-10-15",
           "n": 40083,
           "positive_rate": 0.004016665419255046,
-          "pr_auc": 0.07780405799820189,
-          "roc_auc": 0.8807937123353271,
-          "precision_at_10": 0.028193612774451097,
-          "recall_at_10": 0.7018633540372671,
-          "brier": 0.003844275536620252
+          "pr_auc": 0.07537237187072642,
+          "roc_auc": 0.877894736350791,
+          "precision_at_10": 0.027694610778443114,
+          "recall_at_10": 0.6894409937888198,
+          "brier": 0.0039097912851381745
         },
         {
           "维度": "日期",
           "分组": "2022-10-22",
           "n": 39881,
           "positive_rate": 0.00493969559439332,
-          "pr_auc": 0.09118558560038595,
-          "roc_auc": 0.8622173546653078,
-          "precision_at_10": 0.034102306920762285,
-          "recall_at_10": 0.6903553299492385,
-          "brier": 0.004682734815729082
+          "pr_auc": 0.08664092774553492,
+          "roc_auc": 0.852223619896676,
+          "precision_at_10": 0.03234704112337011,
+          "recall_at_10": 0.6548223350253807,
+          "brier": 0.004756550422602807
         },
         {
           "维度": "日期",
           "分组": "2022-10-29",
           "n": 40695,
           "positive_rate": 0.003833394765941762,
-          "pr_auc": 0.09445217954823298,
-          "roc_auc": 0.8701799343588731,
+          "pr_auc": 0.09172995734598431,
+          "roc_auc": 0.8559893416975486,
           "precision_at_10": 0.025804866060457114,
           "recall_at_10": 0.6730769230769231,
-          "brier": 0.0036192066681137165
+          "brier": 0.0036980502606790483
         }
       ]
     },
     "explanation": {
-      "method": "LightGBM 特征重要性（分裂增益占比）",
+      "method": "逻辑回归标准化系数绝对值占比",
       "feature_version": "conversion_features_v3",
-      "model_name": "tree",
-      "model_fingerprint": "83d634a945fae9d92179344b127dd83a5f3c3affe58ac49a183ce1810f2f7a0a",
+      "model_name": "logistic",
+      "model_fingerprint": "ae20172bcb4fb3fdd77a30b237f954179571d3c6f2725afe7b121e2275c7f53f",
       "global_importance": [
         {
-          "feature": "purchase_count",
-          "importance": 0.17496691604523484
-        },
-        {
-          "feature": "max_price_bucket_30d",
-          "importance": 0.173928462335297
-        },
-        {
-          "feature": "purchase_to_view_ratio",
-          "importance": 0.16209277227404703
-        },
-        {
-          "feature": "mean_price_bucket_30d",
-          "importance": 0.13124946930555878
-        },
-        {
           "feature": "days_since_last_event",
-          "importance": 0.10249447898062206
-        },
-        {
-          "feature": "view_count",
-          "importance": 0.06745369353871022
-        },
-        {
-          "feature": "active_days",
-          "importance": 0.059094000774680695
+          "importance": 0.1937112525184042
         },
         {
           "feature": "unique_categories_30d",
-          "importance": 0.027709227117716166
+          "importance": 0.17338929628761776
         },
         {
-          "feature": "cart_to_view_ratio",
-          "importance": 0.018167903898539395
+          "feature": "purchase_count",
+          "importance": 0.10623433236044005
         },
         {
-          "feature": "recent_7d_views",
-          "importance": 0.014936572597700584
+          "feature": "mean_price_bucket_30d",
+          "importance": 0.09584751138293247
         },
         {
-          "feature": "recent_7d_activity_ratio",
-          "importance": 0.013979914383267667
+          "feature": "max_price_bucket_30d",
+          "importance": 0.09481207055946542
         },
         {
-          "feature": "search_count",
-          "importance": 0.01176625352463531
-        },
-        {
-          "feature": "unique_items",
-          "importance": 0.009081555796282873
-        },
-        {
-          "feature": "add_to_cart_count",
-          "importance": 0.008010623717636296
-        },
-        {
-          "feature": "recent_7d_searches",
-          "importance": 0.007676623860827021
+          "feature": "view_count",
+          "importance": 0.0807466162776422
         },
         {
           "feature": "net_add_to_cart",
-          "importance": 0.005703278971113388
-        },
-        {
-          "feature": "recent_7d_add_to_cart",
-          "importance": 0.005491009353959882
-        },
-        {
-          "feature": "recent_7d_remove_from_cart",
-          "importance": 0.0023397943876021766
-        },
-        {
-          "feature": "recent_7d_purchases",
-          "importance": 0.002203065765763074
+          "importance": 0.05740915848604384
         },
         {
           "feature": "remove_from_cart_count",
-          "importance": 0.0016543833708055277
+          "importance": 0.05106878012694079
+        },
+        {
+          "feature": "active_days",
+          "importance": 0.04109831548042428
+        },
+        {
+          "feature": "cart_to_view_ratio",
+          "importance": 0.017542448942124242
+        },
+        {
+          "feature": "recent_7d_remove_from_cart",
+          "importance": 0.016510171062143857
+        },
+        {
+          "feature": "recent_7d_add_to_cart",
+          "importance": 0.015928683864098236
+        },
+        {
+          "feature": "recent_7d_searches",
+          "importance": 0.01206121226073386
+        },
+        {
+          "feature": "recent_7d_purchases",
+          "importance": 0.011407000289873563
+        },
+        {
+          "feature": "add_to_cart_count",
+          "importance": 0.009503322218952602
+        },
+        {
+          "feature": "recent_7d_views",
+          "importance": 0.005109041390429465
+        },
+        {
+          "feature": "purchase_to_view_ratio",
+          "importance": 0.0047547175539840725
+        },
+        {
+          "feature": "unique_items",
+          "importance": 0.004589901292493959
+        },
+        {
+          "feature": "search_count",
+          "importance": 0.0042689120687250575
+        },
+        {
+          "feature": "recent_7d_activity_ratio",
+          "importance": 0.004007255576530168
         }
       ]
     },
@@ -3299,87 +3377,87 @@
       "method": "LightGBM 特征重要性（分裂增益占比）",
       "feature_version": "conversion_features_v3",
       "model_name": "tree",
-      "model_fingerprint": "83d634a945fae9d92179344b127dd83a5f3c3affe58ac49a183ce1810f2f7a0a",
+      "model_fingerprint": "90e081a933364f22be52921289a383f2a784837492c7b832b81c8d1f973c2ddc",
       "global_importance": [
         {
-          "feature": "purchase_count",
-          "importance": 0.17496691604523484
-        },
-        {
-          "feature": "max_price_bucket_30d",
-          "importance": 0.173928462335297
-        },
-        {
           "feature": "purchase_to_view_ratio",
-          "importance": 0.16209277227404703
+          "importance": 0.24690022789510208
+        },
+        {
+          "feature": "purchase_count",
+          "importance": 0.18039156701739795
         },
         {
           "feature": "mean_price_bucket_30d",
-          "importance": 0.13124946930555878
+          "importance": 0.1579713101829842
+        },
+        {
+          "feature": "max_price_bucket_30d",
+          "importance": 0.13163596487610554
         },
         {
           "feature": "days_since_last_event",
-          "importance": 0.10249447898062206
+          "importance": 0.10104578817098203
         },
         {
           "feature": "view_count",
-          "importance": 0.06745369353871022
+          "importance": 0.04690472613347641
         },
         {
           "feature": "active_days",
-          "importance": 0.059094000774680695
+          "importance": 0.03668853861731491
         },
         {
           "feature": "unique_categories_30d",
-          "importance": 0.027709227117716166
+          "importance": 0.032078112865293384
         },
         {
           "feature": "cart_to_view_ratio",
-          "importance": 0.018167903898539395
+          "importance": 0.015929271551233585
         },
         {
           "feature": "recent_7d_views",
-          "importance": 0.014936572597700584
+          "importance": 0.011038853255500698
         },
         {
           "feature": "recent_7d_activity_ratio",
-          "importance": 0.013979914383267667
-        },
-        {
-          "feature": "search_count",
-          "importance": 0.01176625352463531
+          "importance": 0.009632692462166711
         },
         {
           "feature": "unique_items",
-          "importance": 0.009081555796282873
+          "importance": 0.00755813300155219
         },
         {
           "feature": "add_to_cart_count",
-          "importance": 0.008010623717636296
+          "importance": 0.005877663032900411
         },
         {
           "feature": "recent_7d_searches",
-          "importance": 0.007676623860827021
-        },
-        {
-          "feature": "net_add_to_cart",
-          "importance": 0.005703278971113388
+          "importance": 0.005310658624826415
         },
         {
           "feature": "recent_7d_add_to_cart",
-          "importance": 0.005491009353959882
+          "importance": 0.004932260592675502
         },
         {
-          "feature": "recent_7d_remove_from_cart",
-          "importance": 0.0023397943876021766
+          "feature": "search_count",
+          "importance": 0.004272747792012305
+        },
+        {
+          "feature": "net_add_to_cart",
+          "importance": 0.0014155178264773328
         },
         {
           "feature": "recent_7d_purchases",
-          "importance": 0.002203065765763074
+          "importance": 0.0004159661019983555
         },
         {
           "feature": "remove_from_cart_count",
-          "importance": 0.0016543833708055277
+          "importance": 0.0
+        },
+        {
+          "feature": "recent_7d_remove_from_cart",
+          "importance": 0.0
         }
       ]
     }

@@ -18,6 +18,7 @@ from sklearn.metrics import (
     log_loss,
     roc_auc_score,
 )
+from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
@@ -55,7 +56,7 @@ def _top_k(y: pd.Series, p: np.ndarray, fraction: float = 0.1) -> tuple[float | 
 
 
 def _evaluate(model, frame: pd.DataFrame, feature_columns: list[str]) -> dict:
-    x, y = frame[feature_columns].fillna(0), frame["label"].astype(int)
+    x, y = frame[feature_columns], frame["label"].astype(int)
     p = model.predict_proba(x)[:, 1]
     precision, recall = _top_k(y, p)
     prob_true, prob_pred = calibration_curve(y, p, n_bins=10, strategy="quantile")
@@ -64,7 +65,7 @@ def _evaluate(model, frame: pd.DataFrame, feature_columns: list[str]) -> dict:
     if "cutoff" in frame:
         work = frame[["cutoff", "label"]].copy()
         work["prediction"] = p
-        work["time_segment"] = work["cutoff"].dt.floor("7D").astype(str)
+        work["time_segment"] = pd.to_datetime(work["cutoff"]).dt.strftime("%Y-%m-%d")
         for segment, part in work.groupby("time_segment", sort=True):
             segments.append({"time_segment": segment, "n": len(part), "positive_rate": float(part["label"].mean()), "pr_auc": _safe_metric(average_precision_score, part["label"], part["prediction"]), "roc_auc": _safe_metric(roc_auc_score, part["label"], part["prediction"]), "brier": float(brier_score_loss(part["label"], part["prediction"]))})
     top_k_n = max(1, int(len(y) * 0.1))
@@ -74,7 +75,7 @@ def _evaluate(model, frame: pd.DataFrame, feature_columns: list[str]) -> dict:
 def _stability_metrics(model, frame: pd.DataFrame, feature_columns: list[str]) -> dict:
     if frame.empty:
         return {"n": 0, "positive_rate": None, "pr_auc": None, "roc_auc": None, "precision_at_10": None, "recall_at_10": None, "brier": None}
-    x = frame[feature_columns].fillna(0)
+    x = frame[feature_columns]
     y = frame["label"].astype(int)
     p = model.predict_proba(x)[:, 1]
     precision, recall = _top_k(y, p)
@@ -106,7 +107,7 @@ def train_models(
     output_dir.mkdir(parents=True, exist_ok=True)
     feature_columns = feature_columns or FEATURE_COLUMNS
     train, valid, test = splits
-    x_train, y_train = train[feature_columns].fillna(0), train["label"].astype(int)
+    x_train, y_train = train[feature_columns], train["label"].astype(int)
     tree_model = LGBMClassifier(
         max_depth=4, num_leaves=15, min_child_samples=60, subsample=0.8, subsample_freq=1,
         colsample_bytree=0.8, reg_lambda=2, n_estimators=160, learning_rate=0.05,
@@ -115,16 +116,36 @@ def train_models(
     models = {
         "logistic": make_pipeline(
             FunctionTransformer(_log_counts, feature_names_out="one-to-one"),
+            SimpleImputer(strategy="median"),
             StandardScaler(),
             LogisticRegression(max_iter=400, solver="liblinear", random_state=2026),
         ),
         "tree": tree_model,
     }
     results = {"feature_version": feature_version, "feature_columns": feature_columns, "split": {"train_rows": len(train), "valid_rows": len(valid), "test_rows": len(test), "train_end": str(train.cutoff.max()), "test_start": str(test.cutoff.min())}, "tree_backend": "LightGBM", "models": {}, "artifacts": {}}
+    early_stop_info = {"used": False, "fit_rows": len(train), "early_stop_rows": 0, "best_iteration": None,
+                       "valid_used_for_early_stopping": False}
     for name, model in models.items():
-        if name == "tree" and valid.label.nunique() == 2:
-            model.fit(x_train, y_train, eval_set=[(valid[feature_columns].fillna(0), valid.label)],
-                      callbacks=[early_stopping(20, first_metric_only=True, verbose=False)])
+        if name == "tree" and train.cutoff.nunique() >= 3 and train.label.nunique() == 2:
+            # Keep the model-selection validation split untouched. A chronological tail of
+            # the training split is reserved solely for choosing the boosting iteration.
+            cutoffs = sorted(train.cutoff.dropna().unique())
+            split_at = max(1, min(len(cutoffs) - 1, int(len(cutoffs) * 0.8)))
+            fit_cutoffs = cutoffs[:split_at]
+            es_cutoffs = cutoffs[split_at:]
+            train_fit = train.loc[train.cutoff.isin(fit_cutoffs)]
+            train_es = train.loc[train.cutoff.isin(es_cutoffs)]
+            if not train_fit.empty and not train_es.empty and train_fit.label.nunique() == 2 and train_es.label.nunique() == 2:
+                model.fit(x_train.loc[train_fit.index], y_train.loc[train_fit.index],
+                          eval_set=[(train_es[feature_columns], train_es.label)],
+                          callbacks=[early_stopping(20, first_metric_only=True, verbose=False)])
+                best_iteration = int(getattr(model, "best_iteration_", 0) or model.n_estimators)
+                model.set_params(n_estimators=best_iteration)
+                model.fit(x_train, y_train)
+                early_stop_info = {"used": True, "fit_rows": len(train_fit), "early_stop_rows": len(train_es),
+                                   "best_iteration": best_iteration, "valid_used_for_early_stopping": False}
+            else:
+                model.fit(x_train, y_train)
         else:
             model.fit(x_train, y_train)
         results["models"][name] = {"validation": _evaluate(model, valid, feature_columns), "test": _evaluate(model, test, feature_columns)}
@@ -137,7 +158,8 @@ def train_models(
     results["selection_note"] = "模型按验证集 PR-AUC 选择。" if comparable else "验证集没有正类，无法比较模型；保留逻辑回归作为可解释基线，不代表优胜模型。"
     bundle = joblib.load(output_dir / f"{final_name}.joblib")
     results["selected_model"] = final_name
-    results["tree_iterations"] = tree_model.n_estimators_
+    results["tree_iterations"] = int(tree_model.n_estimators_)
+    results["early_stopping"] = early_stop_info
     results["stability"] = {"evaluation_scope": "最终测试集，仅用于报告，不参与选模", "segments": _stability_segments(bundle["model"], test, feature_columns)}
     results["explanation"] = explain_model(bundle["model"], feature_columns=bundle["feature_columns"], feature_version=bundle["feature_version"], model_name=final_name, model_fingerprint=bundle["model_fingerprint"])
     results["lightgbm_explanation"] = explain_model(
