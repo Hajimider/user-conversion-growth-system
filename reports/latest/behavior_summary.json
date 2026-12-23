@@ -1158,5 +1158,60 @@
       "mean": 0.10615504479937671,
       "purchase_rate": 0.10615504479937671
     }
+  ],
+  "transition_rule": "按用户时间升序，仅统计 0 < delta_seconds <= 86400 的相邻事件；同秒并发事件与超过会话间隔的事件对排除",
+  "excluded_same_second_pairs": 64090,
+  "excluded_over_gap_pairs": 121874,
+  "top_transitions": [
+    {
+      "path": "搜索 → 浏览",
+      "is_same_event": false,
+      "occurrences": 60934
+    },
+    {
+      "path": "浏览 → 加购",
+      "is_same_event": false,
+      "occurrences": 35997
+    },
+    {
+      "path": "加购 → 浏览",
+      "is_same_event": false,
+      "occurrences": 25587
+    },
+    {
+      "path": "浏览 → 搜索",
+      "is_same_event": false,
+      "occurrences": 12609
+    },
+    {
+      "path": "浏览 → 移出购物车",
+      "is_same_event": false,
+      "occurrences": 7037
+    },
+    {
+      "path": "移出购物车 → 浏览",
+      "is_same_event": false,
+      "occurrences": 5966
+    },
+    {
+      "path": "浏览 → 购买",
+      "is_same_event": false,
+      "occurrences": 4873
+    },
+    {
+      "path": "购买 → 浏览",
+      "is_same_event": false,
+      "occurrences": 4481
+    },
+    {
+      "path": "加购 → 移出购物车",
+      "is_same_event": false,
+      "occurrences": 1961
+    },
+    {
+      "path": "搜索 → 加购",
+      "is_same_event": false,
+      "occurrences": 1393
+    }
   ]
 }

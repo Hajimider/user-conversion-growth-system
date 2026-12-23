@@ -24,6 +24,7 @@ DATA_DIR = ROOT / "data" / "raw" / "recsys_2025"
 OUTPUT_DIR = ROOT / "reports" / "latest"
 SAMPLE_MODULUS = 128
 SOURCE = "Synerise RecSys Challenge 2025"
+TRANSITION_MAX_GAP_SECONDS = 24 * 60 * 60
 EVENT_LABELS = {
     "view": "浏览", "search": "搜索", "add_to_cart": "加购",
     "purchase": "购买", "remove_from_cart": "移出购物车",
@@ -175,11 +176,29 @@ def _build_behavior_cache(events: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
     trend = behavior.groupby(["week", "event_name"]).user_id.nunique().rename("customers").reset_index()
     transitions = behavior.sort_values(["user_id", "timestamp"], kind="stable")
     transitions["next_event"] = transitions.groupby("user_id").event_name.shift(-1)
+    transitions["next_timestamp"] = transitions.groupby("user_id").timestamp.shift(-1)
+    transitions["delta_seconds"] = (
+        transitions["next_timestamp"] - transitions["timestamp"]
+    ).dt.total_seconds()
     transitions = transitions.dropna(subset=["next_event"]).copy()
+    transitions.attrs["excluded_same_second_pairs"] = int((transitions["delta_seconds"] <= 0).sum())
+    transitions.attrs["excluded_over_gap_pairs"] = int(
+        (transitions["delta_seconds"] > TRANSITION_MAX_GAP_SECONDS).sum()
+    )
+    transitions = transitions.loc[
+        transitions["delta_seconds"].gt(0)
+        & transitions["delta_seconds"].le(TRANSITION_MAX_GAP_SECONDS)
+    ].copy()
     transitions["path"] = transitions.event_name + " → " + transitions.next_event
     transitions["is_same_event"] = transitions.event_name.eq(transitions.next_event)
     paths = (transitions.groupby(["path", "is_same_event"]).size().rename("occurrences").reset_index()
              .sort_values(["occurrences", "path"], ascending=[False, True]).reset_index(drop=True))
+    paths.attrs["transition_rule"] = (
+        f"按用户时间升序，仅统计 0 < delta_seconds <= {TRANSITION_MAX_GAP_SECONDS} 的相邻事件；"
+        "同秒并发事件与超过会话间隔的事件对排除"
+    )
+    paths.attrs["excluded_same_second_pairs"] = transitions.attrs["excluded_same_second_pairs"]
+    paths.attrs["excluded_over_gap_pairs"] = transitions.attrs["excluded_over_gap_pairs"]
     return trend, paths
 
 
@@ -242,6 +261,10 @@ def build_growth_report(
     retention = _retention_7d(events)
     trend, paths = _build_behavior_cache(events)
     behavior = behavior_summary(events)
+    behavior["transition_rule"] = paths.attrs.get("transition_rule")
+    behavior["excluded_same_second_pairs"] = paths.attrs.get("excluded_same_second_pairs", 0)
+    behavior["excluded_over_gap_pairs"] = paths.attrs.get("excluded_over_gap_pairs", 0)
+    behavior["top_transitions"] = paths.loc[~paths["is_same_event"]].head(10).to_dict("records")
     sql_summary = run_sql_analysis(events)
     regression = logistic_association(train)
     cart_stats = compare_add_to_cart(train)

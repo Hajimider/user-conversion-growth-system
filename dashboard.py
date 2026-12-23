@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 from pathlib import Path
 
 import altair as alt
@@ -132,9 +133,16 @@ def retention_without_censoring() -> pd.DataFrame:
 @st.cache_data(show_spinner=False)
 def _cart_association(modified_ns: int | None) -> dict:
     from src.statistics.analysis import compare_add_to_cart
+    from src.features.windows import time_split
 
     snapshots = read_table("snapshots.parquet", modified_ns)
-    return compare_add_to_cart(snapshots) if not snapshots.empty else {}
+    if snapshots.empty:
+        return {}
+    try:
+        train, _, _ = time_split(snapshots)
+    except (ValueError, KeyError):
+        return {}
+    return compare_add_to_cart(train) if not train.empty else {}
 
 
 def cart_association() -> dict:
@@ -236,6 +244,36 @@ def format_rate(value: object, digits: int = 1) -> str:
     return f"{value:.{digits}%}" if isinstance(value, (int, float)) and pd.notna(value) else "暂无"
 
 
+def _finite_number(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    numeric = float(value)
+    return numeric if math.isfinite(numeric) else None
+
+
+def merged_activity_purchase_rate(activity: pd.DataFrame) -> float:
+    """按用户人数加权计算合并购买率。"""
+    if activity.empty:
+        return 0.0
+    user_col = "人数" if "人数" in activity.columns else "count"
+    if user_col not in activity.columns:
+        return 0.0
+    users = pd.to_numeric(activity[user_col], errors="coerce").fillna(0)
+    total_users = float(users.sum())
+    if total_users <= 0:
+        return 0.0
+    buyer_col = next((col for col in ("购买人数", "buyers", "sum") if col in activity.columns), None)
+    if buyer_col is not None:
+        total_buyers = float(pd.to_numeric(activity[buyer_col], errors="coerce").fillna(0).sum())
+    else:
+        rate_col = "购买率" if "购买率" in activity.columns else "mean"
+        if rate_col not in activity.columns:
+            return 0.0
+        rates = pd.to_numeric(activity[rate_col], errors="coerce").fillna(0)
+        total_buyers = float((rates * users).sum())
+    return total_buyers / total_users
+
+
 @st.cache_data(show_spinner=False)
 def funnel_frame(report: dict) -> pd.DataFrame:
     frame = pd.DataFrame(report.get("sql", {}).get("funnel", []))
@@ -253,6 +291,8 @@ def funnel_frame(report: dict) -> pd.DataFrame:
 
 @st.cache_data(show_spinner=False)
 def rfm_summary(customers: pd.DataFrame) -> pd.DataFrame:
+    if customers.empty or "user_segment" not in customers.columns:
+        return pd.DataFrame(columns=["用户分层", "人数", "占比", "标注", "客群类型"])
     counts = customers.user_segment.value_counts().rename_axis("用户分层").reset_index(name="人数")
     counts = counts.sort_values("人数", ascending=False)
     counts["占比"] = counts["人数"] / max(len(customers), 1)
@@ -347,17 +387,22 @@ def render_overview(report: dict, customers: pd.DataFrame) -> None:
     summary = report.get("business_summary", {})
     selected_name = report.get("model", {}).get("selected_model", "logistic")
     selected = report.get("model", {}).get("models", {}).get(selected_name, {}).get("test", {})
+    test_pr_auc = _finite_number(selected.get("pr_auc"))
+    test_roc_auc = _finite_number(selected.get("roc_auc"))
+    lift_at_10 = _finite_number(summary.get("lift_at_10"))
     metric_cards(
         ["分析用户数", "测试集 PR-AUC", "Top-10% 召回率", "Top-10% 提升倍数"],
         [
             f"{report.get('users', 0):,}",
-            f"{selected.get('pr_auc', 0):.4f}",
+            f"{test_pr_auc:.4f}" if test_pr_auc is not None else "暂无",
             format_rate(summary.get("top_k_recall")),
-            f"{summary.get('lift_at_10', 0):.2f}×",
+            f"{lift_at_10:.2f}×" if lift_at_10 is not None else "暂无",
         ],
         [
             f"{report.get('rows', 0):,} 条行为事件",
-            f"ROC-AUC {selected.get('roc_auc', 0):.4f} · {MODEL_LABELS.get(selected_name, selected_name)}",
+            f"ROC-AUC {test_roc_auc:.4f} · {MODEL_LABELS.get(selected_name, selected_name)}"
+            if test_roc_auc is not None
+            else f"ROC-AUC 暂无 · {MODEL_LABELS.get(selected_name, selected_name)}",
             f"精确率 {format_rate(summary.get('top_k_precision'), 2)}",
             f"基准购买率 {format_rate(summary.get('baseline_positive_rate'), 2)}",
         ],
@@ -370,6 +415,9 @@ def render_overview(report: dict, customers: pd.DataFrame) -> None:
         with st.container(border=True):
             card_header("RFM 用户分层分布", f"共 {len(customers):,} 位待运营客户")
             counts = rfm_summary(customers)
+            if counts.empty:
+                st.info("没有客户分层数据。")
+                return
             segment_order = counts.sort_values("人数", ascending=False)["用户分层"].tolist()
             segment_palette = {
                 "浅层浏览访客": BLUE_STEEL,
@@ -491,59 +539,80 @@ def render_behavior_trend(behavior: dict) -> None:
 
 
 @st.fragment
-def render_behavior_paths() -> None:
+def render_behavior_paths(behavior: dict | None = None) -> None:
+    behavior = behavior or {}
+    transition_rule = str(behavior.get("transition_rule") or "").strip()
+    excluded_same_second = _finite_number(behavior.get("excluded_same_second_pairs"))
+    excluded_over_gap = _finite_number(behavior.get("excluded_over_gap_pairs"))
     with st.container(border=True):
         head_col, opt_col = st.columns([1.0, 0.85], vertical_alignment="center")
         with head_col:
-            card_header("相邻行为流转 Top-10", "统计相邻两次事件，排重后更容易看出跨环节跳失")
+            card_header("相邻行为流转 Top-10", "仅统计会话间隔内的有效相邻事件对，排重后看跨环节流转")
         with opt_col:
             exclude = st.checkbox("排除同类连续重复", value=True, key="exclude_same_event_paths")
         paths = _read_table("behavior_paths.parquet")
-        if not paths.empty:
+        if paths.empty:
+            st.info("没有流转路径数据。")
+        else:
             if exclude:
                 paths = paths.loc[~paths.is_same_event]
-            paths = paths.copy()
-            paths["路径"] = paths["path"].map(lambda path: " → ".join(EVENT_LABELS.get(item, item) for item in path.split(" → ")))
-            paths = paths.sort_values(["occurrences", "path"], ascending=[False, True]).head(10).reset_index(drop=True)
-            path_order = paths["路径"].tolist()
-            rank_palette = [
-                PRIMARY_DARK,
-                PRIMARY_DARK,
-                PRIMARY,
-                PRIMARY,
-                "#3B82F6",
-                "#3B82F6",
-                SKY_MID,
-                SKY_MID,
-                SKY_SOFT,
-                SKY_SOFT,
-            ]
-            paths["色阶"] = rank_palette[: len(paths)]
-            base = alt.Chart(paths)
-            bars = base.mark_bar(size=15, cornerRadiusEnd=3).encode(
-                y=alt.Y(
-                    "路径:N",
-                    sort=path_order,
-                    title=None,
-                    axis=alt.Axis(grid=False, ticks=False, labelOverlap=False, labelLimit=150, labelColor="#334155"),
-                ),
-                x=alt.X(
-                    "occurrences:Q",
-                    title="流转次数",
-                    axis=alt.Axis(format="~s", labelExpr="datum.value == 0 ? '0' : datum.label"),
-                ),
-                color=alt.Color("色阶:N", scale=None, legend=None),
-                tooltip=[alt.Tooltip("路径:N", title="路径"), alt.Tooltip("occurrences:Q", title="次数", format=",")],
-            )
-            labels = base.mark_text(align="left", baseline="middle", dx=5, color="#334155", fontSize=11).encode(
-                y=alt.Y("路径:N", sort=path_order),
-                x="occurrences:Q",
-                text=alt.Text("occurrences:Q", format=","),
-            )
-            st.altair_chart(
-                style_chart((bars + labels).properties(height=230, padding={"top": 4, "right": 56, "left": 4, "bottom": 4})),
-                width="stretch",
-            )
+            if paths.empty:
+                st.info("当前筛选条件下无流转路径。")
+            else:
+                paths = paths.copy()
+                paths["路径"] = paths["path"].map(lambda path: " → ".join(EVENT_LABELS.get(item, item) for item in path.split(" → ")))
+                paths = paths.sort_values(["occurrences", "path"], ascending=[False, True]).head(10).reset_index(drop=True)
+                path_order = paths["路径"].tolist()
+                rank_palette = [
+                    PRIMARY_DARK,
+                    PRIMARY_DARK,
+                    PRIMARY,
+                    PRIMARY,
+                    "#3B82F6",
+                    "#3B82F6",
+                    SKY_MID,
+                    SKY_MID,
+                    SKY_SOFT,
+                    SKY_SOFT,
+                ]
+                paths["色阶"] = rank_palette[: len(paths)]
+                base = alt.Chart(paths)
+                bars = base.mark_bar(size=15, cornerRadiusEnd=3).encode(
+                    y=alt.Y(
+                        "路径:N",
+                        sort=path_order,
+                        title=None,
+                        axis=alt.Axis(grid=False, ticks=False, labelOverlap=False, labelLimit=150, labelColor="#334155"),
+                    ),
+                    x=alt.X(
+                        "occurrences:Q",
+                        title="流转次数",
+                        axis=alt.Axis(format="~s", labelExpr="datum.value == 0 ? '0' : datum.label"),
+                    ),
+                    color=alt.Color("色阶:N", scale=None, legend=None),
+                    tooltip=[alt.Tooltip("路径:N", title="路径"), alt.Tooltip("occurrences:Q", title="次数", format=",")],
+                )
+                labels = base.mark_text(align="left", baseline="middle", dx=5, color="#334155", fontSize=11).encode(
+                    y=alt.Y("路径:N", sort=path_order),
+                    x="occurrences:Q",
+                    text=alt.Text("occurrences:Q", format=","),
+                )
+                st.altair_chart(
+                    style_chart((bars + labels).properties(height=230, padding={"top": 4, "right": 56, "left": 4, "bottom": 4})),
+                    width="stretch",
+                )
+        rule_parts = []
+        if transition_rule:
+            rule_parts.append(f"口径：{transition_rule}")
+        excluded_parts = []
+        if excluded_same_second is not None:
+            excluded_parts.append(f"排除同秒并发 {int(excluded_same_second):,} 对")
+        if excluded_over_gap is not None:
+            excluded_parts.append(f"排除超 24 小时跨天间隔 {int(excluded_over_gap):,} 对")
+        if excluded_parts:
+            rule_parts.append("；".join(excluded_parts))
+        if rule_parts:
+            st.caption(" ｜ ".join(rule_parts))
 
 
 def render_behavior(report: dict, behavior: dict) -> None:
@@ -557,19 +626,31 @@ def render_behavior(report: dict, behavior: dict) -> None:
             if not activity.empty:
                 col = "activity_group" if "activity_group" in activity else "activity_level"
                 direct_purchase_only = activity[col].eq("none")
-                none_count = int(activity.loc[direct_purchase_only, "count"].sum())
+                none_count = int(pd.to_numeric(activity.loc[direct_purchase_only, "count"], errors="coerce").fillna(0).sum())
                 activity = activity.loc[~direct_purchase_only].copy()
-            sub_note = f"虚线为三组均值；另 {none_count:,} 人仅直接购买未计入" if none_count else "虚线为三组平均购买率"
+            sub_note = (
+                f"虚线为按人数加权的合并购买率；另 {none_count:,} 人仅直接购买未计入"
+                if none_count
+                else "虚线为按人数加权的合并购买率"
+            )
             card_header("活跃层级与购买率", sub_note)
-            if not activity.empty:
+            if activity.empty:
+                st.info("没有活跃分层购买率数据。")
+            else:
                 activity["活跃层级"] = activity[col].map(ACTIVITY_LABELS).fillna(activity[col])
-                activity["购买率"] = activity["mean"]
-                activity["人数"] = activity["count"]
+                activity["购买率"] = pd.to_numeric(activity["mean"], errors="coerce").fillna(0.0)
+                activity["人数"] = pd.to_numeric(activity["count"], errors="coerce").fillna(0)
+                if "buyers" in activity.columns:
+                    activity["购买人数"] = pd.to_numeric(activity["buyers"], errors="coerce").fillna(0)
+                elif "sum" in activity.columns:
+                    activity["购买人数"] = pd.to_numeric(activity["sum"], errors="coerce").fillna(0)
                 order = ["低活跃", "中活跃", "高活跃"]
+                merged_purchase_rate = merged_activity_purchase_rate(activity)
+                max_rate = max(float(activity["购买率"].max()), merged_purchase_rate, 0.01)
                 base = alt.Chart(activity)
                 bars = base.mark_bar(size=42, cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
                     x=alt.X("活跃层级:N", sort=order, title=None, axis=alt.Axis(labelAngle=0, grid=False, ticks=False, labelColor="#334155")),
-                    y=alt.Y("购买率:Q", title="购买率", axis=alt.Axis(format=".1%"), scale=alt.Scale(domainMin=0, domainMax=float(activity["购买率"].max()) * 1.18)),
+                    y=alt.Y("购买率:Q", title="购买率", axis=alt.Axis(format=".1%"), scale=alt.Scale(domainMin=0, domainMax=max_rate * 1.18)),
                     color=alt.Color(
                         "活跃层级:N",
                         scale=alt.Scale(domain=order, range=[SKY_SOFT, "#3B82F6", EMERALD]),
@@ -586,20 +667,40 @@ def render_behavior(report: dict, behavior: dict) -> None:
                     y="购买率:Q",
                     text=alt.Text("购买率:Q", format=".2%"),
                 )
-                mean_rule = alt.Chart(pd.DataFrame({"购买率": [activity["购买率"].mean()]})).mark_rule(
+                rule_df = pd.DataFrame(
+                    {"购买率": [merged_purchase_rate], "参考线": [f"合并购买率 {merged_purchase_rate:.2%}"]}
+                )
+                mean_rule = alt.Chart(rule_df).mark_rule(
                     strokeDash=[4, 4], color=BLUE_STEEL, strokeWidth=1.2
-                ).encode(y="购买率:Q")
+                ).encode(
+                    y="购买率:Q",
+                    tooltip=[alt.Tooltip("参考线:N", title="口径"), alt.Tooltip("购买率:Q", title="购买率", format=".2%")],
+                )
+                mean_label = alt.Chart(rule_df).mark_text(
+                    align="left",
+                    baseline="bottom",
+                    dx=4,
+                    dy=-3,
+                    color=BLUE_STEEL,
+                    fontSize=10.5,
+                    fontWeight=500,
+                ).encode(
+                    x=alt.value(6),
+                    y="购买率:Q",
+                    text="参考线:N",
+                )
                 st.altair_chart(
-                    style_chart((bars + text + mean_rule).properties(height=230, padding={"top": 8, "right": 12, "left": 4, "bottom": 4})),
+                    style_chart((bars + text + mean_rule + mean_label).properties(height=230, padding={"top": 8, "right": 12, "left": 4, "bottom": 4})),
                     width="stretch",
                 )
+                st.caption(f"虚线参考：活跃用户按人数加权合并购买率 {merged_purchase_rate:.2%}（已剔除购买自计数）")
                 association = cart_association()
                 if association:
                     p_value = association.get("p_value")
                     p_text = "＜1e-300（数值下溢）" if p_value == 0 else f"{p_value:.2e}" if isinstance(p_value, (int, float)) else "暂无"
                     st.caption(f"加购 vs 未加购卡方检验 p = {p_text}（仅相关，非因果）")
     with right:
-        render_behavior_paths()
+        render_behavior_paths(behavior)
     st.space(8)
     with st.container(border=True):
         retention = retention_without_censoring()
@@ -658,34 +759,40 @@ def render_model(report: dict) -> None:
         for model_name, values in models.items():
             val = values.get("validation", {})
             test = values.get("test", {})
-            pos_rate = max(test.get("positive_rate", 0), 1e-12)
+            raw_pos_rate = _finite_number(test.get("positive_rate"))
+            pos_rate = raw_pos_rate if raw_pos_rate is not None and raw_pos_rate > 0 else None
+            raw_precision = _finite_number(test.get("precision_at_10"))
+            lift = (raw_precision / pos_rate) if pos_rate is not None and raw_precision is not None else None
             rows.append(
                 {
                     "模型": f"{MODEL_LABELS.get(model_name, model_name)}{' · 主选' if model_name == selected_name else ' · 基线'}",
-                    "验证 PR-AUC": val.get("pr_auc"),
-                    "测试 ROC-AUC": test.get("roc_auc"),
-                    "测试 PR-AUC": test.get("pr_auc"),
-                    "测试 Top-10% 精确率": test.get("precision_at_10"),
-                    "测试 Top-10% 召回率": test.get("recall_at_10"),
-                    "测试 Lift@10%": test.get("precision_at_10", 0) / pos_rate,
-                    "测试 Brier": test.get("brier"),
+                    "验证 PR-AUC": _finite_number(val.get("pr_auc")),
+                    "测试 ROC-AUC": _finite_number(test.get("roc_auc")),
+                    "测试 PR-AUC": _finite_number(test.get("pr_auc")),
+                    "测试 Top-10% 精确率": raw_precision,
+                    "测试 Top-10% 召回率": _finite_number(test.get("recall_at_10")),
+                    "测试 Lift@10%": lift,
+                    "测试 Brier": _finite_number(test.get("brier")),
                 }
             )
-        comparison = pd.DataFrame(rows)
-        show_table(
-            comparison,
-            height="content",
-            column_config={
-                "模型": st.column_config.TextColumn("模型"),
-                "验证 PR-AUC": st.column_config.NumberColumn("验证 PR-AUC", format="%.4f"),
-                "测试 ROC-AUC": st.column_config.NumberColumn("测试 ROC-AUC", format="%.4f"),
-                "测试 PR-AUC": st.column_config.NumberColumn("测试 PR-AUC", format="%.4f"),
-                "测试 Top-10% 精确率": st.column_config.NumberColumn("Top-10% 精确率", format="percent"),
-                "测试 Top-10% 召回率": st.column_config.NumberColumn("Top-10% 召回率", format="percent"),
-                "测试 Lift@10%": st.column_config.NumberColumn("Lift@10%", format="%.2f×"),
-                "测试 Brier": st.column_config.NumberColumn("Brier", format="%.4f"),
-            },
-        )
+        if not rows:
+            st.info("没有模型评估数据。")
+        else:
+            comparison = pd.DataFrame(rows)
+            show_table(
+                comparison,
+                height="content",
+                column_config={
+                    "模型": st.column_config.TextColumn("模型"),
+                    "验证 PR-AUC": st.column_config.NumberColumn("验证 PR-AUC", format="%.4f"),
+                    "测试 ROC-AUC": st.column_config.NumberColumn("测试 ROC-AUC", format="%.4f"),
+                    "测试 PR-AUC": st.column_config.NumberColumn("测试 PR-AUC", format="%.4f"),
+                    "测试 Top-10% 精确率": st.column_config.NumberColumn("Top-10% 精确率", format="percent"),
+                    "测试 Top-10% 召回率": st.column_config.NumberColumn("Top-10% 召回率", format="percent"),
+                    "测试 Lift@10%": st.column_config.NumberColumn("Lift@10%", format="%.2f×"),
+                    "测试 Brier": st.column_config.NumberColumn("Brier", format="%.4f"),
+                },
+            )
     st.space(8)
     left, right = st.columns(2, gap="medium")
     with left:
@@ -803,25 +910,47 @@ def render_model(report: dict) -> None:
                 )
     with right:
         with st.container(border=True):
-            stats = report.get("statistics", {})
-            vif = {item["feature"]: item.get("vif") for item in stats.get("vif", {}).get("features", [])}
-            finite_vifs = [value for value in vif.values() if isinstance(value, (int, float)) and pd.notna(value)]
-            maximum_vif = max(finite_vifs, default=0)
+            stats = report.get("statistics") or {}
+            vif_features = (stats.get("vif") or {}).get("features") or []
+            vif = {item["feature"]: item.get("vif") for item in vif_features if isinstance(item, dict) and "feature" in item}
+            finite_vifs = [num for value in vif.values() if (num := _finite_number(value)) is not None]
+            maximum_vif = max(finite_vifs, default=0.0)
             dropped = stats.get("dropped_collinear", [])
             dropped_note = f"已删去完全共线特征 {', '.join(dropped)}；" if dropped else ""
             card_header("逻辑回归调整后 OR 与 VIF", f"{dropped_note}剩余最大 VIF {maximum_vif:.2f}")
             has_infinite_vif = any(v is None for v in vif.values())
             rows = []
-            for item in stats.get("features", []):
-                ci = item.get("ci95_or") or [None, None]
-                unstable = any(value is not None and (value > 1e6 or value < 1e-6) for value in ci)
-                v = vif.get(item["feature"])
+            for item in stats.get("features") or []:
+                if not isinstance(item, dict):
+                    continue
+                feature_key = item.get("feature", "")
+                ci_raw = item.get("ci95_or")
+                ci_vals = [_finite_number(v) for v in ci_raw[:2]] if isinstance(ci_raw, (list, tuple)) and len(ci_raw) >= 2 else [None, None]
+                unstable = any(value is not None and (value > 1e6 or value < 1e-6) for value in ci_vals)
+                in_vif = feature_key in vif
+                v_raw = vif.get(feature_key)
+                v_num = _finite_number(v_raw)
+                if unstable:
+                    ci_text = "共线不稳（VIF=∞）" if in_vif and v_raw is None else "区间不稳"
+                elif ci_vals[0] is not None and ci_vals[1] is not None:
+                    ci_text = f"[{ci_vals[0]:.3f}, {ci_vals[1]:.3f}]"
+                else:
+                    ci_text = "暂无"
+                if has_infinite_vif:
+                    if in_vif and v_raw is None:
+                        vif_display: str | float | None = "∞（完全共线）"
+                    elif v_num is not None:
+                        vif_display = f"{v_num:.2f}"
+                    else:
+                        vif_display = "—"
+                else:
+                    vif_display = v_num
                 rows.append(
                     {
-                        "特征": FEATURE_LABELS.get(item["feature"], "其他特征"),
-                        "OR": item.get("odds_ratio"),
-                        "OR 95% 区间": "共线不稳（VIF=∞）" if unstable else f"[{ci[0]:.3f}, {ci[1]:.3f}]",
-                        "VIF": ("∞（完全共线）" if v is None else f"{v:.2f}") if has_infinite_vif else float(v),
+                        "特征": FEATURE_LABELS.get(feature_key, "其他特征"),
+                        "OR": _finite_number(item.get("odds_ratio")),
+                        "OR 95% 区间": ci_text,
+                        "VIF": vif_display,
                     }
                 )
             if rows:
@@ -847,8 +976,7 @@ def _request_ai_answer(question: str) -> None:
     st.session_state.custom_ai_question = question
 
 
-def _generate_ai_answer(question: str) -> None:
-    st.session_state.custom_ai_question = question
+def _generate_ai_answer() -> None:
     st.session_state.ai_answer_request = "global"
 
 
@@ -957,7 +1085,7 @@ def render_ai_assistant(report: dict, behavior: dict, profile: dict) -> None:
             "当前漏斗最大流失环节和优化方向是什么？",
             "LightGBM 相比逻辑回归在 Top-10% 触达上优势在哪？",
             "如何针对不同 RFM 分层制定差异化触达优先级？",
-            "为什么净加购相关特征 VIF 为无穷大？业务解释要注意什么？",
+            "价格桶特征的 VIF 为什么较高？业务解释时应注意哪些共线性问题？",
         ]
         with global_tab:
             st.session_state.setdefault("selected_ai_prompt", prompts[0])
@@ -984,7 +1112,6 @@ def render_ai_assistant(report: dict, behavior: dict, profile: dict) -> None:
                     type="primary",
                     width="stretch",
                     on_click=_generate_ai_answer,
-                    args=(st.session_state.custom_ai_question,),
                 )
             if st.session_state.get("ai_answer_request") == "global":
                 st.session_state.ai_answer_request = None
@@ -1477,7 +1604,9 @@ def main() -> None:
             "用户运营与 AI",
             "名单按 7 天购买倾向与 RFM 分层共同排优先级，上线前需做 A/B 验证",
         )
-        segment_values = ["全部分层", *sorted(customers.user_segment.dropna().unique())]
+        segment_values = ["全部分层"]
+        if not customers.empty and "user_segment" in customers.columns:
+            segment_values.extend(sorted(customers.user_segment.dropna().unique()))
         priority_values = ["全部优先级", *PRIORITIES]
         filter_columns = st.columns([1.05, 0.95, 1.25, 0.85], vertical_alignment="bottom")
         with filter_columns[0]:
@@ -1487,11 +1616,11 @@ def main() -> None:
         with filter_columns[2]:
             query = st.text_input("搜索客户编号", placeholder="搜脱敏编号")
         filtered_all = customers
-        if segment != "全部分层":
+        if not filtered_all.empty and segment != "全部分层" and "user_segment" in filtered_all.columns:
             filtered_all = filtered_all.loc[filtered_all.user_segment.eq(segment)]
-        if priority != "全部优先级":
+        if not filtered_all.empty and priority != "全部优先级" and "recommendation_priority" in filtered_all.columns:
             filtered_all = filtered_all.loc[filtered_all.recommendation_priority.eq(priority)]
-        if query.strip():
+        if not filtered_all.empty and query.strip() and "customer_id" in filtered_all.columns:
             filtered_all = filtered_all.loc[
                 filtered_all.customer_id.astype(str).str.contains(query.strip(), case=False, regex=False)
             ]

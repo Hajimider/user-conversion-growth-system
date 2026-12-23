@@ -11,9 +11,16 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from dashboard import funnel_frame, segment_baseline
+from dashboard import (
+    _cart_association,
+    funnel_frame,
+    merged_activity_purchase_rate,
+    rfm_summary,
+    segment_baseline,
+)
 from src.ai.assistant import (
     _chat_payload,
+    _global_evidence,
     ai_available,
     interpret_customer_profile,
     interpret_report,
@@ -23,7 +30,7 @@ from src.ai.config import AIConfig, load_ai_config
 from src.features.windows import FEATURE_COLUMNS, build_scoring_snapshot, build_snapshot_dataset, time_split
 from src.data.pipeline import normalize_events, quality_report
 from src.experiments import build_ab_test_plan, two_proportion_sample_size
-from src.growth import _retention_7d, _segment_latest
+from src.growth import _build_behavior_cache, _retention_7d, _segment_latest
 from src.models.train import explain_model
 from src.sql_analysis import run_sql_analysis
 from src.statistics.analysis import _vif_summary
@@ -39,14 +46,46 @@ def test_time_split_keeps_training_label_windows_before_validation():
 
 def test_sql_analysis_returns_real_funnel_and_activity_rows():
     events = pd.DataFrame({
-        "user_id": ["a", "a", "a", "a", "b", "b"],
-        "timestamp": pd.to_datetime(["2022-01-01"] * 6, utc=True),
-        "event_type": ["view", "search", "add_to_cart", "purchase", "view", "purchase"],
+        "user_id": ["a", "a", "a", "a", "b", "b", "c", "c"],
+        "timestamp": pd.to_datetime([
+            "2022-01-01 00:00:00", "2022-01-01 00:01:00", "2022-01-01 00:02:00", "2022-01-01 00:03:00",
+            "2022-01-01 00:00:00", "2022-01-01 00:02:00", "2022-01-01 00:00:00", "2022-01-01 00:01:00",
+        ], utc=True),
+        "event_type": ["view", "search", "add_to_cart", "purchase", "view", "purchase", "add_to_cart", "view"],
     })
     result = run_sql_analysis(events)
     assert result["engine"] == "sqlite3"
-    assert [row["reached_users"] for row in result["funnel"]] == [2, 1, 1]
+    assert [row["reached_users"] for row in result["funnel"]] == [3, 1, 1]
+    assert result["funnel"][1]["reached_users"] == 1  # c 先加购后浏览，不得进入 view → add_to_cart
     assert result["activity_purchase"]
+
+
+def test_behavior_transitions_exclude_same_second_and_over_day_pairs():
+    events = pd.DataFrame({
+        "user_id": ["u"] * 6,
+        "timestamp": pd.to_datetime([
+            "2022-01-01 00:00:00", "2022-01-01 00:00:00", "2022-01-01 00:01:00",
+            "2022-01-01 01:00:00", "2022-01-03 00:00:00", "2022-01-03 00:01:00",
+        ], utc=True),
+        "event_type": ["view", "search", "add_to_cart", "purchase", "view", "purchase"],
+    })
+    _, paths = _build_behavior_cache(events)
+    assert paths.attrs["excluded_same_second_pairs"] == 1
+    assert paths.attrs["excluded_over_gap_pairs"] == 1
+    assert "浏览 → 搜索" not in set(paths.path)
+    assert "浏览 → 购买" in set(paths.path)
+
+
+def test_global_evidence_labels_new_features_and_none_activity():
+    report = {
+        "behavior_details": {"activity_purchase": [{"activity_group": "none", "count": 2, "mean": 1.0}]},
+        "statistics": {"features": [{"feature": "mean_price_bucket_30d"}], "vif": {"features": [{"feature": "unique_categories_30d"}]}},
+        "model": {"explanation": {"global_importance": [{"feature": "max_price_bucket_30d", "importance": 1.0}]}},
+    }
+    evidence = _global_evidence(report)
+    assert evidence["活跃层级购买率"][0]["活跃层级"] == "无前置交互直接购买"
+    labels = {row["特征"] for row in evidence["调整后 OR"] + evidence["共线性诊断"] + evidence["全局特征重要性"]}
+    assert labels == {"近 30 日平均价格桶", "近 30 日最高价格桶", "近 30 日去重品类数"}
 
 
 def test_vif_uses_intercept_and_omits_constant_from_features():
@@ -311,3 +350,223 @@ def test_segment_baseline_uses_complete_customer_population():
     visible_preview = customers.iloc[:2]
     assert segment_baseline(customers, "甲") == pytest.approx(0.4333333333)
     assert segment_baseline(visible_preview, "甲") != segment_baseline(customers, "甲")
+
+
+def test_merged_activity_purchase_rate_uses_user_weights():
+    activity = pd.DataFrame([
+        {"activity_group": "low", "count": 62258, "buyers": 76, "mean": 76 / 62258},
+        {"activity_group": "medium", "count": 46310, "buyers": 213, "mean": 213 / 46310},
+        {"activity_group": "high", "count": 35938, "buyers": 3815, "mean": 3815 / 35938},
+    ])
+    weighted = merged_activity_purchase_rate(activity)
+    assert weighted == pytest.approx(4104 / 144506)
+    unweighted = activity["mean"].mean()
+    assert weighted != pytest.approx(unweighted)
+
+    fallback = activity[["count", "mean"]].rename(columns={"count": "人数", "mean": "购买率"})
+    assert merged_activity_purchase_rate(fallback) == pytest.approx(4104 / 144506)
+    assert merged_activity_purchase_rate(pd.DataFrame()) == 0.0
+    assert merged_activity_purchase_rate(pd.DataFrame({"count": [0], "buyers": [0]})) == 0.0
+
+
+def test_cart_association_fallback_uses_only_train_split(monkeypatch):
+    import dashboard
+
+    cutoffs = pd.date_range("2022-01-01", periods=10, freq="7D", tz="UTC")
+    rows = []
+    for index, cutoff in enumerate(cutoffs):
+        if index < 5:
+            # 训练期：8 位用户，其中 4 位加购（2 买）、4 位未加购（1 买）
+            for uid in range(8):
+                rows.append({
+                    "user_id": f"train_{uid}",
+                    "cutoff": cutoff,
+                    "label_end": cutoff + pd.Timedelta(days=7),
+                    "add_to_cart_count": 1 if uid < 4 else 0,
+                    "label": 1 if uid in (0, 1, 4) else 0,
+                })
+        else:
+            # 验证/测试期：混入大量反向标签用户，若发生泄漏结果会明显偏离
+            for uid in range(40):
+                rows.append({
+                    "user_id": f"future_{index}_{uid}",
+                    "cutoff": cutoff,
+                    "label_end": cutoff + pd.Timedelta(days=7),
+                    "add_to_cart_count": 1 if uid < 20 else 0,
+                    "label": 0 if uid < 20 else 1,
+                })
+    snapshots = pd.DataFrame(rows)
+    monkeypatch.setattr(dashboard, "read_table", lambda *_args, **_kwargs: snapshots)
+    result = _cart_association.__wrapped__(None)
+    assert result["n"] == 8
+    assert result["add_to_cart_n"] == 4
+    assert result["no_add_to_cart_n"] == 4
+    assert result["add_to_cart_rate"] == pytest.approx(0.5)
+    assert result["no_add_to_cart_rate"] == pytest.approx(0.25)
+
+    monkeypatch.setattr(dashboard, "read_table", lambda *_args, **_kwargs: pd.DataFrame())
+    assert _cart_association.__wrapped__(None) == {}
+
+
+def test_global_ai_custom_question_is_preserved_on_generate(monkeypatch):
+    import json
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    captured = []
+
+    def fake_request(messages, _config):
+        captured.append(json.loads(messages[-1]["content"])["question"])
+        return "测试回答：自定义问题已原样传给模型，没有被预设默认文案覆盖。"
+
+    monkeypatch.setattr(
+        "src.ai.assistant.load_ai_config",
+        lambda: AIConfig(True, "openai_compatible", "test-key", "https://example.test/v1", "mock-model", 10, 800),
+    )
+    monkeypatch.setattr("src.ai.assistant._request", fake_request)
+
+    app_path = str(Path(__file__).parents[1] / "dashboard.py")
+    app = AppTest.from_file(app_path, default_timeout=30).run()
+    app.sidebar.radio[0].set_value("用户运营与 AI").run()
+    assert not app.exception
+
+    custom_question = "如果只给高意向加购分层发提醒，实验样本该怎么控量？"
+    question_box = next(item for item in app.text_input if item.key == "custom_ai_question")
+    question_box.set_value(custom_question).run()
+    generate_btn = next(item for item in app.button if item.label == "生成 AI 运营解读")
+    generate_btn.click().run()
+
+    assert not app.exception
+    updated_box = next(item for item in app.text_input if item.key == "custom_ai_question")
+    assert updated_box.value == custom_question
+    assert captured == [custom_question]
+
+    # 点击预设按钮仍可正常切换输入框内容，但不会自动触发生成
+    preset_btn = next(item for item in app.button if item.key == "ai_prompt_1")
+    preset_btn.click().run()
+    assert not app.exception
+    assert next(item for item in app.text_input if item.key == "custom_ai_question").value == preset_btn.label
+    assert len(captured) == 1
+
+
+def test_empty_customers_safe_in_rfm_summary_and_main(monkeypatch):
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    expected_cols = ["用户分层", "人数", "占比", "标注", "客群类型"]
+    assert list(rfm_summary(pd.DataFrame()).columns) == expected_cols
+    assert list(rfm_summary(pd.DataFrame(columns=["user_segment"])).columns) == expected_cols
+    assert rfm_summary(pd.DataFrame()).empty
+
+    real_read_parquet = pd.read_parquet
+
+    def fake_read_parquet(path, *args, **kwargs):
+        if Path(path).name == "customers.parquet":
+            return pd.DataFrame()
+        return real_read_parquet(path, *args, **kwargs)
+
+    def _run_main_with_empty_customers():
+        import streamlit as st
+
+        import dashboard
+
+        st.cache_data.clear()
+        dashboard.main()
+
+    monkeypatch.setattr(pd, "read_parquet", fake_read_parquet)
+    app = AppTest.from_function(_run_main_with_empty_customers, default_timeout=30).run()
+    assert not app.exception
+    assert any("没有客户分层数据" in item.value for item in app.info)
+    app.sidebar.radio[0].set_value("用户运营与 AI").run()
+    assert not app.exception
+    assert any("没有客户数据" in item.value for item in app.info)
+    # 在空客户表上切换非默认优先级和输入搜索词也不崩溃
+    priority_box = next(item for item in app.selectbox if item.label == "触达优先级")
+    priority_box.set_value("优先触达").run()
+    search_box = next(item for item in app.text_input if item.label == "搜索客户编号")
+    search_box.set_value("abc").run()
+    assert not app.exception
+    assert any("没有客户数据" in item.value for item in app.info)
+
+
+def test_render_model_handles_zero_pos_rate_none_precision_and_missing_vif():
+    from streamlit.testing.v1 import AppTest
+
+    def _run_model_page():
+        import dashboard
+
+        report = {
+            "model": {
+                "selected_model": "tree",
+                "split": {"train_rows": 100, "valid_rows": 30, "test_rows": 20},
+                "models": {
+                    "tree": {
+                        "validation": {"pr_auc": None},
+                        "test": {
+                            "positive_rate": 0.0,
+                            "precision_at_10": None,
+                            "recall_at_10": None,
+                            "roc_auc": None,
+                            "pr_auc": 0.0,
+                            "brier": 0.0,
+                            "calibration_curve": [],
+                            "time_segments": [],
+                        },
+                    },
+                    "logistic": {
+                        "validation": {"pr_auc": 0.1},
+                        "test": {
+                            "positive_rate": None,
+                            "precision_at_10": 0.05,
+                            "recall_at_10": 0.5,
+                            "roc_auc": 0.7,
+                            "pr_auc": 0.1,
+                            "brier": 0.02,
+                        },
+                    },
+                },
+                "explanation": {"method": "LightGBM 特征重要性（分裂增益占比）", "global_importance": []},
+            },
+            "statistics": {
+                "dropped_collinear": ["net_add_to_cart"],
+                "vif": {
+                    "features": [
+                        {"feature": "mean_price_bucket_30d", "vif": 12.34},
+                        {"feature": "remove_from_cart_count", "vif": None},
+                    ]
+                },
+                "features": [
+                    {"feature": "mean_price_bucket_30d", "odds_ratio": 1.2, "ci95_or": [1.0, 1.5]},
+                    {"feature": "view_count", "odds_ratio": 0.9, "ci95_or": None},
+                    {"feature": "remove_from_cart_count", "odds_ratio": 2.0, "ci95_or": [1e-9, 1e9]},
+                ],
+            },
+        }
+        dashboard.render_model(report)
+
+    app = AppTest.from_function(_run_model_page, default_timeout=30).run()
+    assert not app.exception
+    assert len(app.dataframe) == 2
+
+
+def test_render_behavior_paths_displays_dynamic_transition_rule():
+    from streamlit.testing.v1 import AppTest
+
+    def _run_paths_card():
+        import dashboard
+
+        behavior = {
+            "transition_rule": "自定义口径：0 < delta_seconds <= 3600",
+            "excluded_same_second_pairs": 1234,
+            "excluded_over_gap_pairs": 5678,
+        }
+        dashboard.render_behavior_paths(behavior)
+
+    app = AppTest.from_function(_run_paths_card, default_timeout=30).run()
+    assert not app.exception
+    captions = " ".join(c.value for c in app.caption)
+    assert "自定义口径：0 < delta_seconds <= 3600" in captions
+    assert "1,234" in captions
+    assert "5,678" in captions

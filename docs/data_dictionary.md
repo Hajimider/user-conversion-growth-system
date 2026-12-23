@@ -38,3 +38,8 @@
 | `cart_association.json` | 训练期每人最后一条快照上的加购卡方检验、Newcombe 95% 区间与 Cramér's V |
 | `ab_test_plan.json` | 基于测试集 `0.426%` 购买率的 A/B 样本量与实验规则 |
 | `models/metrics.json` | 逻辑回归（`log1p`）与 LightGBM 的验证/测试指标、校准曲线、分窗稳定性及 LightGBM 分裂增益占比 |
+
+
+### 相邻行为流转口径
+
+`behavior_paths.parquet` 与 `behavior_summary.json` 中的相邻行为流转仅统计同一用户时间严格递增且间隔不超过 24 小时（`0 < delta_seconds <= 86400`）的相邻跨事件对，剔除无法判定先后顺序的同秒并发事件及超过 24 小时的跨天间隔；具体排除数量记录在 `behavior_summary.json` 的 `excluded_same_second_pairs` 与 `excluded_over_gap_pairs` 字段中。

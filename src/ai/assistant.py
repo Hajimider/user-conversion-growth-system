@@ -15,6 +15,9 @@ FEATURE_NAMES = {
     "recent_7d_searches": "近 7 日搜索次数", "recent_7d_add_to_cart": "近 7 日加购次数", "recent_7d_remove_from_cart": "近 7 日移出购物车次数",
     "recent_7d_purchases": "近 7 日购买次数", "recent_7d_activity_ratio": "近 7 日活跃占比", "cart_to_view_ratio": "加购/浏览比率",
     "purchase_to_view_ratio": "购买/浏览比率", "net_add_to_cart": "净加购次数（加购−移出）",
+    "mean_price_bucket_30d": "近 30 日平均价格桶",
+    "max_price_bucket_30d": "近 30 日最高价格桶",
+    "unique_categories_30d": "近 30 日去重品类数",
 }
 
 
@@ -39,7 +42,7 @@ def _global_evidence(report: dict) -> dict:
     statistics = report.get("statistics", {})
     importance = model.get("explanation", {}).get("global_importance", [])
     behavior = report.get("behavior_details", {})
-    activity = [{"活跃层级": {"low": "低活跃", "medium": "中活跃", "high": "高活跃"}.get(row.get("activity_group"), "其他"),
+    activity = [{"活跃层级": {"none": "无前置交互直接购买", "low": "低活跃", "medium": "中活跃", "high": "高活跃"}.get(row.get("activity_group"), "其他"),
                  "人数": row.get("count"), "购买率": row.get("mean")} for row in behavior.get("activity_purchase", [])]
     metrics = {}
     for name, values in models.items():

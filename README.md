@@ -6,7 +6,7 @@
 [![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20PyArrow-150458?logo=pandas&logoColor=white)](requirements.txt)
 [![Models](https://img.shields.io/badge/Models-Logistic%20%7C%20LightGBM-4F46E5)](requirements.txt)
 [![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](dashboard.py)
-[![Tests](https://img.shields.io/badge/Pytest-22%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
+[![Tests](https://img.shields.io/badge/Pytest-30%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
 
 ## 想解决什么问题
 
@@ -46,7 +46,7 @@
   <tr>
     <td width="100%" valign="top">
       <img src="docs/images/dashboard_behavior.png" alt="行为与留存：可切换趋势图、活跃层级购买率、相邻流转 Top-10 与 D7 留存" width="100%" style="height: auto;" />
-      <p align="center"><b>行为与留存</b><br>顶部用分段按钮切换周度高意向 UV 和含浏览的全量日事件量；下方并排展示剔除购买自计数的活跃层级购买率（直接购买无前置交互的用户另行单列）、排重后的相邻行为流转 Top-10，页面底部为 D7 留存曲线。</p>
+      <p align="center"><b>行为与留存</b><br>顶部用分段按钮切换周度高意向 UV 和含浏览的全量日事件量；下方并排展示剔除购买自计数的活跃层级购买率（虚线为按人数加权的合并购买率，直接购买无前置交互的用户另行单列）和按会话间隔过滤并排重后的相邻行为流转 Top-10，页面底部为 D7 留存曲线。</p>
     </td>
   </tr>
   <tr>
@@ -172,16 +172,35 @@ flowchart LR
 | 高活跃（high） | 6 次及以上 | 35,938 | 3,815 | 10.62% |
 | 无前置交互直接购买（none） | 0 次 | 1,749 | 1,749 | 100.00%（单独剥离） |
 
-三个常规层级的购买率一路往上涨（`0.12% → 0.46% → 10.62%`）。剩下 `1,749` 个没有任何浏览/搜索/加购却直接下单的人，如果放进柱图，那根 `100%` 的柱子会把前三个层级全压成地平线，所以只在图表副注里单独交代人数。
+三个常规层级的购买率一路往上涨（`0.12% → 0.46% → 10.62%`），看板虚线标的是按人数加权的合并购买率 **`2.84%`**（`4,104 / 144,506`），不是三组比率的简单平均（`3.73%`）。剩下 `1,749` 个没有任何浏览/搜索/加购却直接下单的人，如果放进柱图，那根 `100%` 的柱子会把前三个层级全压成地平线，所以只在图表副注里单独交代人数。
 
 D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完：末尾 7 天观察窗不足的队列直接剔除，写入 `retention.parquet` 的是 `133` 个完整队列（`2022-06-23` 至 `2022-11-02`），平均 D7 留存率 `2.25%`。
+
+### 相邻行为流转 Top-10
+
+流转统计按用户时间升序配对，仅保留 `0 < delta_seconds <= 86400` 的相邻事件对，避免把同秒并发日志或跨天长间隔误当成连续行为。当前这批数据共排除同秒并发 `64,090` 对、超过 24 小时跨天间隔 `121,874` 对（口径与剔除数同步写在 [`reports/latest/behavior_summary.json`](reports/latest/behavior_summary.json)，看板动态读取展示）。
+
+排除同类连续重复后的 Top-10 流转：
+
+| 排名 | 相邻流转路径 | 有效次数 |
+| --- | --- | --- |
+| 1 | `搜索 → 浏览` | 60,934 |
+| 2 | `浏览 → 加购` | 35,997 |
+| 3 | `加购 → 浏览` | 25,587 |
+| 4 | `浏览 → 搜索` | 12,609 |
+| 5 | `浏览 → 移出购物车` | 7,037 |
+| 6 | `移出购物车 → 浏览` | 5,966 |
+| 7 | `浏览 → 购买` | 4,873 |
+| 8 | `购买 → 浏览` | 4,481 |
+| 9 | `加购 → 移出购物车` | 1,961 |
+| 10 | `搜索 → 加购` | 1,393 |
 
 ### 卡方检验与聚类稳健 Logit
 
 这部分只在训练集上跑，不碰验证集和测试集：
 
 - **加购关联卡方检验**：每个训练期用户只留最后一条快照（`n = 88,462`），免得同一人重复计数。有加购记录的购买率 `1.32%`（`n = 6,532`），没有的 `0.09%`（`n = 81,930`），差 `+1.22` 个百分点（Newcombe 95% CI `[0.97%, 1.53%]`），Pearson `χ² = 491.68`，`p = 6.15e-109`，Cramér's V 为 `0.0746`。这只能说明“加过购的人更容易买”，不是因果证据。
-- **多变量 `statsmodels.Logit`**：在 `317,303` 条训练快照上拟合，先删了完全共线的 `net_add_to_cart`（等于 `add_to_cart_count - remove_from_cart_count`），解决掉之前 `VIF = ∞` 和置信区间炸裂的问题。标准误按客户聚类（`cov_type="cluster"`，`88,462` 簇）。调整后较明显的几个变量：`purchase_to_view_ratio`（OR `2.80`，95% CI `[1.38, 5.68]`）、`purchase_count`（OR `1.19`，`[1.09, 1.31]`）、`active_days`（OR `1.14`，`[1.11, 1.17]`）、`days_since_last_event`（OR `0.95`，`[0.94, 0.96]`）。其余 19 个特征都拿到了有限区间；不过 `mean_price_bucket_30d`（VIF `58.50`）和 `max_price_bucket_30d`（VIF `68.33`）同源，`unique_items`（`14.02`）、`add_to_cart_count`（`9.90`）等 6 个计数特征 VIF 也在 `5.78` 到 `14.02` 之间，解读系数方向时要留心。
+- **多变量 `statsmodels.Logit`**：在 `317,303` 条训练快照上拟合，先删了完全共线的 `net_add_to_cart`（等于 `add_to_cart_count - remove_from_cart_count`），解决掉之前 `VIF = ∞` 和置信区间炸裂的问题。标准误按客户聚类（`cov_type="cluster"`，`88,462` 簇）。调整后较明显的几个变量：`purchase_to_view_ratio`（OR `2.80`，95% CI `[1.38, 5.68]`）、`purchase_count`（OR `1.19`，`[1.09, 1.31]`）、`active_days`（OR `1.14`，`[1.11, 1.17]`）、`days_since_last_event`（OR `0.95`，`[0.94, 0.96]`）。保留的 19 个特征都拿到了有限区间；不过 `mean_price_bucket_30d`（VIF `58.50`）和 `max_price_bucket_30d`（VIF `68.33`）同源，`unique_items`（`14.02`）、`add_to_cart_count`（`9.90`）等 6 个特征 VIF 也在 `5.78` 到 `14.02` 之间，解读系数方向时要留心。
 
 ## 模型训练与对比
 
@@ -194,7 +213,7 @@ D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完�
 
 按验证集 PR-AUC 选了 LightGBM，测试集上各项指标也全面略好一些，Brier 降到 `0.004045`（逻辑回归 `0.004099`）。
 
-测试期按 7 天拆成 3 个窗口看波动（只做检查，不参与选模）：`2022-10-15`、`2022-10-22`、`2022-10-29`（看板横轴按 7 天桶起点标成 `10-13`、`10-20`、`10-27`），LightGBM 的 PR-AUC 在 `0.0778`–`0.0945`，ROC-AUC 在 `0.8622`–`0.8808`，Top-10% 召回率在 `67.31%`–`70.19%`。
+测试期按 7 天拆成 3 个窗口看波动（只做检查，不参与选模）：`2022-10-15`、`2022-10-22`、`2022-10-29`（看板横轴按 7 天桶起点标成 `10-13`、`10-20`、`10-27`），LightGBM 的 PR-AUC 在 `0.0778`–`0.0945`，ROC-AUC 在 `0.8622`–`0.8808`，Brier 在 `0.0036`–`0.0047`。
 
 ### 特征重要性（分裂增益占比）
 
@@ -235,6 +254,8 @@ D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完�
 python -m pip install -r requirements.txt
 ```
 
+看板依赖 `streamlit>=1.51,<2`（已同步写在 `requirements.txt` 与 `pyproject.toml`），用到 `st.segmented_control`、`st.space` 与 `st.column_config` 等新组件能力。
+
 ### 跑主流程和看板
 
 把官方数据集解压到 `data/raw/recsys_2025/` 后执行：
@@ -260,7 +281,7 @@ python -m ruff check .
 python -m pytest -q
 ```
 
-目前 22 项测试覆盖时间滑窗防泄漏、无标签打分契约、质量审计、SQLite 漏斗、聚类稳健 Logit 共线剔除与带截距 VIF、原生特征重要性（LightGBM、逻辑回归、直方图梯度提升树）、A/B 功效计算、全量同分层基准、AI 双前缀配置和回退，还有 4 页看板冒烟渲染。
+目前 30 项测试覆盖时间滑窗防泄漏、无标签打分契约、质量审计、SQLite 漏斗、流转口径排除同秒与超 24 小时间隔、聚类稳健 Logit 共线剔除与带截距 VIF、原生特征重要性（LightGBM、逻辑回归、直方图梯度提升树）、A/B 功效计算、全量同分层基准、AI 双前缀配置与回退，以及看板专项校验（4 页冒烟渲染、全局 AI 自定义提问保留不被覆盖、加购关联回退仅用训练期、空客户表防护、零正样本/`None` 精确率与 VIF 缺键安全处理、活跃层级加权合并购买率、流转口径动态展示）。
 
 ## 局限
 
@@ -288,5 +309,5 @@ python -m pytest -q
 ├── sql/recsys_analysis.sql      # 顺序漏斗、DAU 与活跃分层 SQL
 ├── notebooks/                   # RecSys 2025 分析与 RFM Notebook
 ├── docs/                        # 数据字典、A/B 方案与看板截图
-└── tests/test_core.py           # 22 项测试
+└── tests/test_core.py           # 30 项测试
 ```
