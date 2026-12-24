@@ -86,7 +86,7 @@ FROM funnel_raw
 ORDER BY stage_order;
 
 -- -----------------------------------------------------------------------------
--- 2. 5 类行为独立 UV（使用 Hive 兼容的 UNION ALL 枚举维表，替代 SQLite VALUES）
+-- 2. 5 类行为独立 UV（使用 Hive 兼容的 UNION ALL 枚举维表，替代 PostgreSQL VALUES）
 -- -----------------------------------------------------------------------------
 WITH event_dim AS (
     SELECT 'view' AS event_type

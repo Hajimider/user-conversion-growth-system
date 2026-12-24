@@ -18,12 +18,13 @@ HQL_FILES = [
     "03_rfm_and_targeting_export.hql",
 ]
 
-SQLITE_ONLY_PATTERNS = [
+NON_HIVE_SQL_PATTERNS = [
     r"\bstrftime\s*\(",
     r"\bsqlite_master\b",
     r"\bAUTOINCREMENT\b",
-    r"\bCREATE\s+TEMP\s+VIEW\b",
+    r"\bCREATE\s+(?:OR\s+REPLACE\s+)?TEMP\s+VIEW\b",
     r"\bdatetime\s*\(",
+    r"\bFILTER\s*\(\s*WHERE\b",
 ]
 
 
@@ -39,7 +40,7 @@ def _extract_run_py_flags() -> set[str]:
     return flags
 
 
-def test_hive_migration_pack_exists_and_has_no_sqlite_leftovers():
+def test_hive_migration_pack_exists_and_has_no_non_hive_syntax():
     assert (HIVE_DIR / "README.md").is_file()
     assert (HIVE_DIR / "README.md").stat().st_size > 0
     for filename in HQL_FILES:
@@ -49,9 +50,21 @@ def test_hive_migration_pack_exists_and_has_no_sqlite_leftovers():
         assert len(text.strip()) > 0
         # 必须包含 Hive 分区字段 dt
         assert re.search(r"\bdt\b", text), f"{filename} 缺少分区字段 dt"
-        # 严禁残留 SQLite 专属语法或函数
-        for pattern in SQLITE_ONLY_PATTERNS:
-            assert not re.search(pattern, text, flags=re.IGNORECASE), f"{filename} 含 SQLite 残留语法: {pattern}"
+        # 严禁残留非 Hive（SQLite / PostgreSQL 专属）语法或函数
+        for pattern in NON_HIVE_SQL_PATTERNS:
+            assert not re.search(pattern, text, flags=re.IGNORECASE), f"{filename} 含非 Hive 残留语法: {pattern}"
+
+
+def test_postgresql_sql_layer_uses_native_pg_and_no_legacy_driver():
+    py_text = (ROOT / "src" / "sql_analysis.py").read_text(encoding="utf-8")
+    sql_text = (ROOT / "sql" / "recsys_analysis.sql").read_text(encoding="utf-8")
+    assert "psycopg2" in py_text
+    assert "COPY events" in py_text
+    assert "sqlite" not in py_text.lower()
+    assert "FILTER (WHERE" in sql_text
+    assert "timestamp::DATE" in sql_text
+    assert not re.search(r"\bdate\s*\(\s*timestamp\s*\)", sql_text, flags=re.IGNORECASE)
+    assert not re.search(r"\bSUM\s*\(\s*event_type\s*=", sql_text, flags=re.IGNORECASE)
 
 
 def test_hive_scripts_cover_core_data_warehouse_contracts():

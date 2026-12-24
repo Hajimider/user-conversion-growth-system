@@ -1,29 +1,29 @@
 # Hive SQL 迁移包说明（`sql/hive/`）
 
-本目录将项目内原本面向本地单机分析的 [`sql/recsys_analysis.sql`](../recsys_analysis.sql)（SQLite 内存库）及 `src/features/windows.py`、`src/growth.py` 中的关键宽表/分群/脱敏逻辑，迁移为生产级 **Hive SQL（Hive 3.x / Spark SQL 兼容）**。
+本目录将项目内用于关系型分析的 [`sql/recsys_analysis.sql`](../recsys_analysis.sql)（PostgreSQL）及 `src/features/windows.py`、`src/growth.py` 中的关键宽表/分群/脱敏逻辑，迁移为生产级 **Hive SQL（Hive 3.x / Spark SQL 兼容）**。
 
 ## 文件清单
 
-| 脚本 | 层级与职责 | 对应 Python / SQLite 模块 |
+| 脚本 | 层级与职责 | 对应 Python / PostgreSQL 模块 |
 | --- | --- | --- |
 | [`00_ddl_ods_dwd_ads.hql`](00_ddl_ods_dwd_ads.hql) | ODS/DIM/DWD/DWS/ADS 全分层建表 DDL（`ORC` + `SNAPPY` + `dt` 分区 + 64 桶） | `src/data/pipeline.py`、`docs/data_dictionary.md` |
 | [`01_funnel_and_weekly_trend.hql`](01_funnel_and_weekly_trend.hql) | 顺序漏斗、5 类行为 UV、DAU、剔除购买自计数的活跃层级、19 完整自然周趋势、排除同秒与 >24h 的 Top-10 流转 | `sql/recsys_analysis.sql`、`src/growth.py` |
 | [`02_sliding_window_features.hql`](02_sliding_window_features.hql) | 30 天滑窗 20 维特征（`conversion_features_v3`）、未来 7 天标签与 2 个过渡周防泄漏隔离 | `src/features/windows.py` |
 | [`03_rfm_and_targeting_export.hql`](03_rfm_and_targeting_export.hql) | 去重稳健 RFM 7 类分群、二维触达矩阵、`sha2`/`mask` 脱敏导出（无明文 `user_id`） | `src/growth.py` |
 
-## SQLite vs Hive SQL 语法迁移对照
+## PostgreSQL vs Hive SQL 语法迁移对照
 
-| 能力 | SQLite 写法 | Hive SQL 生产写法 |
+| 能力 | PostgreSQL 写法 | Hive SQL 生产写法 |
 | --- | --- | --- |
-| 日期截取与格式化 | `date(timestamp)`、`strftime('%Y-%m-%d', ...)` | `from_unixtime(event_unix_ts, 'yyyy-MM-dd')`、分区字段 `dt` |
-| 自然周截断 | Pandas `to_period('W')` / SQLite 手算 | `date_trunc('WEEK', to_date(from_unixtime(event_unix_ts)))` + `HAVING COUNT(DISTINCT dt) = 7` |
-| 条件计数 | `SUM(event_type = 'view')`（布尔隐式转 0/1） | `SUM(IF(event_type = 'view', 1, 0))`（强类型显式转换） |
+| 日期截取与格式化 | `timestamp::DATE` | `from_unixtime(event_unix_ts, 'yyyy-MM-dd')`、分区字段 `dt` |
+| 自然周截断 | Pandas `to_period('W')` / PostgreSQL `date_trunc('week', ...)` | `date_trunc('WEEK', to_date(from_unixtime(event_unix_ts)))` + `HAVING COUNT(DISTINCT dt) = 7` |
+| 条件计数 | `COUNT(*) FILTER (WHERE event_type = 'view')` | `SUM(IF(event_type = 'view', 1, 0))`（强类型显式转换） |
 | 枚举维表构造 | `VALUES ('view'), ('search'), ...` | `SELECT 'view' AS event_type UNION ALL SELECT 'search' ...` |
 | 相邻事件配对 | Pandas `groupby().shift(-1)` | `LEAD(event_type, 1) OVER (PARTITION BY user_id ORDER BY event_unix_ts, event_type)` |
 | 排序与分位带 | `argsort` / 切片前 10% | `ROW_NUMBER() OVER (ORDER BY ...)`、`NTILE(3)` |
-| 临时中间结果 | `CREATE TEMP VIEW ...` | `WITH cte AS (...)` + `INSERT OVERWRITE TABLE ... PARTITION (dt=...)` |
+| 临时中间结果 | `CREATE OR REPLACE TEMP VIEW ...` | `WITH cte AS (...)` + `INSERT OVERWRITE TABLE ... PARTITION (dt=...)` |
 | 主键与脱敏 | `CREATE INDEX` + Python `blake2s` | `PARTITIONED BY (dt STRING) CLUSTERED BY (user_id) INTO 64 BUCKETS` + `sha2()` / `mask()` |
-| 存储格式 | SQLite 内存行存 | `STORED AS ORC`（`orc.compress=SNAPPY` 列存压缩） |
+| 写入与存储格式 | `COPY FROM STDIN` 导入临时表（行存） | `STORED AS ORC`（`orc.compress=SNAPPY` 列存压缩） |
 
 ## 百万级/亿级行为日志数仓调优要点
 
@@ -57,4 +57,4 @@ hive -hivevar cutoff_dt=2022-11-09 -hivevar cutoff_ts='2022-11-09 23:58:10' -hiv
 
 全部 4 份 `.hql`（`00` 分桶分区 DDL、`01` 漏斗/19 完整周/去并发 Top-10 流转、`02` 加盐 30 天滑窗与双过渡周防泄漏、`03` RFM 与 `sha2`/`mask` 脱敏导出）已在本地 Docker `hive-metastore`（`apache/hive:4.0.0`）+ `spark-thrift`（`apache/spark:3.5.6`）共享 `hive-warehouse` 卷环境下通过 **Beeline 端到端实跑验证（4/4 PASS）**，并验证脱敏 `customer_id` 与触达优先级正确落盘。
 
-> 说明：上述验证边界为离线批处理与本地 Docker 集群实跑；GitHub Actions CI 未部署 Hadoop/Hive 集群，仍通过静态规范与残留语法自动化测试（`tests/test_hive_and_ops.py`）保障脚本质量，仓库核心离线评估指标均由 Python/SQLite 管线复现并落盘在 `reports/latest/`。
+> 说明：上述验证边界为离线批处理与本地 Docker 集群实跑；GitHub Actions CI 未部署 Hadoop/Hive 集群，仍通过静态规范与残留语法自动化测试（`tests/test_hive_and_ops.py`）保障脚本质量，仓库核心离线评估指标均由 Python/PostgreSQL 管线复现并落盘在 `reports/latest/`。

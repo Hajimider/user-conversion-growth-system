@@ -1,16 +1,16 @@
 # 用户转化预测与智能运营决策系统
 
-拿 Synerise RecSys 2025 的零售行为日志做了一套离线转化分析与未来 7 天购买预测流程：从字段对齐、去重和质量审计开始，经过漏斗与 DAU 统计、训练期卡方检验和聚类稳健 Logit、商品属性特征工程，到模型选型、脱敏触达名单导出以及 A/B 实验样本量估算，最后配一个直读汇总结果的 4 页 Streamlit 看板。SQLite 仅作零依赖本地复现与 CI 口径核对；数仓与工程侧已配套通过本地 Docker Hive/Spark Beeline 实跑验证的 **Hive SQL 分桶分区迁移包（4/4 PASS）** 与 **Linux 定时批处理脚本**（均属离线批处理验证，未接入线上生产调度）。
+拿 Synerise RecSys 2025 的零售行为日志做了一套离线转化分析与未来 7 天购买预测流程：从字段对齐、去重和质量审计开始，经过漏斗与 DAU 统计、训练期卡方检验和聚类稳健 Logit、商品属性特征工程，到模型选型、脱敏触达名单导出以及 A/B 实验样本量估算，最后配一个直读汇总结果的 4 页 Streamlit 看板。关系型分析 SQL 引擎采用 PostgreSQL（`psycopg2` + `COPY FROM STDIN` 百万级批量导入，CI 通过 `postgres:16-alpine` service 容器核对口径）；数仓与工程侧已配套通过本地 Docker Hive/Spark Beeline 实跑验证的 **Hive SQL 分桶分区迁移包（4/4 PASS）** 与 **Linux 定时批处理脚本**（均属离线批处理验证，未接入线上生产调度）。
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20PyArrow-150458?logo=pandas&logoColor=white)](requirements.txt)
 [![Hive SQL](https://img.shields.io/badge/Hive%20SQL-4%2F4%20PASS-D97706?logo=apachehive&logoColor=white)](sql/hive/README.md)
 [![Linux](https://img.shields.io/badge/Linux-批处理调度-334155?logo=linux&logoColor=white)](scripts/run_batch_pipeline.sh)
-[![SQLite](https://img.shields.io/badge/SQLite-CI%20%2F%20零依赖复现-64748B?logo=sqlite&logoColor=white)](sql/recsys_analysis.sql)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%20psycopg2-336791?logo=postgresql&logoColor=white)](sql/recsys_analysis.sql)
 [![Models](https://img.shields.io/badge/Models-Logistic%20%7C%20LightGBM-4F46E5)](requirements.txt)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://user-conversion-growth-system.streamlit.app/)
 [![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](dashboard.py)
-[![Tests](https://img.shields.io/badge/Pytest-40%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
+[![Tests](https://img.shields.io/badge/Pytest-42%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
 
 ## 角色视角导读（数挖主力 vs 数分切片）
 
@@ -37,7 +37,7 @@
 | 历史滑窗快照 | 600,246 条 | 30 天观察窗、7 天预测窗，步长 7 天 |
 | 时间隔离测试集 | 120,659 条快照 | 训练、验证、测试按 `cutoff` 升序切分，段间各隔开 7 天；测试集基准购买率 `0.426%`（514 个正样本） |
 | 购买排序表现 | Precision@10% `2.85%` / Recall@10% `66.93%` / Lift@10% `6.69×` | 逻辑回归（按验证 PR-AUC 选定：`0.0770`；测试 PR-AUC `0.0824`，ROC-AUC `0.8612`，Brier `0.0041`） |
-| 主转化漏斗 | 144,244 → 14,457（10.0%）→ 3,464（2.4%） | SQLite 顺序漏斗 `浏览 → 加购 → 购买`，另有 5 类行为独立 UV |
+| 主转化漏斗 | 144,244 → 14,457（10.0%）→ 3,464（2.4%） | PostgreSQL 顺序漏斗 `浏览 → 加购 → 购买`，另有 5 类行为独立 UV |
 | 未来 7 天打分 | 44,964 位脱敏客户 | 截止 `2022-11-09`，预测至 `2022-11-16`，已删明文 `user_id`；优先触达 3,806、持续观察 18,247、低频培育 22,911 |
 | A/B 估算样本量 | 每组 385,191 / 合计 770,382 人 | 基准 `0.426%`、组级相对提升 10%、双侧 α=0.05、功效 80% |
 
@@ -50,8 +50,8 @@
 <table>
   <tr>
     <td width="100%" valign="top">
-      <img src="docs/images/dashboard_overview.png" alt="项目总览：四项汇总指标、SQLite 浏览-加购-购买漏斗与进度条表、RFM 分层分布" width="100%" style="height: auto;" />
-      <p align="center"><b>项目总览</b><br>深蓝侧栏列出样本概览与页面切换。主区并排展示汇总指标、SQLite <code>浏览 → 加购 → 购买</code> 顺序漏斗（图 + 带进度条的转化率表）以及 44,964 位待运营客户的 RFM 分层分布，下方接入 <code>data_quality.json</code> 数据质量审计摘要。</p>
+      <img src="docs/images/dashboard_overview.png" alt="项目总览：四项汇总指标、PostgreSQL 浏览-加购-购买漏斗与进度条表、RFM 分层分布" width="100%" style="height: auto;" />
+      <p align="center"><b>项目总览</b><br>深蓝侧栏列出样本概览与页面切换。主区并排展示汇总指标、PostgreSQL <code>浏览 → 加购 → 购买</code> 顺序漏斗（图 + 带进度条的转化率表）以及 44,964 位待运营客户的 RFM 分层分布，下方接入 <code>data_quality.json</code> 数据质量审计摘要。</p>
     </td>
   </tr>
   <tr>
@@ -79,11 +79,11 @@
 | 环节 | 工具与做法 |
 | --- | --- |
 | 数据读取与配置 | Python 3.10+、Pandas、NumPy、PyArrow、Parquet、PyYAML、固定哈希抽样、字段对齐与去重 |
-| SQL 与统计 | SQLite 内存库 CTE、SciPy 卡方检验、Newcombe 95% 区间、Cramér's V、`statsmodels.Logit`（客户级聚类稳健标准误与 VIF） |
+| SQL 与统计 | PostgreSQL（`psycopg2` + `COPY FROM STDIN`、临时视图与 `FILTER (WHERE ...)` CTE）、SciPy 卡方检验、Newcombe 95% 区间、Cramér's V、`statsmodels.Logit`（客户级聚类稳健标准误与 VIF） |
 | 特征工程 | 30 天与近 7 天计数、活跃天数、去重商品/类目数、价格分位桶统计（缺失保留 NaN）、距上次交互天数、转化比率、RFM 代理与 KMeans |
 | 模型与解释 | scikit-learn LogisticRegression（`log1p` + 训练集条件中位数插补）、LightGBM（原生缺失路由 + 训练集末段早停隔离）、校准曲线与精确截点分窗稳定性 |
 | 看板与 AI | Streamlit（`>=1.51`）+ Altair 4 页看板、`st.column_config` 与 `st.segmented_control`、数据质量/A/B 卡片、脱敏策略 CSV 下载、双前缀 `.env` AI 接入（标准库 `urllib`）与本地摘要回退 |
-| 工程检查 | `pyproject.toml`、`config.yaml`、`run.py` CLI 与 `logging`、Ruff、Pytest、GitHub Actions CI |
+| 工程检查 | `pyproject.toml`、`config.yaml`、`run.py` CLI 与 `logging`、Ruff、Pytest、GitHub Actions CI（`postgres:16-alpine` service 容器） |
 
 ## 流程怎么串的
 
@@ -91,7 +91,7 @@
 flowchart LR
     A["RecSys 2025 Parquet"] --> B["哈希抽样、字段对齐与去重"]
     B --> C["data_quality.json"]
-    B --> D["SQLite 漏斗、UV 与 DAU"]
+    B --> D["PostgreSQL 漏斗、UV 与 DAU"]
     B --> E["30 天滑窗特征 + 商品属性"]
     E --> F["时间隔离切分: 训练/验证/测试"]
     F --> G["逻辑回归 (log1p)"]
@@ -278,6 +278,8 @@ python -m pip install -r requirements.txt
 
 ### 跑主流程和看板
 
+运行前先准备 PostgreSQL 实例，把 [`.env.example`](.env.example) 复制为 `.env` 并填写 `DATABASE_URL`（也可直接通过环境变量传入，格式见 `.env.example`）；流程通过 `psycopg2` 与 `COPY FROM STDIN` 导入事件后执行 `sql/recsys_analysis.sql`。
+
 把官方数据集解压到 `data/raw/recsys_2025/` 后执行：
 
 ```bash
@@ -294,7 +296,7 @@ python -m streamlit run dashboard.py
 
 ### Hive SQL 迁移包与 Linux 定时批处理
 
-为衔接生产级数仓与离线调度，仓库补充了两套可直接审查的工程化交付件（核心离线指标仍由 Python/SQLite 管线复现）：
+为衔接生产级数仓与离线调度，仓库补充了两套可直接审查的工程化交付件（核心离线指标仍由 Python/PostgreSQL 管线复现）：
 
 - **Hive SQL 迁移包（[`sql/hive/`](sql/hive/README.md)）**：
   - [`00_ddl_ods_dwd_ads.hql`](sql/hive/00_ddl_ods_dwd_ads.hql)：ODS/DIM/DWD/DWS/ADS 分层建表（`PARTITIONED BY (dt STRING)`、`CLUSTERED BY (user_id) INTO 64 BUCKETS`、`STORED AS ORC` + `SNAPPY` 压缩）。
@@ -313,14 +315,14 @@ bash scripts/run_batch_pipeline.sh --config config.yaml --dry-run
 
 ### Lint 与测试
 
-仓库配了 [`pyproject.toml`](pyproject.toml) 和 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，CI 在 Python 3.10 上跑 Ruff 和 Pytest：
+仓库配了 [`pyproject.toml`](pyproject.toml) 和 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，CI 在 Python 3.10 上启动 `postgres:16-alpine` service 容器并注入 `DATABASE_URL`，然后运行 Ruff 和 Pytest：
 
 ```bash
 python -m ruff check .
 python -m pytest -q
 ```
 
-目前 40 项测试覆盖时间滑窗防泄漏、无标签打分契约、质量审计、SQLite 漏斗、流转口径排除同秒与超 24 小时间隔、完整自然周趋势截断、D7 加权与日均留存口径、价格桶原生缺失与早停隔离、聚类稳健 Logit 共线剔除/冗余处理与带截距 VIF、原生特征重要性、A/B 功效计算、全量同分层基准、AI 双前缀配置与回退、看板专项校验（4 页冒烟渲染、策略列 CSV 导出、数据质量与 A/B 规划卡片、最新披露校验），以及新增的 Hive SQL 迁移规范/无 SQLite 残留/脱敏导出校验与批处理脚本 LF/CLI 兼容性校验（`tests/test_hive_and_ops.py`）。
+目前 42 项测试覆盖时间滑窗防泄漏、无标签打分契约、质量审计、PostgreSQL 漏斗与 `DATABASE_URL` 配置校验、流转口径排除同秒与超 24 小时间隔、完整自然周趋势截断、D7 加权与日均留存口径、价格桶原生缺失与早停隔离、聚类稳健 Logit 共线剔除/冗余处理与带截距 VIF、原生特征重要性、A/B 功效计算、全量同分层基准、AI 双前缀配置与回退、看板专项校验（4 页冒烟渲染、策略列 CSV 导出、数据质量与 A/B 规划卡片、最新披露校验），以及 Hive SQL 迁移规范、无非 Hive/历史驱动语法残留、脱敏导出校验和批处理脚本 LF/CLI 兼容性校验（`tests/test_hive_and_ops.py`）。
 
 ## 局限
 
@@ -333,7 +335,7 @@ python -m pytest -q
 ```text
 ├── config.yaml                  # 抽样模数、A/B 相对 MDE 配置
 ├── pyproject.toml               # 项目元信息、Ruff 与 Pytest 配置
-├── .github/workflows/ci.yml     # GitHub Actions CI（Ruff + Pytest）
+├── .github/workflows/ci.yml     # GitHub Actions CI（postgres:16-alpine + Ruff + Pytest）
 ├── run.py                       # CLI 入口（--config / --sample-modulus）
 ├── dashboard.py                 # 4 页 Streamlit + Altair 看板
 ├── src/
@@ -343,10 +345,10 @@ python -m pytest -q
 │   ├── statistics/analysis.py   # 训练期卡方检验、聚类稳健 Logit 与 VIF
 │   ├── experiments.py           # 两样本比例检验与 A/B 规划
 │   ├── growth.py                # 主流程编排、RFM+KMeans 与触达矩阵
-│   ├── sql_analysis.py          # SQLite 漏斗、UV、DAU 与活跃分层
+│   ├── sql_analysis.py          # PostgreSQL 漏斗、UV、DAU 与活跃分层（psycopg2 + COPY）
 │   └── ai/                      # 双前缀 .env 配置与全局/单客解读
 ├── sql/
-│   ├── recsys_analysis.sql      # SQLite 顺序漏斗、DAU 与活跃分层 SQL
+│   ├── recsys_analysis.sql      # PostgreSQL 顺序漏斗、DAU 与活跃分层 SQL
 │   └── hive/                    # 生产级 Hive SQL 迁移包（DDL/漏斗/滑窗/RFM 脱敏）
 ├── scripts/
 │   ├── download_recsys.py       # 数据下载脚本
@@ -355,7 +357,7 @@ python -m pytest -q
 ├── notebooks/                   # RecSys 2025 分析与 RFM Notebook
 ├── docs/                        # 数据字典、A/B 方案与看板截图
 ├── tests/
-│   ├── test_core.py             # 核心契约与看板测试（33 项）
+│   ├── test_core.py             # 核心契约、PostgreSQL 与看板测试（34 项）
 │   ├── test_pipeline_and_models.py  # 缺失值、早停、完整周与 RFM 测试（4 项）
-│   └── test_hive_and_ops.py     # Hive SQL 迁移与批处理脚本校验（3 项）
+│   └── test_hive_and_ops.py     # Hive SQL 迁移、驱动规范与批处理脚本校验（4 项）
 ```

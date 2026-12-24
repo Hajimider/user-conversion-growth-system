@@ -34,7 +34,7 @@
 | `snapshots.parquet` | 30 天滑窗特征（`conversion_features_v3`，20 维，含 `mean_price_bucket_30d`、`max_price_bucket_30d`、`unique_categories_30d`）、`cutoff`、`label`、`label_end` 及 RFM 代理字段。价格桶缺失保留为 NaN，真实价格桶 `0` 不与缺失混淆。|
 | `customers.parquet` | `2022-11-09` 未来 7 天打分表（`44,964` 行，无标签）；已删明文 `user_id`，只留 BLAKE2s 哈希脱敏的 `customer_id`，另含 `user_segment`、`purchase_probability_7d`、`propensity_band`、`recommendation_priority`、`recommended_action`、`frequency_cap_note` |
 | `retention.parquet` | D7 活跃留存表（`133` 个队列，末尾观察不满 7 天的已去掉） |
-| `sql_analysis.json` | SQLite 顺序漏斗（`view → add_to_cart → purchase`）、5 类行为 UV、日去重 DAU 与不含购买自计数的活跃分层购买率 |
+| `sql_analysis.json` | PostgreSQL 顺序漏斗（`view → add_to_cart → purchase`）、5 类行为 UV、日去重 DAU 与不含购买自计数的活跃分层购买率 |
 | `cart_association.json` | 训练期每人最后一条快照上的加购卡方检验、Newcombe 95% 区间与 Cramér's V |
 | `ab_test_plan.json` | 基于测试集 `0.426%` 购买率的 A/B 样本量与实验规则 |
 | `models/metrics.json` | 逻辑回归（`log1p`）与 LightGBM 的验证/测试指标、校准曲线、分窗稳定性及 LightGBM 分裂增益占比 |

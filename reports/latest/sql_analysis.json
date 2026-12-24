@@ -1,5 +1,5 @@
 {
-  "engine": "sqlite3",
+  "engine": "postgresql",
   "rows": 1186904,
   "funnel": [
     {

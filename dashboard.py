@@ -409,7 +409,11 @@ def render_ab_plan_card(ab_plan: dict | None) -> None:
 
 def render_funnel_card(report: dict) -> None:
     with st.container(border=True):
-        card_header("顺序转化漏斗", "按 浏览 → 加购 → 购买 顺序统计（SQLite）")
+        engine_label = {"postgresql": "PostgreSQL"}.get(
+            str(report.get("sql", {}).get("engine") or "").lower(),
+            "PostgreSQL",
+        )
+        card_header("顺序转化漏斗", f"按 浏览 → 加购 → 购买 顺序统计（{engine_label}）")
         frame = funnel_frame(report)
         if frame.empty:
             st.info("没有漏斗数据。")

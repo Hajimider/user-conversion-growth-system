@@ -1275,7 +1275,7 @@
     "complete_week_count": 19
   },
   "sql": {
-    "engine": "sqlite3",
+    "engine": "postgresql",
     "rows": 1186904,
     "funnel": [
       {

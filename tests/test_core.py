@@ -54,10 +54,54 @@ def test_sql_analysis_returns_real_funnel_and_activity_rows():
         "event_type": ["view", "search", "add_to_cart", "purchase", "view", "purchase", "add_to_cart", "view"],
     })
     result = run_sql_analysis(events)
-    assert result["engine"] == "sqlite3"
+    assert result["engine"] == "postgresql"
+    assert result["rows"] == 8
     assert [row["reached_users"] for row in result["funnel"]] == [3, 1, 1]
     assert result["funnel"][1]["reached_users"] == 1  # c 先加购后浏览，不得进入 view → add_to_cart
-    assert result["activity_purchase"]
+    assert result["behavior_uv"] == [
+        {"event_type": "add_to_cart", "unique_users": 2},
+        {"event_type": "purchase", "unique_users": 2},
+        {"event_type": "remove_from_cart", "unique_users": 0},
+        {"event_type": "search", "unique_users": 1},
+        {"event_type": "view", "unique_users": 3},
+    ]
+    assert result["daily_trend"] == [
+        {
+            "event_date": "2022-01-01",
+            "views": 3,
+            "searches": 1,
+            "carts": 2,
+            "removes": 0,
+            "purchases": 2,
+            "active_users": 3,
+        }
+    ]
+    assert result["activity_purchase"] == [
+        {"activity_order": 1, "activity_group": "low", "users": 1, "buyers": 1, "purchase_rate": 1.0},
+        {"activity_order": 2, "activity_group": "medium", "users": 2, "buyers": 1, "purchase_rate": 0.5},
+    ]
+
+
+def test_sql_analysis_requires_database_url_and_reads_dotenv(tmp_path, monkeypatch):
+    from src.sql_analysis import _resolve_database_url
+
+    env_file = tmp_path / ".env"
+    monkeypatch.setattr("src.sql_analysis.ENV_FILE", env_file)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    sample = pd.DataFrame({
+        "user_id": ["u1"],
+        "timestamp": pd.to_datetime(["2022-01-01 00:00:00"], utc=True),
+        "event_type": ["view"],
+    })
+    with pytest.raises(RuntimeError, match="DATABASE_URL"):
+        run_sql_analysis(sample)
+
+    env_file.write_text("DATABASE_URL=postgresql://user:placeholder@127.0.0.1:5432/demo_db\n", encoding="utf-8")
+    assert _resolve_database_url() == "postgresql://user:placeholder@127.0.0.1:5432/demo_db"
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:override@127.0.0.1:5432/env_db")
+    assert _resolve_database_url() == "postgresql://user:override@127.0.0.1:5432/env_db"
 
 
 def test_behavior_transitions_exclude_same_second_and_over_day_pairs():
