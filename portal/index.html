@@ -3,31 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>用户转化预测与智能运营决策系统 · 交互分析门户</title>
+<title>用户转化预测与智能运营决策系统 · 增长分析门户</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237C3AED'/%3E%3Cstop offset='100%25' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M7 21.5L13 15.5L17.2 19L24.5 10.5' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24.5' cy='10.5' r='2.3' fill='%236EE7B7'/%3E%3C/svg%3E">
 <style>
 :root {
-  --navy: #0B1F3A;
-  --navy-surface: #122C4F;
-  --navy-border: rgba(148, 163, 184, 0.2);
-  --canvas: #F4F7FB;
+  --sidebar-w: 228px;
+  --sidebar-bg: #F7F5FD;
+  --sidebar-border: #EAE6F7;
+  --canvas: #FFFFFF;
+  --surface-tint: #F9F8FD;
+  --surface-pill: #F2EFFA;
   --card: #FFFFFF;
-  --border: #DCE5F2;
-  --text: #0F172A;
-  --text-sub: #475569;
-  --text-muted: #64748B;
-  --primary: #2563EB;
-  --primary-dark: #1D4ED8;
-  --primary-soft: #EFF6FF;
+  --border: #ECE8F6;
+  --border-strong: #DDD6FE;
+
+  --ink: #18181B;
+  --ink-sub: #52525B;
+  --ink-muted: #71717A;
+  --ink-faint: #A1A1AA;
+
+  --purple: #6D28D9;
+  --purple-deep: #5B21B6;
+  --purple-mid: #7C3AED;
+  --purple-soft: #8B5CF6;
+  --purple-pale: #C4B5FD;
+  --purple-bg: #EDE9FE;
+  --purple-wash: #F5F3FF;
+
   --emerald: #059669;
-  --emerald-soft: #ECFDF5;
-  --amber: #D97706;
-  --amber-soft: #FFFBEB;
-  --crimson: #DC2626;
-  --crimson-soft: #FEF2F2;
-  --sky: #0284C7;
-  --radius: 10px;
-  --shadow: 0 1px 3px rgba(11, 31, 58, 0.06), 0 1px 2px rgba(11, 31, 58, 0.04);
-  --sidebar-w: 256px;
+  --emerald-mid: #10B981;
+  --emerald-pale: #6EE7B7;
+  --emerald-bg: #ECFDF5;
+  --emerald-border: #A7F3D0;
+
+  --coral: #F97316;
+  --coral-deep: #EA580C;
+  --coral-soft: #FB923C;
+  --coral-bg: #FFF7ED;
+  --coral-border: #FED7AA;
+
+  --cyan: #0EA5E9;
+  --cyan-deep: #0284C7;
+  --cyan-soft: #38BDF8;
+  --cyan-bg: #F0F9FF;
+  --cyan-border: #BAE6FD;
+
+  --rose: #E11D48;
+  --rose-soft: #FB7185;
+  --rose-bg: #FFF1F2;
+  --rose-border: #FECDD3;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-card: 0 1px 2px rgba(91, 33, 182, 0.03), 0 8px 24px -12px rgba(91, 33, 182, 0.09);
+  --shadow-hover: 0 2px 6px rgba(91, 33, 182, 0.05), 0 12px 28px -12px rgba(91, 33, 182, 0.14);
 }
 
 * { box-sizing: border-box; }
@@ -36,7 +65,7 @@ html, body {
   margin: 0;
   padding: 0;
   background: var(--canvas);
-  color: var(--text);
+  color: var(--ink);
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 14px;
   line-height: 1.5;
@@ -47,10 +76,11 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Layout */
+/* ==================== LAYOUT ==================== */
 .app-shell {
   display: flex;
   min-height: 100vh;
+  background: var(--canvas);
 }
 
 .sidebar {
@@ -59,12 +89,12 @@ html, body {
   left: 0;
   bottom: 0;
   width: var(--sidebar-w);
-  background: var(--navy);
-  color: #E2E8F0;
+  background: var(--sidebar-bg);
+  color: var(--ink);
   display: flex;
   flex-direction: column;
-  padding: 22px 16px 18px;
-  border-right: 1px solid #16335A;
+  padding: 18px 12px 14px;
+  border-right: 1px solid var(--sidebar-border);
   z-index: 40;
   overflow-y: auto;
   transition: transform 0.22s ease;
@@ -73,48 +103,47 @@ html, body {
 .brand-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 6px;
+  gap: 9px;
+  padding: 2px 6px;
   margin-bottom: 4px;
 }
 
 .brand-badge {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, #2563EB, #059669);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 58%, #0EA5E9 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-size: 13px;
-  color: #FFFFFF;
   flex-shrink: 0;
+  box-shadow: 0 4px 12px -2px rgba(109, 40, 217, 0.32);
 }
 
 .brand-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #FFFFFF;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  line-height: 1.28;
 }
 
 .brand-sub {
-  font-size: 12px;
-  color: #94A3B8;
+  font-size: 11px;
+  color: var(--ink-muted);
   padding: 0 6px;
-  margin-bottom: 20px;
+  margin: 4px 0 18px;
+  letter-spacing: 0.01em;
 }
 
 .nav-section-label {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  color: #7B95B8;
+  color: #8B80A8;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 0 10px;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
 
 .nav-list {
@@ -126,111 +155,144 @@ html, body {
 .nav-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 9px 10px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
-  color: #CBD5E1;
-  font-size: 13.5px;
+  color: #4A4458;
+  font-size: 13px;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .nav-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #FFFFFF;
+  background: #EFEBF9;
+  color: var(--purple-deep);
 }
 
 .nav-btn.active {
-  background: rgba(37, 99, 235, 0.22);
-  border-color: rgba(96, 165, 250, 0.35);
-  color: #FFFFFF;
+  background: var(--purple-bg);
+  border-color: #DDD6FE;
+  color: var(--purple-deep);
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(91, 33, 182, 0.06);
 }
 
 .nav-index {
   width: 20px;
   height: 20px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #93C5FD;
+  border-radius: 6px;
+  background: #ECE7F8;
+  color: #6D28D9;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: all 0.16s ease;
 }
 
 .nav-btn.active .nav-index {
-  background: var(--primary);
+  background: var(--purple);
   color: #FFFFFF;
 }
 
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .meta-panel {
-  background: var(--navy-surface);
-  border: 1px solid var(--navy-border);
-  border-radius: 8px;
-  padding: 12px 13px;
-  margin-top: 20px;
+  background: #FFFFFF;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 12px;
+  padding: 11px 11px;
+  box-shadow: 0 1px 4px rgba(91, 33, 182, 0.04);
 }
 
 .meta-heading {
-  font-size: 11px;
-  font-weight: 600;
-  color: #93C5FD;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--purple-deep);
   letter-spacing: 0.04em;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #F2EFFA;
+}
+
+.meta-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald-mid);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
 }
 
 .meta-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.85;
-  color: #CBD5E1;
-}
-
-.meta-val {
-  color: #F8FAFC;
-  font-weight: 500;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--ink-muted);
   white-space: nowrap;
 }
 
+.meta-row > span:first-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.meta-val {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .sidebar-foot {
-  margin-top: auto;
-  padding-top: 16px;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: #94A3B8;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding: 9px 10px 4px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  border-top: 1px solid #EAE6F7;
 }
 
 .sidebar-foot ul {
-  margin: 6px 0 0;
-  padding-left: 16px;
+  margin: 4px 0 0;
+  padding-left: 14px;
 }
 
 .sidebar-foot li {
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
-/* Main workspace */
+/* ==================== MAIN WORKSPACE ==================== */
 .main-wrap {
   flex: 1;
   margin-left: var(--sidebar-w);
   min-width: 0;
-  padding: 22px 28px 36px;
+  background: var(--canvas);
+  padding: 18px 24px 36px;
 }
 
 .main-inner {
-  max-width: 1380px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
@@ -238,21 +300,23 @@ html, body {
   display: none;
   align-items: center;
   justify-content: space-between;
-  background: var(--navy);
-  color: #FFFFFF;
-  padding: 12px 16px;
+  background: var(--sidebar-bg);
+  color: var(--ink);
+  border-bottom: 1px solid var(--sidebar-border);
+  padding: 11px 16px;
   position: sticky;
   top: 0;
   z-index: 35;
 }
 
 .mobile-menu-btn {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #FFFFFF;
-  border-radius: 6px;
-  padding: 6px 10px;
-  font-size: 13px;
+  background: var(--purple-bg);
+  border: 1px solid #DDD6FE;
+  color: var(--purple-deep);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -260,83 +324,127 @@ html, body {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(11, 31, 58, 0.48);
+  background: rgba(24, 24, 27, 0.28);
+  backdrop-filter: blur(2px);
   z-index: 38;
 }
 
 .backdrop.show { display: block; }
 
-/* Page Header */
-.page-header {
+/* ==================== HERO SUMMARY BAND ==================== */
+.hero-band {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 14px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: linear-gradient(122deg, #F5F1FF 0%, #FAF8FF 52%, #EDF9FD 100%);
+  border: 1px solid #E9E2FA;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-band::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -80px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.10) 0%, rgba(14, 165, 233, 0) 70%);
+  pointer-events: none;
+}
+
+.hero-title-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--purple-deep);
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
 }
 
 .page-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 700;
-  color: var(--navy);
-  letter-spacing: -0.02em;
+  color: var(--ink);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
 }
 
 .page-subtitle {
   margin-top: 4px;
-  font-size: 13px;
-  color: var(--text-sub);
+  font-size: 12.5px;
+  color: var(--ink-sub);
 }
 
 .header-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  position: relative;
+  z-index: 1;
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 500;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--border);
-  color: var(--text-sub);
+  color: var(--ink-sub);
 }
 
 .pill .dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--emerald);
+  background: var(--emerald-mid);
 }
 
-.pill.blue { background: var(--primary-soft); border-color: #BFDBFE; color: var(--primary-dark); }
-.pill.green { background: var(--emerald-soft); border-color: #A7F3D0; color: var(--emerald); }
-.pill.amber { background: var(--amber-soft); border-color: #FDE68A; color: var(--amber); }
+.pill.purple { background: var(--purple-bg); border-color: #DDD6FE; color: var(--purple-deep); font-weight: 600; }
+.pill.green { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); font-weight: 600; }
+.pill.coral { background: var(--coral-bg); border-color: var(--coral-border); color: var(--coral-deep); font-weight: 600; }
+.pill.cyan { background: var(--cyan-bg); border-color: var(--cyan-border); color: var(--cyan-deep); font-weight: 600; }
 
 /* Error Banner */
 .cdn-banner {
   display: none;
-  background: var(--crimson-soft);
-  border: 1px solid #FECACA;
-  color: #991B1B;
+  background: var(--rose-bg);
+  border: 1px solid var(--rose-border);
+  color: #9F1239;
   padding: 12px 16px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   margin-bottom: 16px;
   font-size: 13px;
 }
 
 /* Views */
 .view-section { display: none; }
-.view-section.active { display: block; }
+.view-section.active { display: block; animation: fadeIn 0.2s ease; }
 
-/* KPI Grid */
+@keyframes fadeIn {
+  from { opacity: 0.4; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== KPI GRIDS ==================== */
 .kpi-grid-6 {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -363,61 +471,86 @@ html, body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px 16px;
-  box-shadow: var(--shadow);
-  position: relative;
-  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  min-width: 0;
 }
 
-.kpi-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--primary);
-  opacity: 0.85;
+.kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--border-strong);
 }
-
-.kpi-card.accent-emerald::before { background: var(--emerald); }
-.kpi-card.accent-amber::before { background: var(--amber); }
-.kpi-card.accent-crimson::before { background: var(--crimson); }
-.kpi-card.accent-navy::before { background: var(--navy); }
-.kpi-card.accent-sky::before { background: var(--sky); }
 
 .kpi-label {
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-sub);
+  color: var(--ink-muted);
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: 7px;
+  margin-bottom: 8px;
 }
+
+.kpi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--purple);
+  flex-shrink: 0;
+}
+
+.kpi-card.accent-emerald .kpi-dot { background: var(--emerald-mid); }
+.kpi-card.accent-coral .kpi-dot { background: var(--coral); }
+.kpi-card.accent-rose .kpi-dot { background: var(--rose); }
+.kpi-card.accent-cyan .kpi-dot { background: var(--cyan); }
+.kpi-card.accent-purple .kpi-dot { background: var(--purple); }
+.kpi-card.accent-ink .kpi-dot { background: var(--ink); }
 
 .kpi-value {
   font-size: 22px;
   font-weight: 700;
-  color: var(--navy);
-  letter-spacing: -0.02em;
+  color: var(--ink);
+  letter-spacing: -0.025em;
   line-height: 1.2;
 }
 
 .kpi-value.emerald { color: var(--emerald); }
-.kpi-value.primary { color: var(--primary); }
-.kpi-value.amber { color: var(--amber); }
-.kpi-value.crimson { color: var(--crimson); }
+.kpi-value.purple { color: var(--purple-deep); }
+.kpi-value.coral { color: var(--coral-deep); }
+.kpi-value.rose { color: var(--rose); }
+.kpi-value.cyan { color: var(--cyan-deep); }
 
 .kpi-note {
   margin-top: 6px;
   font-size: 11.5px;
-  color: var(--text-muted);
+  color: var(--ink-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Grid rows */
+.kpi-progress {
+  margin-top: 8px;
+  height: 4px;
+  background: var(--surface-pill);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.kpi-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--purple) 0%, var(--cyan) 100%);
+}
+
+.kpi-card.accent-emerald .kpi-progress > span { background: linear-gradient(90deg, var(--emerald-mid), #34D399); }
+.kpi-card.accent-coral .kpi-progress > span { background: linear-gradient(90deg, var(--coral), #FDBA74); }
+.kpi-card.accent-rose .kpi-progress > span { background: linear-gradient(90deg, var(--rose), var(--rose-soft)); }
+.kpi-card.accent-cyan .kpi-progress > span { background: linear-gradient(90deg, var(--cyan), #7DD3FC); }
+
+/* ==================== GRID & CARDS ==================== */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -427,7 +560,14 @@ html, body {
 
 .grid-2-wide-left {
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.grid-ops-split {
+  display: grid;
+  grid-template-columns: 0.94fr 1.06fr;
   gap: 16px;
   margin-bottom: 16px;
 }
@@ -436,13 +576,12 @@ html, body {
   margin-bottom: 16px;
 }
 
-/* Cards */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 18px 20px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-card);
   min-width: 0;
 }
 
@@ -456,82 +595,94 @@ html, body {
 }
 
 .card-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--navy);
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--ink);
+  letter-spacing: -0.01em;
   line-height: 1.35;
 }
 
 .card-subtitle {
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--ink-muted);
   margin-top: 2px;
 }
 
 .card-caption {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #EEF2F7;
+  border-top: 1px solid #F2EFFA;
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--ink-muted);
   line-height: 1.6;
 }
 
-/* Segmented controls */
+/* ==================== SEGMENTED CONTROLS ==================== */
 .seg-group {
   display: inline-flex;
-  background: #F1F5F9;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 2px;
+  background: var(--surface-pill);
+  border: 1px solid #E6E0F5;
+  border-radius: 999px;
+  padding: 3px;
   gap: 2px;
 }
 
 .seg-btn {
   border: none;
   background: transparent;
-  color: var(--text-sub);
-  font-size: 12px;
+  color: var(--ink-sub);
+  font-size: 11.5px;
   font-weight: 500;
-  padding: 5px 11px;
-  border-radius: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
   white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--purple-deep);
 }
 
 .seg-btn.active {
   background: #FFFFFF;
-  color: var(--primary-dark);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  color: var(--purple-deep);
+  box-shadow: 0 1px 3px rgba(91, 33, 182, 0.12);
   font-weight: 600;
 }
 
 .checkbox-label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  color: var(--text-sub);
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-sub);
   cursor: pointer;
   user-select: none;
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  padding: 5px 11px;
+  border-radius: 999px;
 }
 
 .checkbox-label input {
-  accent-color: var(--primary);
+  accent-color: var(--purple);
   cursor: pointer;
+  margin: 0;
 }
 
-/* Chart container */
+/* ==================== CHARTS ==================== */
 .chart-box {
   width: 100%;
   height: 310px;
 }
 .chart-box.tall { height: 360px; }
 .chart-box.short { height: 270px; }
+.chart-box.compact { height: 245px; }
 .chart-box.xl { height: 390px; }
 
-/* Tables */
+/* ==================== TABLES ==================== */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -540,8 +691,8 @@ html, body {
 .table-scroll {
   max-height: 375px;
   overflow-y: auto;
-  border: 1px solid #E8EFF7;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
 table.data-table {
@@ -553,9 +704,10 @@ table.data-table {
 table.data-table thead th {
   position: sticky;
   top: 0;
-  background: #F8FAFC;
-  color: #334155;
+  background: var(--surface-tint);
+  color: #4A4458;
   font-weight: 600;
+  font-size: 11.5px;
   text-align: left;
   padding: 9px 11px;
   border-bottom: 1px solid var(--border);
@@ -569,9 +721,9 @@ table.data-table tbody td.num {
 }
 
 table.data-table tbody td {
-  padding: 8px 11px;
-  border-bottom: 1px solid #EEF2F7;
-  color: #1E293B;
+  padding: 9px 11px;
+  border-bottom: 1px solid #F3F0FA;
+  color: var(--ink);
   vertical-align: middle;
 }
 
@@ -580,7 +732,11 @@ table.data-table tbody tr:last-child td {
 }
 
 table.data-table tbody tr:hover {
-  background: #F8FAFC;
+  background: #FAF8FE;
+}
+
+table.data-table tbody tr.row-selected {
+  background: #FAF7FF;
 }
 
 table.data-table th.sortable {
@@ -589,23 +745,25 @@ table.data-table th.sortable {
 }
 
 table.data-table th.sortable:hover {
-  color: var(--primary);
+  color: var(--purple);
 }
 
 .badge {
-  display: inline-block;
-  padding: 2px 7px;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.badge-primary { background: var(--primary-soft); color: var(--primary-dark); }
-.badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
-.badge-amber { background: var(--amber-soft); color: var(--amber); }
-.badge-crimson { background: var(--crimson-soft); color: var(--crimson); }
-.badge-slate { background: #F1F5F9; color: #475569; }
+.badge-purple { background: var(--purple-bg); color: var(--purple-deep); }
+.badge-emerald { background: var(--emerald-bg); color: var(--emerald); }
+.badge-coral { background: var(--coral-bg); color: var(--coral-deep); }
+.badge-cyan { background: var(--cyan-bg); color: var(--cyan-deep); }
+.badge-rose { background: var(--rose-bg); color: var(--rose); }
+.badge-slate { background: var(--surface-pill); color: var(--ink-sub); }
 
 .table-toolbar {
   display: flex;
@@ -618,87 +776,20 @@ table.data-table th.sortable:hover {
 
 .search-input {
   border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 6px 10px;
-  font-size: 12.5px;
-  color: var(--text);
-  background: #FFFFFF;
-  min-width: 190px;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--surface-tint);
+  min-width: 185px;
   outline: none;
+  transition: all 0.15s ease;
 }
 
 .search-input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
-}
-
-/* Stat Callout & AB Plan */
-.callout-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.callout-item {
-  background: #F8FAFC;
-  border: 1px solid #E5ECF6;
-  border-radius: 8px;
-  padding: 10px 12px;
-}
-
-.callout-k {
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-.callout-v {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--navy);
-  margin-top: 2px;
-  font-variant-numeric: tabular-nums;
-}
-
-.ab-spec-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.ab-spec {
-  background: #F8FAFC;
-  border: 1px solid #E5ECF6;
-  border-radius: 8px;
-  padding: 10px 13px;
-  font-size: 12.5px;
-}
-
-.ab-spec strong {
-  display: block;
-  font-size: 11.5px;
-  color: var(--text-muted);
-  font-weight: 600;
-  margin-bottom: 3px;
-}
-
-.ab-warn {
-  margin-top: 12px;
-  background: var(--amber-soft);
-  border: 1px solid #FDE68A;
-  color: #92400E;
-  border-radius: 8px;
-  padding: 10px 13px;
-  font-size: 12.5px;
-  line-height: 1.6;
-}
-
-.guardrail-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
+  background: #FFFFFF;
+  border-color: var(--purple-soft);
+  box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.10);
 }
 
 /* Inline progress bar in tables */
@@ -710,9 +801,9 @@ table.data-table th.sortable:hover {
 }
 
 .mini-bar {
-  width: 68px;
+  width: 66px;
   height: 6px;
-  background: #E2E8F0;
+  background: #EFEBF9;
   border-radius: 999px;
   overflow: hidden;
   flex-shrink: 0;
@@ -721,18 +812,104 @@ table.data-table th.sortable:hover {
 .mini-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--primary);
+  background: linear-gradient(90deg, var(--purple) 0%, var(--purple-soft) 100%);
 }
 
-.mini-bar-fill.emerald { background: var(--emerald); }
+.mini-bar-fill.emerald {
+  background: linear-gradient(90deg, var(--emerald) 0%, var(--emerald-mid) 100%);
+}
 
-/* Responsive */
+.mini-bar-fill.coral {
+  background: linear-gradient(90deg, var(--coral-deep) 0%, var(--coral-soft) 100%);
+}
+
+/* Stat Callout & AB Plan */
+.callout-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.callout-item {
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.callout-k {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.callout-v {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ab-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ab-spec {
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--ink-sub);
+  line-height: 1.55;
+}
+
+.ab-spec strong {
+  display: block;
+  font-size: 11.5px;
+  color: var(--purple-deep);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.ab-warn {
+  margin-top: 12px;
+  background: var(--coral-bg);
+  border: 1px solid var(--coral-border);
+  color: #9A3412;
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.guardrail-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  background: var(--purple-wash);
+  color: var(--purple-deep);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+
+/* ==================== RESPONSIVE ==================== */
 @media (max-width: 1280px) {
   .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@media (max-width: 1024px) {
-  .grid-2, .grid-2-wide-left { grid-template-columns: 1fr; }
+@media (max-width: 1060px) {
+  .grid-2, .grid-2-wide-left, .grid-ops-split { grid-template-columns: 1fr; }
   .kpi-grid-4, .callout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ab-spec-grid { grid-template-columns: 1fr; }
 }
@@ -740,31 +917,37 @@ table.data-table th.sortable:hover {
 @media (max-width: 860px) {
   .mobile-bar { display: flex; }
   .sidebar { transform: translateX(-100%); }
-  .sidebar.open { transform: translateX(0); }
-  .main-wrap { margin-left: 0; padding: 16px 16px 28px; }
+  .sidebar.open { transform: translateX(0); box-shadow: 4px 0 28px rgba(91, 33, 182, 0.14); }
+  .main-wrap { margin-left: 0; padding: 14px 14px 28px; }
   .kpi-grid-6, .kpi-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 520px) {
   .kpi-grid-6, .kpi-grid-4, .kpi-grid-3, .callout-grid { grid-template-columns: 1fr; }
+  .hero-band { padding: 15px 16px; }
 }
 </style>
 </head>
 <body>
 
 <div class="mobile-bar">
-  <div style="font-weight:600;font-size:14.5px;">用户转化预测与智能运营决策系统</div>
-  <button class="mobile-menu-btn" id="mobileMenuBtn" type="button">菜单</button>
+  <div style="font-weight:700;font-size:14px;color:#18181B;">用户转化预测与智能运营决策系统</div>
+  <button class="mobile-menu-btn" id="mobileMenuBtn" type="button">导航</button>
 </div>
 <div class="backdrop" id="sidebarBackdrop"></div>
 
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand-row">
-      <div class="brand-badge">RC</div>
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+          <path d="M4 17.5L9.5 12L13.5 15.5L20 7.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="7.5" r="2.2" fill="#6EE7B7"/>
+        </svg>
+      </div>
       <div class="brand-title">用户转化预测与<br>智能运营决策系统</div>
     </div>
-    <div class="brand-sub">离线批处理分析与模型评估门户</div>
+    <div class="brand-sub">增长漏斗 · 行为留存 · 倾向建模</div>
 
     <div class="nav-section-label">分析视图</div>
     <nav class="nav-list" id="navList">
@@ -782,9 +965,10 @@ table.data-table th.sortable:hover {
       </button>
     </nav>
 
-    <div class="meta-panel" id="sidebarMeta"></div>
-
-    <div class="sidebar-foot" id="sidebarFoot"></div>
+    <div class="sidebar-bottom">
+      <div class="meta-panel" id="sidebarMeta"></div>
+      <div class="sidebar-foot" id="sidebarFoot"></div>
+    </div>
   </aside>
 
   <main class="main-wrap">
@@ -795,8 +979,9 @@ table.data-table th.sortable:hover {
 
       <!-- VIEW 1: OVERVIEW -->
       <section class="view-section active" id="view-overview">
-        <div class="page-header">
-          <div>
+        <div class="hero-band">
+          <div class="hero-title-wrap">
+            <div class="hero-eyebrow">OVERVIEW · RECSYS 2025 GROWTH ANALYTICS</div>
             <h1 class="page-title">项目总览与顺序转化漏斗</h1>
             <div class="page-subtitle" id="overviewSubtitle"></div>
           </div>
@@ -812,7 +997,7 @@ table.data-table th.sortable:hover {
                 <div class="card-title">PostgreSQL 顺序转化漏斗（浏览 → 加购 → 购买）</div>
                 <div class="card-subtitle">严格按时间顺序完成前一环节后到达下一环节的独立用户数</div>
               </div>
-              <span class="badge badge-primary" id="funnelEngineBadge">PostgreSQL</span>
+              <span class="badge badge-purple" id="funnelEngineBadge">POSTGRESQL</span>
             </div>
             <div class="chart-box short" id="chartFunnel"></div>
             <div class="table-wrap" style="margin-top:8px;">
@@ -842,6 +1027,7 @@ table.data-table th.sortable:hover {
                 <div class="card-title">5 类行为独立 UV 对比</div>
                 <div class="card-subtitle">全观测期内触发各行为类型的独立用户数（不限顺序）与对应事件总量</div>
               </div>
+              <span class="badge badge-cyan">全量 5 类事件</span>
             </div>
             <div class="chart-box short" id="chartUv"></div>
             <div class="card-caption" id="uvCaption"></div>
@@ -851,10 +1037,16 @@ table.data-table th.sortable:hover {
 
       <!-- VIEW 2: BEHAVIOR -->
       <section class="view-section" id="view-behavior">
-        <div class="page-header">
-          <div>
+        <div class="hero-band">
+          <div class="hero-title-wrap">
+            <div class="hero-eyebrow">BEHAVIOR &amp; RETENTION · COHORT &amp; JOURNEY</div>
             <h1 class="page-title">行为趋势、流转路径与留存分析</h1>
             <div class="page-subtitle">周度高意向 UV 与日度全量事件走势、活跃分层转化差异、有效会话流转及 D7 留存追踪</div>
+          </div>
+          <div class="header-pills">
+            <span class="pill coral">19 完整自然周</span>
+            <span class="pill cyan">140 天日度序列</span>
+            <span class="pill green">D7 留存队列</span>
           </div>
         </div>
 
@@ -866,8 +1058,8 @@ table.data-table th.sortable:hover {
                 <div class="card-subtitle" id="trendCardSub">按完整自然周聚合搜索、加购、购买独立用户数，剔除首尾不完整周</div>
               </div>
               <div class="seg-group" id="trendModeGroup">
-                <button class="seg-btn active" data-mode="weekly" type="button">19 完整自然周高意向 UV</button>
-                <button class="seg-btn" data-mode="daily" type="button">全量日趋势多系列</button>
+                <button class="seg-btn active" data-mode="weekly" type="button">19 周高意向 UV</button>
+                <button class="seg-btn" data-mode="daily" type="button">全量日趋势双轴</button>
               </div>
             </div>
             <div class="chart-box tall" id="chartTrend"></div>
@@ -882,6 +1074,7 @@ table.data-table th.sortable:hover {
                 <div class="card-title">活跃层级购买率（含合并基线）</div>
                 <div class="card-subtitle" id="activitySub"></div>
               </div>
+              <span class="badge badge-coral">加购关联 χ² 验证</span>
             </div>
             <div class="chart-box" id="chartActivity"></div>
             <div class="callout-grid" id="cartAssocGrid"></div>
@@ -921,37 +1114,28 @@ table.data-table th.sortable:hover {
 
       <!-- VIEW 3: MODELING -->
       <section class="view-section" id="view-modeling">
-        <div class="page-header">
-          <div>
+        <div class="hero-band">
+          <div class="hero-title-wrap">
+            <div class="hero-eyebrow">MODELING &amp; INTERPRETABILITY · TIME-SPLIT VALIDATION</div>
             <h1 class="page-title">建模离线评估与统计可解释性</h1>
             <div class="page-subtitle">严格时间窗切分（间隔 7 天隔离标签泄漏）、概率校准、分窗稳定性及聚类稳健 Logit 归因</div>
+          </div>
+          <div class="header-pills">
+            <span class="pill purple" id="modelingHeroPill">主选模型</span>
+            <span class="pill green">7 天泄漏隔离带</span>
           </div>
         </div>
 
         <div class="kpi-grid-3" id="splitKpis"></div>
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">逻辑回归 vs LightGBM 指标对比</div>
-                <div class="card-subtitle" id="modelCompSub"></div>
-              </div>
-              <div class="seg-group" id="modelMetricGroup">
-                <button class="seg-btn active" data-group="sparse" type="button">稀疏排序（PR-AUC / Prec@10%）</button>
-                <button class="seg-btn" data-group="global" type="button">全局区分（ROC-AUC / Rec@10%）</button>
-              </div>
-            </div>
-            <div class="chart-box" id="chartModelCompare"></div>
-          </div>
-
+        <div class="grid-1">
           <div class="card">
             <div class="card-head">
               <div>
                 <div class="card-title">模型离线评估明细表</div>
-                <div class="card-subtitle">测试集 N = 120,659 条快照 · 基准未来 7 日购买率 0.426%</div>
+                <div class="card-subtitle" id="modelTableSub"></div>
               </div>
-              <span class="badge badge-primary" id="selectedModelBadge"></span>
+              <span class="badge badge-purple" id="selectedModelBadge"></span>
             </div>
             <div class="table-wrap">
               <table class="data-table" id="tableModelCompare"></table>
@@ -964,13 +1148,29 @@ table.data-table th.sortable:hover {
           <div class="card">
             <div class="card-head">
               <div>
+                <div class="card-title">逻辑回归 vs LightGBM 指标对比</div>
+                <div class="card-subtitle" id="modelCompSub"></div>
+              </div>
+              <div class="seg-group" id="modelMetricGroup">
+                <button class="seg-btn active" data-group="sparse" type="button">稀疏排序</button>
+                <button class="seg-btn" data-group="global" type="button">全局区分</button>
+              </div>
+            </div>
+            <div class="chart-box" id="chartModelCompare"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
                 <div class="card-title">测试集十分位校准曲线</div>
                 <div class="card-subtitle">预测概率均值 vs 实际购买率（灰虚线为理想校准对角线 y = x）</div>
               </div>
             </div>
             <div class="chart-box" id="chartCalibration"></div>
           </div>
+        </div>
 
+        <div class="grid-1">
           <div class="card">
             <div class="card-head">
               <div>
@@ -982,7 +1182,7 @@ table.data-table th.sortable:hover {
                 <button class="seg-btn" data-metric="roc_auc" type="button">ROC-AUC</button>
               </div>
             </div>
-            <div class="chart-box" id="chartStability"></div>
+            <div class="chart-box compact" id="chartStability"></div>
           </div>
         </div>
 
@@ -994,8 +1194,8 @@ table.data-table th.sortable:hover {
                 <div class="card-subtitle" id="impCardSub"></div>
               </div>
               <div class="seg-group" id="impModelGroup">
-                <button class="seg-btn active" data-imp="primary" type="button">主选：逻辑回归</button>
-                <button class="seg-btn" data-imp="lgbm" type="button">对照：LightGBM</button>
+                <button class="seg-btn active" data-imp="primary" type="button">逻辑回归</button>
+                <button class="seg-btn" data-imp="lgbm" type="button">LightGBM</button>
               </div>
             </div>
             <div class="chart-box xl" id="chartImportance"></div>
@@ -1011,7 +1211,7 @@ table.data-table th.sortable:hover {
             <div class="table-toolbar">
               <input class="search-input" id="logitSearch" type="text" placeholder="按特征名称筛选…">
               <div class="seg-group" id="logitFilterGroup">
-                <button class="seg-btn active" data-filter="all" type="button">全部 (19)</button>
+                <button class="seg-btn active" data-filter="all" type="button">全部</button>
                 <button class="seg-btn" data-filter="sig" type="button">显著项</button>
                 <button class="seg-btn" data-filter="vif5" type="button">VIF &gt; 5</button>
               </div>
@@ -1026,25 +1226,30 @@ table.data-table th.sortable:hover {
 
       <!-- VIEW 4: OPERATIONS -->
       <section class="view-section" id="view-operations">
-        <div class="page-header">
-          <div>
+        <div class="hero-band">
+          <div class="hero-title-wrap">
+            <div class="hero-eyebrow">OPERATIONS &amp; EXPERIMENTATION · SEGMENTATION &amp; QA</div>
             <h1 class="page-title">运营分层策略、A/B 规划与数据质量审计</h1>
             <div class="page-subtitle">触达优先级与 RFM 交叉结构、上线前 A/B 样本量规划及数据清洗全流程审计</div>
+          </div>
+          <div class="header-pills">
+            <span class="pill purple">聚合口径 · 无明文 ID</span>
+            <span class="pill coral">上线前实验估算</span>
           </div>
         </div>
 
         <div class="kpi-grid-4" id="opsKpis"></div>
 
-        <div class="grid-2-wide-left">
+        <div class="grid-ops-split">
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">触达优先级 × RFM 分层交叉堆叠分布</div>
+                <div class="card-title">触达优先级 × RFM 交叉分布</div>
                 <div class="card-subtitle" id="crosstabSub"></div>
               </div>
               <div class="seg-group" id="crosstabModeGroup">
                 <button class="seg-btn active" data-mode="count" type="button">客户人数</button>
-                <button class="seg-btn" data-mode="share" type="button">分层内占比 (100%)</button>
+                <button class="seg-btn" data-mode="share" type="button">分层内占比</button>
               </div>
             </div>
             <div class="chart-box tall" id="chartCrosstab"></div>
@@ -1070,7 +1275,7 @@ table.data-table th.sortable:hover {
                 <div class="card-title">A/B 上线实验样本量规划（待执行）</div>
                 <div class="card-subtitle" id="abSub"></div>
               </div>
-              <span class="badge badge-amber">离线规划估算 · 非线上结论</span>
+              <span class="badge badge-coral">离线规划估算 · 非线上结论</span>
             </div>
             <div class="kpi-grid-4" id="abKpis" style="margin-bottom:0;"></div>
             <div class="ab-spec-grid" id="abSpecs"></div>
@@ -1111,20 +1316,39 @@ table.data-table th.sortable:hover {
   var DATA = JSON.parse(document.getElementById("portal-data").textContent);
 
   var COLORS = {
-    navy: "#0B1F3A",
-    primary: "#2563EB",
-    primaryDark: "#1D4ED8",
-    sky: "#0EA5E9",
-    skySoft: "#60A5FA",
+    ink: "#18181B",
+    inkSub: "#52525B",
+    inkMuted: "#71717A",
+    purple: "#6D28D9",
+    purpleDeep: "#5B21B6",
+    purpleMid: "#7C3AED",
+    purpleSoft: "#8B5CF6",
+    purpleLight: "#A78BFA",
+    purplePale: "#C4B5FD",
     emerald: "#059669",
-    emeraldLight: "#10B981",
-    amber: "#D97706",
-    amberLight: "#F59E0B",
-    crimson: "#DC2626",
-    slate: "#64748B",
-    steel: "#475569",
-    gridLine: "#E6EEF8",
-    axisLine: "#CBD5E1"
+    emeraldMid: "#10B981",
+    emeraldPale: "#6EE7B7",
+    coral: "#F97316",
+    coralDeep: "#EA580C",
+    coralSoft: "#FB923C",
+    cyan: "#0EA5E9",
+    cyanDeep: "#0284C7",
+    cyanSoft: "#38BDF8",
+    cyanPale: "#7DD3FC",
+    rose: "#E11D48",
+    roseSoft: "#FB7185",
+    slate: "#94A3B8",
+    gridLine: "#EFEBF8",
+    axisLine: "#DCD5EC"
+  };
+
+  var TOOLTIP_STYLE = {
+    backgroundColor: "rgba(255, 255, 255, 0.98)",
+    borderColor: "#E5DFF5",
+    borderWidth: 1,
+    padding: [10, 13],
+    textStyle: { color: "#18181B", fontSize: 12 },
+    extraCssText: "border-radius:10px;box-shadow:0 8px 24px -6px rgba(91,33,182,0.16);"
   };
 
   var charts = {};
@@ -1177,6 +1401,10 @@ table.data-table th.sortable:hover {
       .replace(/"/g, "&quot;");
   }
 
+  function tooltipOpt(extra) {
+    return Object.assign({}, TOOLTIP_STYLE, extra || {});
+  }
+
   function getChart(id) {
     if (!echartsReady || !window.echarts) return null;
     var el = document.getElementById(id);
@@ -1196,21 +1424,30 @@ table.data-table th.sortable:hover {
     });
   }
 
+  function meanOf(arr) {
+    if (!arr || !arr.length) return 0;
+    var sum = 0;
+    for (var i = 0; i < arr.length; i++) sum += Number(arr[i] || 0);
+    return sum / arr.length;
+  }
+
   /* ==================== SIDEBAR & STATIC DOM ==================== */
   function initChrome() {
     var ov = DATA.overview;
+    var shortRange = ov.date_range[0] + " ~ " + (ov.date_range[1] ? ov.date_range[1].slice(5) : "");
+    var fullRange = ov.date_range[0] + " ~ " + ov.date_range[1];
     var metaHtml = ""
-      + "<div class='meta-heading'>运行口径概览</div>"
+      + "<div class='meta-heading'><span>数据集摘要</span><span class='meta-dot' title='离线真实产物'></span></div>"
       + "<div class='meta-row'><span>数据来源</span><span class='meta-val'>RecSys 2025</span></div>"
-      + "<div class='meta-row'><span>观测期</span><span class='meta-val'>" + escHtml(ov.date_range[0]) + " ~ " + escHtml(ov.date_range[1]) + "</span></div>"
+      + "<div class='meta-row' title='" + escHtml(fullRange) + "'><span>观测期</span><span class='meta-val'>" + escHtml(shortRange) + "</span></div>"
       + "<div class='meta-row'><span>清洗事件</span><span class='meta-val'>" + fmtInt(ov.rows) + "</span></div>"
       + "<div class='meta-row'><span>独立用户</span><span class='meta-val'>" + fmtInt(ov.users) + "</span></div>"
-      + "<div class='meta-row'><span>主选模型</span><span class='meta-val'>" + escHtml(ov.selected_model_label) + "</span></div>"
+      + "<div class='meta-row'><span>主选模型</span><span class='meta-val' style='color:" + COLORS.purpleDeep + "'>" + escHtml(ov.selected_model_label) + "</span></div>"
       + "<div class='meta-row'><span>打分切面</span><span class='meta-val'>" + escHtml(ov.scoring_cutoff) + "</span></div>";
     document.getElementById("sidebarMeta").innerHTML = metaHtml;
 
     var lims = ov.limitations || [];
-    var footHtml = "<div style='font-weight:600;color:#CBD5E1;'>数据与口径提示</div><ul>"
+    var footHtml = "<div style='font-weight:600;color:#52525B;'>数据与口径提示</div><ul>"
       + lims.map(function (t) { return "<li>" + escHtml(t) + "</li>"; }).join("")
       + "</ul>";
     document.getElementById("sidebarFoot").innerHTML = footHtml;
@@ -1225,22 +1462,24 @@ table.data-table th.sortable:hover {
 
     document.getElementById("overviewPills").innerHTML = ""
       + "<span class='pill green'><span class='dot'></span>离线真实产物</span>"
-      + "<span class='pill blue'>主选模型：" + escHtml(ov.selected_model_label) + "</span>"
-      + "<span class='pill'>样本快照 " + fmtInt(ov.snapshot_count) + " 条</span>";
+      + "<span class='pill purple'>主选模型：" + escHtml(ov.selected_model_label) + "</span>"
+      + "<span class='pill cyan'>特征快照 " + fmtInt(ov.snapshot_count) + " 条</span>";
 
+    var prioShare = ov.priority_high_count / Math.max(ov.scoring_rows, 1);
     var kpis = [
-      { label: "清洗后事件总量", val: fmtInt(ov.rows), note: ov.date_range[0] + " ~ " + ov.date_range[1], cls: "accent-navy", vcls: "" },
-      { label: "覆盖独立用户数", val: fmtInt(ov.users), note: "特征快照 " + fmtInt(ov.snapshot_count) + " 条", cls: "accent-sky", vcls: "" },
-      { label: "测试集 PR-AUC", val: fmtNum(ov.test_pr_auc, 4), note: "按验证集 PR-AUC 选定" + ov.selected_model_label, cls: "", vcls: "primary" },
-      { label: "测试集 ROC-AUC", val: fmtNum(ov.test_roc_auc, 4), note: "Top-10% 召回率 " + fmtPct(ov.top_k_recall, 1), cls: "", vcls: "" },
-      { label: "Top-10% Lift", val: fmtNum(ov.lift_at_10, 2) + "×", note: "精确率 " + fmtPct(ov.top_k_precision, 2) + " vs 基线 " + fmtPct(ov.baseline_positive_rate, 2), cls: "accent-emerald", vcls: "emerald" },
-      { label: "待运营客户数", val: fmtInt(ov.scoring_rows), note: "优先触达 " + fmtInt(ov.priority_high_count) + " 人（" + fmtPct(ov.priority_high_count / Math.max(ov.scoring_rows, 1), 1) + "）", cls: "accent-amber", vcls: "" }
+      { label: "清洗后事件总量", val: fmtInt(ov.rows), note: ov.date_range[0] + " ~ " + ov.date_range[1], cls: "accent-ink", vcls: "", pct: 100 },
+      { label: "覆盖独立用户数", val: fmtInt(ov.users), note: "特征快照 " + fmtInt(ov.snapshot_count) + " 条", cls: "accent-cyan", vcls: "cyan", pct: 86 },
+      { label: "测试集 PR-AUC", val: fmtNum(ov.test_pr_auc, 4), note: "按验证 PR-AUC 选定" + ov.selected_model_label, cls: "accent-purple", vcls: "purple", pct: Math.min(100, (ov.test_pr_auc || 0) * 1000) },
+      { label: "测试集 ROC-AUC", val: fmtNum(ov.test_roc_auc, 4), note: "Top-10% 召回率 " + fmtPct(ov.top_k_recall, 1), cls: "accent-purple", vcls: "", pct: (ov.test_roc_auc || 0) * 100 },
+      { label: "Top-10% Lift", val: fmtNum(ov.lift_at_10, 2) + "×", note: "精确率 " + fmtPct(ov.top_k_precision, 2) + " vs 基线 " + fmtPct(ov.baseline_positive_rate, 2), cls: "accent-emerald", vcls: "emerald", pct: Math.min(100, (ov.lift_at_10 || 0) * 12) },
+      { label: "待运营客户数", val: fmtInt(ov.scoring_rows), note: "优先触达 " + fmtInt(ov.priority_high_count) + " 人（" + fmtPct(prioShare, 1) + "）", cls: "accent-coral", vcls: "coral", pct: Math.max(12, prioShare * 100 * 3) }
     ];
     document.getElementById("overviewKpis").innerHTML = kpis.map(function (k) {
       return "<div class='kpi-card " + k.cls + "'>"
-        + "<div class='kpi-label'>" + escHtml(k.label) + "</div>"
+        + "<div class='kpi-label'><span class='kpi-dot'></span><span>" + escHtml(k.label) + "</span></div>"
         + "<div class='kpi-value " + k.vcls + "'>" + escHtml(k.val) + "</div>"
         + "<div class='kpi-note'>" + escHtml(k.note) + "</div>"
+        + "<div class='kpi-progress'><span style='width:" + k.pct.toFixed(1) + "%'></span></div>"
         + "</div>";
     }).join("");
 
@@ -1271,38 +1510,39 @@ table.data-table th.sortable:hover {
     // 1. Sequential Funnel Chart
     var chFunnel = getChart("chartFunnel");
     if (chFunnel) {
-      var funnelColors = [COLORS.skySoft, COLORS.primary, COLORS.emerald];
+      var funnelColors = [COLORS.purpleSoft, COLORS.cyan, COLORS.emeraldMid];
       chFunnel.setOption({
-        tooltip: {
+        tooltip: tooltipOpt({
           trigger: "item",
           confine: true,
           formatter: function (p) {
             var d = p.data.raw;
-            return "<strong>" + escHtml(d.label) + "</strong><br/>"
+            return "<strong style='color:" + COLORS.purpleDeep + "'>" + escHtml(d.label) + "</strong><br/>"
               + "到达用户数：" + fmtInt(d.reached_users) + "<br/>"
               + "阶段转化率：" + fmtPct(d.stage_rate, 2) + "<br/>"
               + "整体转化率：" + fmtPct(d.overall_rate, 2);
           }
-        },
+        }),
         legend: {
           bottom: 4,
           left: "center",
-          itemWidth: 12,
-          itemHeight: 10,
+          itemWidth: 11,
+          itemHeight: 11,
+          icon: "roundRect",
           itemGap: 18,
-          textStyle: { color: COLORS.steel, fontSize: 12 }
+          textStyle: { color: COLORS.inkSub, fontSize: 12 }
         },
         series: [{
           name: "顺序漏斗",
           type: "funnel",
-          left: "8%",
-          right: "8%",
-          top: 16,
-          bottom: 44,
-          minSize: "24%",
+          left: "7%",
+          right: "7%",
+          top: 14,
+          bottom: 42,
+          minSize: "28%",
           maxSize: "92%",
           sort: "none",
-          gap: 4,
+          gap: 5,
           label: {
             show: true,
             position: "inside",
@@ -1315,12 +1555,11 @@ table.data-table th.sortable:hover {
             }
           },
           labelLayout: { hideOverlap: true },
-          itemStyle: { borderColor: "#FFFFFF", borderWidth: 1.5, borderRadius: 4 },
+          itemStyle: { borderColor: "#FFFFFF", borderWidth: 2, borderRadius: 6 },
           data: ov.funnel.map(function (r, idx) {
-            // Use visual width proportional to log-scaled count so purchase stage stays legible while value preserves real count
             return {
               name: r.label,
-              value: [100, 56, 30][idx] || 30,
+              value: [100, 62, 34][idx] || 34,
               raw: r,
               itemStyle: { color: funnelColors[idx % funnelColors.length] }
             };
@@ -1333,13 +1572,13 @@ table.data-table th.sortable:hover {
     var chRfm = getChart("chartRfm");
     if (chRfm) {
       var segPalette = {
-        "浅层浏览访客": "#6488B4",
-        "高意向加购待转化": COLORS.emerald,
-        "沉睡客户": "#94A3B8",
-        "稳健回购": COLORS.primary,
-        "待唤醒": COLORS.amber,
-        "高频复购": COLORS.primaryDark,
-        "其他行为待转化": COLORS.sky
+        "浅层浏览访客": COLORS.purplePale,
+        "高意向加购待转化": COLORS.emeraldMid,
+        "沉睡客户": "#CBD5E1",
+        "稳健回购": COLORS.purple,
+        "待唤醒": COLORS.coral,
+        "高频复购": COLORS.purpleDeep,
+        "其他行为待转化": COLORS.cyan
       };
       var rfmData = ov.rfm_segments.map(function (s) {
         return {
@@ -1350,7 +1589,7 @@ table.data-table th.sortable:hover {
         };
       });
       chRfm.setOption({
-        tooltip: {
+        tooltip: tooltipOpt({
           trigger: "item",
           confine: true,
           formatter: function (p) {
@@ -1358,45 +1597,42 @@ table.data-table th.sortable:hover {
               + "客户人数：" + fmtInt(p.value) + "<br/>"
               + "占总客群：" + fmtPct(p.data.share, 2);
           }
-        },
+        }),
         legend: {
-          type: "scroll",
-          bottom: 4,
+          bottom: 0,
           left: "center",
-          itemWidth: 10,
-          itemHeight: 10,
-          itemGap: 12,
-          textStyle: { color: COLORS.steel, fontSize: 11.5 }
+          itemWidth: 9,
+          itemHeight: 9,
+          icon: "circle",
+          itemGap: 10,
+          textStyle: { color: COLORS.inkSub, fontSize: 11 }
         },
         title: {
           text: fmtInt(ov.scoring_rows),
           subtext: "待运营总客群",
           left: "center",
-          top: "37%",
-          textStyle: { fontSize: 20, fontWeight: 700, color: COLORS.navy },
-          subtextStyle: { fontSize: 11.5, color: COLORS.slate }
+          top: "33%",
+          textStyle: { fontSize: 19, fontWeight: 700, color: COLORS.ink },
+          subtextStyle: { fontSize: 11, color: COLORS.inkMuted }
         },
         series: [{
           name: "RFM 分层",
           type: "pie",
-          radius: ["48%", "71%"],
-          center: ["50%", "44%"],
+          radius: ["44%", "65%"],
+          center: ["50%", "40%"],
           avoidLabelOverlap: true,
           labelLayout: { hideOverlap: true },
-          itemStyle: { borderColor: "#FFFFFF", borderWidth: 2, borderRadius: 4 },
+          itemStyle: { borderColor: "#FFFFFF", borderWidth: 2.5, borderRadius: 5 },
           label: {
             show: true,
-            fontSize: 11.5,
-            color: COLORS.steel,
+            fontSize: 11,
+            lineHeight: 15,
+            color: COLORS.inkSub,
             formatter: function (p) {
-              return p.data.share >= 0.015 ? p.name + "\n" + fmtPct(p.data.share, 1) : "";
+              return p.data.share >= 0.018 ? p.name + "\n" + fmtPct(p.data.share, 1) : "";
             }
           },
-          labelLine: {
-            show: true,
-            length: 10,
-            length2: 12
-          },
+          labelLine: { show: true, length: 12, length2: 14, lineStyle: { color: "#D4CEE5" } },
           data: rfmData
         }]
       }, true);
@@ -1407,16 +1643,16 @@ table.data-table th.sortable:hover {
     if (chUv) {
       var uvs = ov.behavior_uv.slice().reverse();
       var uvColorMap = {
-        view: COLORS.skySoft,
-        add_to_cart: COLORS.amber,
-        search: COLORS.primary,
-        purchase: COLORS.emerald,
-        remove_from_cart: COLORS.crimson
+        view: COLORS.cyanSoft,
+        add_to_cart: COLORS.coral,
+        search: COLORS.purple,
+        purchase: COLORS.emeraldMid,
+        remove_from_cart: COLORS.rose
       };
       chUv.setOption({
-        tooltip: {
+        tooltip: tooltipOpt({
           trigger: "axis",
-          axisPointer: { type: "shadow" },
+          axisPointer: { type: "shadow", shadowStyle: { color: "rgba(109,40,217,0.04)" } },
           confine: true,
           formatter: function (params) {
             var item = params[0];
@@ -1426,15 +1662,15 @@ table.data-table th.sortable:hover {
               + "占全量用户：" + fmtPct(raw.unique_users / Math.max(ov.users, 1), 2) + "<br/>"
               + "累计事件数：" + fmtInt(raw.event_count) + " 次";
           }
-        },
-        grid: { top: 52, bottom: 64, left: 108, right: 92 },
+        }),
+        grid: { top: 24, bottom: 52, left: 102, right: 92 },
         xAxis: {
           type: "value",
           name: "独立用户数 (UV)",
           nameLocation: "middle",
-          nameGap: 32,
-          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
-          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtCompact },
+          nameGap: 30,
+          nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
+          axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: fmtCompact },
           splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
         },
         yAxis: {
@@ -1442,7 +1678,7 @@ table.data-table th.sortable:hover {
           data: uvs.map(function (r) { return r.label; }),
           axisLine: { lineStyle: { color: COLORS.axisLine } },
           axisTick: { show: false },
-          axisLabel: { color: COLORS.navy, fontSize: 12.5, fontWeight: 500 }
+          axisLabel: { color: COLORS.ink, fontSize: 12.5, fontWeight: 500 }
         },
         series: [{
           name: "独立 UV",
@@ -1453,14 +1689,15 @@ table.data-table th.sortable:hover {
             show: true,
             position: "right",
             distance: 8,
-            color: COLORS.steel,
+            color: COLORS.inkSub,
             fontSize: 11.5,
+            fontWeight: 600,
             formatter: function (p) { return fmtInt(p.value); }
           },
           data: uvs.map(function (r) {
             return {
               value: r.unique_users,
-              itemStyle: { color: uvColorMap[r.event_type] || COLORS.primary, borderRadius: [0, 4, 4, 0] }
+              itemStyle: { color: uvColorMap[r.event_type] || COLORS.purple, borderRadius: [0, 6, 6, 0] }
             };
           })
         }]
@@ -1480,9 +1717,9 @@ table.data-table th.sortable:hover {
 
     var pText = (ca.p_value !== null && ca.p_value !== undefined) ? Number(ca.p_value).toExponential(2) : "—";
     document.getElementById("cartAssocGrid").innerHTML = ""
-      + "<div class='callout-item'><div class='callout-k'>加购组 7 日购买率</div><div class='callout-v' style='color:" + COLORS.emerald + "'>" + fmtPct(ca.add_to_cart_rate, 2) + "</div></div>"
-      + "<div class='callout-item'><div class='callout-k'>未加购组 7 日购买率</div><div class='callout-v'>" + fmtPct(ca.no_add_to_cart_rate, 2) + "</div></div>"
-      + "<div class='callout-item'><div class='callout-k'>转化率差值 (95% CI)</div><div class='callout-v' style='color:" + COLORS.primary + "'>+" + fmtPct(ca.rate_difference, 2) + "</div></div>"
+      + "<div class='callout-item'><div class='callout-k'>加购组购买率</div><div class='callout-v' style='color:" + COLORS.emerald + "'>" + fmtPct(ca.add_to_cart_rate, 2) + "</div></div>"
+      + "<div class='callout-item'><div class='callout-k'>未加购组购买率</div><div class='callout-v'>" + fmtPct(ca.no_add_to_cart_rate, 2) + "</div></div>"
+      + "<div class='callout-item'><div class='callout-k'>转化率差值 (95% CI)</div><div class='callout-v' style='color:" + COLORS.purpleDeep + "'>+" + fmtPct(ca.rate_difference, 2) + "</div></div>"
       + "<div class='callout-item'><div class='callout-k'>χ² 检验 / Cramér's V</div><div class='callout-v'>" + fmtNum(ca.chi2, 1) + " / " + fmtNum(ca.cramers_v, 3) + "</div></div>";
 
     document.getElementById("activityCaption").textContent =
@@ -1509,30 +1746,35 @@ table.data-table th.sortable:hover {
 
     if (state.trendMode === "weekly") {
       var wk = bh.weekly;
+      var cartArr = wk.series["加购"] || [];
+      var cartMean = Math.round(meanOf(cartArr));
       document.getElementById("trendCardTitle").textContent = wk.complete_week_count + " 个完整自然周高意向行为 UV 趋势";
-      document.getElementById("trendCardSub").textContent = "追踪每周触发加购、搜索、购买与移出购物车的独立用户数变化";
+      document.getElementById("trendCardSub").textContent = "追踪每周触发加购、搜索、购买与移出购物车的独立用户数变化（附 19 周加购均值基线）";
       document.getElementById("trendCaption").textContent =
         "口径：" + wk.rule + "；保留 " + wk.complete_week_count + " 个完整自然周（"
         + wk.weeks[0] + " ~ " + wk.weeks[wk.weeks.length - 1] + "），剔除首尾不完整周："
         + wk.excluded_incomplete_weeks.join("、") + "。点击底部图例可切换显示系列。";
 
       ch.setOption({
-        tooltip: { trigger: "axis", confine: true },
+        tooltip: tooltipOpt({ trigger: "axis", confine: true }),
         legend: {
-          bottom: 6,
+          bottom: 4,
           left: "center",
-          itemGap: 20,
-          textStyle: { color: COLORS.steel, fontSize: 12 },
+          icon: "circle",
+          itemWidth: 9,
+          itemHeight: 9,
+          itemGap: 22,
+          textStyle: { color: COLORS.inkSub, fontSize: 12 },
           selected: { "加购": true, "搜索": true, "购买": true, "移出购物车": true }
         },
-        grid: { top: 56, bottom: 70, left: 68, right: 56 },
+        grid: { top: 44, bottom: 64, left: 66, right: 124 },
         xAxis: {
           type: "category",
           data: wk.weeks,
           boundaryGap: false,
           axisLine: { lineStyle: { color: COLORS.axisLine } },
           axisLabel: {
-            color: COLORS.steel,
+            color: COLORS.inkMuted,
             fontSize: 11.5,
             formatter: function (v) { return v.slice(5); }
           }
@@ -1541,49 +1783,81 @@ table.data-table th.sortable:hover {
           type: "value",
           name: "周活跃用户数 (UV)",
           nameLocation: "end",
-          nameGap: 16,
-          nameTextStyle: { color: COLORS.steel, fontSize: 12, align: "left" },
-          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtInt },
+          nameGap: 14,
+          nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5, align: "left" },
+          axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: fmtInt },
           splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
         },
         series: [
           {
             name: "加购",
             type: "line",
-            smooth: 0.2,
-            symbolSize: 6,
-            lineStyle: { width: 2.4, color: COLORS.amber },
-            itemStyle: { color: COLORS.amber },
+            smooth: 0.22,
+            symbol: "circle",
+            symbolSize: 7,
+            lineStyle: { width: 2.5, color: COLORS.coral },
+            itemStyle: { color: COLORS.coral, borderColor: "#FFFFFF", borderWidth: 1.5 },
+            areaStyle: {
+              color: {
+                type: "linear", x: 0, y: 0, x2: 0, y2: 1,
+                colorStops: [
+                  { offset: 0, color: "rgba(249, 115, 22, 0.14)" },
+                  { offset: 1, color: "rgba(249, 115, 22, 0.01)" }
+                ]
+              }
+            },
+            markLine: {
+              symbol: ["none", "none"],
+              silent: true,
+              lineStyle: { type: "dashed", color: COLORS.coralSoft, width: 1.5 },
+              label: {
+                position: "end",
+                distance: 8,
+                formatter: "加购均值 " + fmtInt(cartMean),
+                color: COLORS.coralDeep,
+                backgroundColor: "#FFFFFF",
+                borderColor: "#FED7AA",
+                borderWidth: 1,
+                borderRadius: 999,
+                padding: [3, 9],
+                fontWeight: 600,
+                fontSize: 11
+              },
+              data: [{ yAxis: cartMean }]
+            },
             labelLayout: { hideOverlap: true },
-            data: wk.series["加购"]
+            data: cartArr
           },
           {
             name: "搜索",
             type: "line",
-            smooth: 0.2,
-            symbolSize: 6,
-            lineStyle: { width: 2.4, color: COLORS.primary },
-            itemStyle: { color: COLORS.primary },
+            smooth: 0.22,
+            symbol: "circle",
+            symbolSize: 7,
+            lineStyle: { width: 2.5, color: COLORS.purple },
+            itemStyle: { color: COLORS.purple, borderColor: "#FFFFFF", borderWidth: 1.5 },
             labelLayout: { hideOverlap: true },
             data: wk.series["搜索"]
           },
           {
             name: "购买",
             type: "line",
-            smooth: 0.2,
-            symbolSize: 6,
-            lineStyle: { width: 2.4, color: COLORS.emerald },
-            itemStyle: { color: COLORS.emerald },
+            smooth: 0.22,
+            symbol: "circle",
+            symbolSize: 7,
+            lineStyle: { width: 2.5, color: COLORS.emeraldMid },
+            itemStyle: { color: COLORS.emeraldMid, borderColor: "#FFFFFF", borderWidth: 1.5 },
             labelLayout: { hideOverlap: true },
             data: wk.series["购买"]
           },
           {
             name: "移出购物车",
             type: "line",
-            smooth: 0.2,
-            symbolSize: 5,
-            lineStyle: { width: 1.8, type: "dashed", color: COLORS.crimson },
-            itemStyle: { color: COLORS.crimson },
+            smooth: 0.22,
+            symbol: "circle",
+            symbolSize: 5.5,
+            lineStyle: { width: 1.8, type: "dashed", color: COLORS.rose },
+            itemStyle: { color: COLORS.rose, borderColor: "#FFFFFF", borderWidth: 1.2 },
             labelLayout: { hideOverlap: true },
             data: wk.series["移出购物车"]
           }
@@ -1597,22 +1871,25 @@ table.data-table th.sortable:hover {
         "注：浏览量级（约 4k–11k/日）远高于高意向行为（约 40–1,000/日），采用双 Y 轴分离量纲避免细粒度转化波动被压缩；支持滚轮缩放与悬停查看当日全量明细。";
 
       ch.setOption({
-        tooltip: { trigger: "axis", confine: true },
+        tooltip: tooltipOpt({ trigger: "axis", confine: true }),
         legend: {
-          bottom: 6,
+          bottom: 4,
           left: "center",
+          icon: "circle",
+          itemWidth: 9,
+          itemHeight: 9,
           itemGap: 18,
-          textStyle: { color: COLORS.steel, fontSize: 12 }
+          textStyle: { color: COLORS.inkSub, fontSize: 12 }
         },
         dataZoom: [{ type: "inside" }],
-        grid: { top: 56, bottom: 72, left: 68, right: 64 },
+        grid: { top: 44, bottom: 64, left: 66, right: 64 },
         xAxis: {
           type: "category",
           data: dy.dates,
           boundaryGap: false,
           axisLine: { lineStyle: { color: COLORS.axisLine } },
           axisLabel: {
-            color: COLORS.steel,
+            color: COLORS.inkMuted,
             fontSize: 11.5,
             formatter: function (v) { return v.slice(5); }
           }
@@ -1622,18 +1899,18 @@ table.data-table th.sortable:hover {
             type: "value",
             name: "浏览事件数",
             nameLocation: "end",
-            nameGap: 16,
-            nameTextStyle: { color: COLORS.sky, fontSize: 12 },
-            axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtCompact },
+            nameGap: 14,
+            nameTextStyle: { color: COLORS.cyanDeep, fontSize: 11.5 },
+            axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: fmtCompact },
             splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
           },
           {
             type: "value",
             name: "高意向事件数",
             nameLocation: "end",
-            nameGap: 16,
-            nameTextStyle: { color: COLORS.emerald, fontSize: 12 },
-            axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtCompact },
+            nameGap: 14,
+            nameTextStyle: { color: COLORS.purpleDeep, fontSize: 11.5 },
+            axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: fmtCompact },
             splitLine: { show: false }
           }
         ],
@@ -1643,9 +1920,17 @@ table.data-table th.sortable:hover {
             type: "line",
             yAxisIndex: 0,
             showSymbol: false,
-            lineStyle: { width: 1.8, color: COLORS.skySoft },
-            itemStyle: { color: COLORS.skySoft },
-            areaStyle: { color: "rgba(96, 165, 250, 0.12)" },
+            lineStyle: { width: 1.8, color: COLORS.cyanSoft },
+            itemStyle: { color: COLORS.cyanSoft },
+            areaStyle: {
+              color: {
+                type: "linear", x: 0, y: 0, x2: 0, y2: 1,
+                colorStops: [
+                  { offset: 0, color: "rgba(56, 189, 248, 0.16)" },
+                  { offset: 1, color: "rgba(56, 189, 248, 0.01)" }
+                ]
+              }
+            },
             labelLayout: { hideOverlap: true },
             data: dy.view
           },
@@ -1654,8 +1939,8 @@ table.data-table th.sortable:hover {
             type: "line",
             yAxisIndex: 1,
             showSymbol: false,
-            lineStyle: { width: 1.9, color: COLORS.primary },
-            itemStyle: { color: COLORS.primary },
+            lineStyle: { width: 2.0, color: COLORS.purple },
+            itemStyle: { color: COLORS.purple },
             labelLayout: { hideOverlap: true },
             data: dy.search
           },
@@ -1664,8 +1949,8 @@ table.data-table th.sortable:hover {
             type: "line",
             yAxisIndex: 1,
             showSymbol: false,
-            lineStyle: { width: 2.0, color: COLORS.amber },
-            itemStyle: { color: COLORS.amber },
+            lineStyle: { width: 2.1, color: COLORS.coral },
+            itemStyle: { color: COLORS.coral },
             labelLayout: { hideOverlap: true },
             data: dy.add_to_cart
           },
@@ -1674,8 +1959,8 @@ table.data-table th.sortable:hover {
             type: "line",
             yAxisIndex: 1,
             showSymbol: false,
-            lineStyle: { width: 1.5, type: "dashed", color: COLORS.crimson },
-            itemStyle: { color: COLORS.crimson },
+            lineStyle: { width: 1.5, type: "dashed", color: COLORS.rose },
+            itemStyle: { color: COLORS.rose },
             labelLayout: { hideOverlap: true },
             data: dy.remove_from_cart
           },
@@ -1684,8 +1969,8 @@ table.data-table th.sortable:hover {
             type: "line",
             yAxisIndex: 1,
             showSymbol: false,
-            lineStyle: { width: 2.1, color: COLORS.emerald },
-            itemStyle: { color: COLORS.emerald },
+            lineStyle: { width: 2.2, color: COLORS.emeraldMid },
+            itemStyle: { color: COLORS.emeraldMid },
             labelLayout: { hideOverlap: true },
             data: dy.purchase
           }
@@ -1700,28 +1985,28 @@ table.data-table th.sortable:hover {
     if (!ch) return;
     var rows = (state.excludeSamePath ? bh.transitions.cross_top10 : bh.transitions.all_top10).slice().reverse();
     var palette = [
-      "#93C5FD", "#93C5FD", "#60A5FA", "#60A5FA", "#3B82F6",
-      "#3B82F6", "#2563EB", "#2563EB", "#1D4ED8", "#1E40AF"
+      "#DDD6FE", "#DDD6FE", "#C4B5FD", "#C4B5FD", "#A78BFA",
+      "#8B5CF6", "#7C3AED", "#7C3AED", "#6D28D9", "#5B21B6"
     ];
 
     ch.setOption({
-      tooltip: {
+      tooltip: tooltipOpt({
         trigger: "axis",
-        axisPointer: { type: "shadow" },
+        axisPointer: { type: "shadow", shadowStyle: { color: "rgba(109,40,217,0.04)" } },
         confine: true,
         formatter: function (params) {
           var p = params[0];
           return "<strong>" + escHtml(p.name) + "</strong><br/>有效相邻流转：" + fmtInt(p.value) + " 次";
         }
-      },
-      grid: { top: 52, bottom: 64, left: 152, right: 72 },
+      }),
+      grid: { top: 24, bottom: 52, left: 152, right: 72 },
       xAxis: {
         type: "value",
         name: "流转次数",
         nameLocation: "middle",
-        nameGap: 32,
-        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
-        axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtCompact },
+        nameGap: 30,
+        nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
+        axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: fmtCompact },
         splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
       },
       yAxis: {
@@ -1729,7 +2014,7 @@ table.data-table th.sortable:hover {
         data: rows.map(function (r) { return r.path; }),
         axisLine: { lineStyle: { color: COLORS.axisLine } },
         axisTick: { show: false },
-        axisLabel: { color: COLORS.navy, fontSize: 11.5 }
+        axisLabel: { color: COLORS.ink, fontSize: 11.5 }
       },
       series: [{
         name: "流转次数",
@@ -1740,14 +2025,15 @@ table.data-table th.sortable:hover {
           show: true,
           position: "right",
           distance: 6,
-          color: COLORS.steel,
+          color: COLORS.inkSub,
           fontSize: 11,
+          fontWeight: 500,
           formatter: function (p) { return fmtInt(p.value); }
         },
         data: rows.map(function (r, idx) {
           return {
             value: r.occurrences,
-            itemStyle: { color: palette[idx % palette.length], borderRadius: [0, 4, 4, 0] }
+            itemStyle: { color: palette[idx % palette.length], borderRadius: [0, 6, 6, 0] }
           };
         })
       }]
@@ -1762,11 +2048,11 @@ table.data-table th.sortable:hover {
     var act = bh.activity_purchase;
     var chAct = getChart("chartActivity");
     if (chAct) {
-      var barColors = [COLORS.skySoft, COLORS.primary, COLORS.emerald];
+      var barColors = [COLORS.purplePale, COLORS.purple, COLORS.emeraldMid];
       chAct.setOption({
-        tooltip: {
+        tooltip: tooltipOpt({
           trigger: "axis",
-          axisPointer: { type: "shadow" },
+          axisPointer: { type: "shadow", shadowStyle: { color: "rgba(109,40,217,0.04)" } },
           confine: true,
           formatter: function (params) {
             var p = params[0];
@@ -1775,59 +2061,62 @@ table.data-table th.sortable:hover {
               + "购买率：" + fmtPct(raw.purchase_rate, 2) + "<br/>"
               + "购买人数：" + fmtInt(raw.buyers) + " / " + fmtInt(raw.users) + " 人";
           }
-        },
-        grid: { top: 56, bottom: 64, left: 68, right: 56 },
+        }),
+        grid: { top: 44, bottom: 48, left: 60, right: 32 },
         xAxis: {
           type: "category",
           data: act.tiers.map(function (t) { return t.label; }),
           axisLine: { lineStyle: { color: COLORS.axisLine } },
           axisTick: { show: false },
-          axisLabel: { color: COLORS.navy, fontSize: 12.5, fontWeight: 500 }
+          axisLabel: { color: COLORS.ink, fontSize: 12.5, fontWeight: 500 }
         },
         yAxis: {
           type: "value",
           name: "购买率",
           nameLocation: "end",
-          nameGap: 16,
-          max: 0.125,
-          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
-          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 0); } },
+          nameGap: 14,
+          max: 0.13,
+          nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
+          axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 0); } },
           splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
         },
         series: [{
           name: "购买率",
           type: "bar",
-          barWidth: 46,
+          barWidth: 48,
           labelLayout: { hideOverlap: true },
           label: {
             show: true,
             position: "top",
-            distance: 6,
-            color: COLORS.navy,
-            fontWeight: 600,
+            distance: 7,
+            color: COLORS.ink,
+            fontWeight: 700,
             fontSize: 12,
             formatter: function (p) { return fmtPct(p.value, 2); }
           },
           markLine: {
             symbol: ["none", "none"],
-            silent: false,
-            lineStyle: { type: "dashed", color: COLORS.amber, width: 1.8 },
+            silent: true,
+            lineStyle: { type: "dashed", color: COLORS.coral, width: 1.7 },
             label: {
               position: "insideStartTop",
+              distance: [4, 6],
               formatter: "合并基线 " + fmtPct(act.merged_rate, 2),
-              color: COLORS.amber,
-              backgroundColor: "rgba(255,255,255,0.92)",
-              padding: [2, 5],
-              borderRadius: 3,
+              color: COLORS.coralDeep,
+              backgroundColor: "#FFFFFF",
+              borderColor: "#FED7AA",
+              borderWidth: 1,
+              borderRadius: 999,
+              padding: [3, 9],
               fontWeight: 600,
-              fontSize: 11.5
+              fontSize: 11
             },
             data: [{ yAxis: act.merged_rate }]
           },
           data: act.tiers.map(function (t, idx) {
             return {
               value: t.purchase_rate,
-              itemStyle: { color: barColors[idx % barColors.length], borderRadius: [5, 5, 0, 0] }
+              itemStyle: { color: barColors[idx % barColors.length], borderRadius: [8, 8, 0, 0] }
             };
           })
         }]
@@ -1838,7 +2127,7 @@ table.data-table th.sortable:hover {
     var chRet = getChart("chartRetention");
     if (chRet) {
       chRet.setOption({
-        tooltip: {
+        tooltip: tooltipOpt({
           trigger: "axis",
           confine: true,
           formatter: function (params) {
@@ -1848,21 +2137,24 @@ table.data-table th.sortable:hover {
               + "D7 留存率：" + fmtPct(ret.rates[idx], 2) + "<br/>"
               + "D7 留存人数：" + fmtInt(ret.retained_users_7d[idx]) + " / " + fmtInt(ret.cohort_users[idx]) + " 人";
           }
-        },
+        }),
         legend: {
-          bottom: 6,
+          bottom: 4,
           left: "center",
-          textStyle: { color: COLORS.steel, fontSize: 12 }
+          icon: "circle",
+          itemWidth: 9,
+          itemHeight: 9,
+          textStyle: { color: COLORS.inkSub, fontSize: 12 }
         },
         dataZoom: [{ type: "inside" }],
-        grid: { top: 56, bottom: 70, left: 68, right: 56 },
+        grid: { top: 44, bottom: 60, left: 66, right: 128 },
         xAxis: {
           type: "category",
           data: ret.dates,
           boundaryGap: false,
           axisLine: { lineStyle: { color: COLORS.axisLine } },
           axisLabel: {
-            color: COLORS.steel,
+            color: COLORS.inkMuted,
             fontSize: 11.5,
             formatter: function (v) { return v.slice(5); }
           }
@@ -1871,33 +2163,45 @@ table.data-table th.sortable:hover {
           type: "value",
           name: "D7 活跃留存率",
           nameLocation: "end",
-          nameGap: 16,
+          nameGap: 14,
           min: 0,
-          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
-          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 1); } },
+          nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
+          axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 1); } },
           splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
         },
         series: [{
           name: "日队列 D7 留存率",
           type: "line",
           showSymbol: false,
-          smooth: 0.15,
-          lineStyle: { width: 2.1, color: COLORS.emerald },
-          itemStyle: { color: COLORS.emerald },
-          areaStyle: { color: "rgba(5, 150, 105, 0.12)" },
+          smooth: 0.18,
+          lineStyle: { width: 2.2, color: COLORS.emeraldMid },
+          itemStyle: { color: COLORS.emeraldMid },
+          areaStyle: {
+            color: {
+              type: "linear", x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: "rgba(16, 185, 129, 0.18)" },
+                { offset: 1, color: "rgba(16, 185, 129, 0.01)" }
+              ]
+            }
+          },
           labelLayout: { hideOverlap: true },
           markLine: {
             symbol: ["none", "none"],
-            lineStyle: { type: "dashed", color: COLORS.primary, width: 1.6 },
+            silent: true,
+            lineStyle: { type: "dashed", color: COLORS.purple, width: 1.6 },
             label: {
-              position: "insideStartTop",
+              position: "end",
+              distance: 8,
               formatter: "加权均值 " + fmtPct(ret.d7_weighted_rate, 2),
-              color: COLORS.primaryDark,
-              backgroundColor: "rgba(255,255,255,0.92)",
-              padding: [2, 5],
-              borderRadius: 3,
+              color: COLORS.purpleDeep,
+              backgroundColor: "#FFFFFF",
+              borderColor: "#DDD6FE",
+              borderWidth: 1,
+              borderRadius: 999,
+              padding: [3, 9],
               fontWeight: 600,
-              fontSize: 11.5
+              fontSize: 11
             },
             data: [{ yAxis: ret.d7_weighted_rate }]
           },
@@ -1913,41 +2217,50 @@ table.data-table th.sortable:hover {
     var sp = md.split;
     var es = md.early_stopping;
     var st = md.statistics;
+    var totalSplit = Math.max(sp.train_rows + sp.valid_rows + sp.test_rows, 1);
+
+    document.getElementById("modelingHeroPill").textContent = "主选：" + md.selected_model_label;
 
     var splitCards = [
-      { label: "训练期快照", val: fmtInt(sp.train_rows), note: "截至 " + sp.train_end + " · " + md.feature_count + " 维特征", cls: "accent-navy" },
-      { label: "验证期快照", val: fmtInt(sp.valid_rows), note: "起始 " + sp.valid_start + " · 与训练集隔离 7 天", cls: "" },
-      { label: "最终测试期快照", val: fmtInt(sp.test_rows), note: "起始 " + sp.test_start + " · 含 3 个 7 天测试窗", cls: "accent-emerald" }
+      { label: "训练期快照", val: fmtInt(sp.train_rows), note: "截至 " + sp.train_end + " · " + md.feature_count + " 维特征", cls: "accent-purple", pct: (sp.train_rows / totalSplit) * 100 },
+      { label: "验证期快照", val: fmtInt(sp.valid_rows), note: "起始 " + sp.valid_start + " · 与训练集隔离 7 天", cls: "accent-cyan", pct: (sp.valid_rows / totalSplit) * 100 },
+      { label: "最终测试期快照", val: fmtInt(sp.test_rows), note: "起始 " + sp.test_start + " · 含 3 个 7 天测试窗", cls: "accent-emerald", pct: (sp.test_rows / totalSplit) * 100 }
     ];
     document.getElementById("splitKpis").innerHTML = splitCards.map(function (c) {
       return "<div class='kpi-card " + c.cls + "'>"
-        + "<div class='kpi-label'>" + escHtml(c.label) + "</div>"
+        + "<div class='kpi-label'><span class='kpi-dot'></span><span>" + escHtml(c.label) + "</span></div>"
         + "<div class='kpi-value'>" + escHtml(c.val) + "</div>"
         + "<div class='kpi-note'>" + escHtml(c.note) + "</div>"
+        + "<div class='kpi-progress'><span style='width:" + Math.max(8, c.pct).toFixed(1) + "%'></span></div>"
         + "</div>";
     }).join("");
 
+    document.getElementById("modelTableSub").textContent =
+      "测试集 N = " + fmtInt(sp.test_rows) + " 条快照 · 基准未来 7 日购买率 " + fmtPct(DATA.overview.baseline_positive_rate, 3);
     document.getElementById("modelCompSub").textContent = md.selection_note + "当前主选：" + md.selected_model_label;
     document.getElementById("selectedModelBadge").textContent = "主选：" + md.selected_model_label;
 
     var head = "<thead><tr>"
-      + "<th>模型</th><th class='num'>验证 PR-AUC</th><th class='num'>测试 PR-AUC</th>"
-      + "<th class='num'>测试 ROC-AUC</th><th class='num'>Prec@10%</th>"
-      + "<th class='num'>Rec@10%</th><th class='num'>Lift@10%</th><th class='num'>Brier</th>"
+      + "<th>模型</th><th class='num'>验证 PR-AUC</th><th class='num'>验证 ROC-AUC</th>"
+      + "<th class='num'>测试 PR-AUC</th><th class='num'>测试 ROC-AUC</th>"
+      + "<th class='num'>Prec@10%</th><th class='num'>Rec@10%</th>"
+      + "<th class='num'>Lift@10%</th><th class='num'>Brier</th><th class='num'>LogLoss</th>"
       + "</tr></thead>";
     var body = "<tbody>" + md.comparison.map(function (m) {
       var tag = m.is_selected
-        ? "<span class='badge badge-primary' style='margin-left:6px;'>主选</span>"
+        ? "<span class='badge badge-purple' style='margin-left:6px;'>主选</span>"
         : "<span class='badge badge-slate' style='margin-left:6px;'>备选</span>";
-      return "<tr>"
+      return "<tr class='" + (m.is_selected ? "row-selected" : "") + "'>"
         + "<td><strong>" + escHtml(m.label) + "</strong>" + tag + "</td>"
         + "<td class='num'>" + fmtNum(m.val_pr_auc, 4) + "</td>"
-        + "<td class='num'><strong>" + fmtNum(m.test_pr_auc, 4) + "</strong></td>"
+        + "<td class='num'>" + fmtNum(m.val_roc_auc, 4) + "</td>"
+        + "<td class='num' style='color:" + (m.is_selected ? COLORS.purpleDeep : COLORS.ink) + ";font-weight:700;'>" + fmtNum(m.test_pr_auc, 4) + "</td>"
         + "<td class='num'>" + fmtNum(m.test_roc_auc, 4) + "</td>"
         + "<td class='num'>" + fmtPct(m.test_precision_at_10, 2) + "</td>"
-        + "<td class='num'>" + fmtPct(m.test_recall_at_10, 2) + "</td>"
-        + "<td class='num' style='color:" + COLORS.emerald + ";font-weight:600;'>" + fmtNum(m.test_lift_at_10, 2) + "×</td>"
+        + "<td class='num'><strong>" + fmtPct(m.test_recall_at_10, 2) + "</strong></td>"
+        + "<td class='num' style='color:" + COLORS.emerald + ";font-weight:700;'>" + fmtNum(m.test_lift_at_10, 2) + "×</td>"
         + "<td class='num'>" + fmtNum(m.test_brier, 4) + "</td>"
+        + "<td class='num'>" + fmtNum(m.test_log_loss, 4) + "</td>"
         + "</tr>";
     }).join("") + "</tbody>";
     document.getElementById("tableModelCompare").innerHTML = head + body;
@@ -1961,6 +2274,9 @@ table.data-table th.sortable:hover {
 
     document.getElementById("logitSub").textContent =
       st.scope + " N = " + fmtInt(st.n) + "（按用户聚类 " + fmtInt(st.n_clusters) + " 簇，正例率 " + fmtPct(st.positive_rate, 3) + "）";
+
+    var allFilterBtn = document.querySelector("#logitFilterGroup .seg-btn[data-filter='all']");
+    if (allFilterBtn) allFilterBtn.textContent = "全部 (" + st.rows.length + ")";
 
     var dropNotes = [];
     if (st.dropped_collinear.length) dropNotes.push("已剔除完全共线项：" + st.dropped_collinear.join("、"));
@@ -2012,13 +2328,13 @@ table.data-table th.sortable:hover {
 
     var body = "<tbody>" + (rows.length ? rows.map(function (r) {
       var vifBadge = r.vif === null ? "—"
-        : (r.vif >= 10 ? "<span class='badge badge-crimson'>" + fmtNum(r.vif, 2) + "</span>"
-          : (r.vif > 5 ? "<span class='badge badge-amber'>" + fmtNum(r.vif, 2) + "</span>"
+        : (r.vif >= 10 ? "<span class='badge badge-rose'>" + fmtNum(r.vif, 2) + "</span>"
+          : (r.vif > 5 ? "<span class='badge badge-coral'>" + fmtNum(r.vif, 2) + "</span>"
             : fmtNum(r.vif, 2)));
       var sigBadge = r.significance === "正向显著"
         ? "<span class='badge badge-emerald'>正向显著</span>"
         : (r.significance === "负向显著"
-          ? "<span class='badge badge-crimson'>负向显著</span>"
+          ? "<span class='badge badge-rose'>负向显著</span>"
           : "<span class='badge badge-slate'>不显著</span>");
       return "<tr>"
         + "<td>" + escHtml(r.label) + "</td>"
@@ -2027,7 +2343,7 @@ table.data-table th.sortable:hover {
         + "<td class='num'>" + vifBadge + "</td>"
         + "<td>" + sigBadge + "</td>"
         + "</tr>";
-    }).join("") : "<tr><td colspan='5' style='text-align:center;color:#64748B;padding:18px;'>无匹配特征</td></tr>") + "</tbody>";
+    }).join("") : "<tr><td colspan='5' style='text-align:center;color:#71717A;padding:18px;'>无匹配特征</td></tr>") + "</tbody>";
 
     var tbl = document.getElementById("tableLogit");
     tbl.innerHTML = head + body;
@@ -2052,27 +2368,25 @@ table.data-table th.sortable:hover {
     var logi = md.comparison.find(function (m) { return m.key === "logistic"; }) || {};
     var tree = md.comparison.find(function (m) { return m.key === "tree"; }) || {};
 
-    var categories, logiVals, treeVals, yName, yFmt, isPct;
+    var categories, logiVals, treeVals, yFmt, isPct;
     if (state.modelMetricGroup === "sparse") {
-      categories = ["验证 PR-AUC", "测试 PR-AUC", "测试 Precision@10%"];
+      categories = ["验证 PR-AUC", "测试 PR-AUC", "测试 Prec@10%"];
       logiVals = [logi.val_pr_auc, logi.test_pr_auc, logi.test_precision_at_10];
       treeVals = [tree.val_pr_auc, tree.test_pr_auc, tree.test_precision_at_10];
-      yName = "指标值";
       isPct = false;
       yFmt = function (v) { return fmtNum(v, 3); };
     } else {
-      categories = ["验证 ROC-AUC", "测试 ROC-AUC", "测试 Recall@10%"];
+      categories = ["验证 ROC-AUC", "测试 ROC-AUC", "测试 Rec@10%"];
       logiVals = [logi.val_roc_auc, logi.test_roc_auc, logi.test_recall_at_10];
       treeVals = [tree.val_roc_auc, tree.test_roc_auc, tree.test_recall_at_10];
-      yName = "指标值";
       isPct = true;
       yFmt = function (v) { return fmtPct(v, 0); };
     }
 
     ch.setOption({
-      tooltip: {
+      tooltip: tooltipOpt({
         trigger: "axis",
-        axisPointer: { type: "shadow" },
+        axisPointer: { type: "shadow", shadowStyle: { color: "rgba(109,40,217,0.04)" } },
         confine: true,
         formatter: function (params) {
           var lines = ["<strong>" + escHtml(params[0].name) + "</strong>"];
@@ -2082,45 +2396,48 @@ table.data-table th.sortable:hover {
           });
           return lines.join("<br/>");
         }
-      },
+      }),
       legend: {
-        bottom: 6,
+        bottom: 4,
         left: "center",
+        icon: "roundRect",
+        itemWidth: 11,
+        itemHeight: 11,
         itemGap: 24,
-        textStyle: { color: COLORS.steel, fontSize: 12 }
+        textStyle: { color: COLORS.inkSub, fontSize: 12 }
       },
-      grid: { top: 56, bottom: 70, left: 68, right: 56 },
+      grid: { top: 44, bottom: 60, left: 60, right: 32 },
       xAxis: {
         type: "category",
         data: categories,
         axisLine: { lineStyle: { color: COLORS.axisLine } },
         axisTick: { show: false },
-        axisLabel: { color: COLORS.navy, fontSize: 11.5, interval: 0 }
+        axisLabel: { color: COLORS.ink, fontSize: 12, fontWeight: 500, interval: 0 }
       },
       yAxis: {
         type: "value",
-        name: yName,
+        name: "指标值",
         nameLocation: "end",
-        nameGap: 16,
+        nameGap: 14,
         min: isPct ? 0.5 : 0,
         max: isPct ? 1.0 : 0.1,
-        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
-        axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: yFmt },
+        nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
+        axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: yFmt },
         splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
       },
       series: [
         {
           name: "逻辑回归（主选）",
           type: "bar",
-          barWidth: 30,
+          barWidth: 32,
           barGap: "24%",
-          itemStyle: { color: COLORS.primary, borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: COLORS.purple, borderRadius: [7, 7, 0, 0] },
           labelLayout: { hideOverlap: true },
           label: {
             show: true,
             position: "top",
-            distance: 5,
-            color: COLORS.primaryDark,
+            distance: 6,
+            color: COLORS.purpleDeep,
             fontSize: 11,
             fontWeight: 600,
             formatter: function (p) {
@@ -2132,13 +2449,13 @@ table.data-table th.sortable:hover {
         {
           name: "LightGBM（备选）",
           type: "bar",
-          barWidth: 30,
-          itemStyle: { color: COLORS.emerald, borderRadius: [4, 4, 0, 0] },
+          barWidth: 32,
+          itemStyle: { color: COLORS.emeraldMid, borderRadius: [7, 7, 0, 0] },
           labelLayout: { hideOverlap: true },
           label: {
             show: true,
             position: "top",
-            distance: 5,
+            distance: 6,
             color: COLORS.emerald,
             fontSize: 11,
             fontWeight: 600,
@@ -2161,9 +2478,15 @@ table.data-table th.sortable:hover {
     var logiSegs = md.stability.logistic || [];
     var treeSegs = md.stability.tree || [];
     var windows = logiSegs.map(function (s) { return s.window; });
+    var allVals = logiSegs.concat(treeSegs).map(function (s) { return Number(s[metric]); }).filter(function (v) { return isFinite(v); });
+    var minV = allVals.length ? Math.min.apply(null, allVals) : 0;
+    var maxV = allVals.length ? Math.max.apply(null, allVals) : 1;
+    var span = Math.max(maxV - minV, 0.005);
+    var yMin = Math.max(0, Math.floor((minV - span * 0.28) * 1000) / 1000);
+    var yMax = Math.ceil((maxV + span * 0.24) * 1000) / 1000;
 
     ch.setOption({
-      tooltip: {
+      tooltip: tooltipOpt({
         trigger: "axis",
         confine: true,
         formatter: function (params) {
@@ -2178,56 +2501,94 @@ table.data-table th.sortable:hover {
           });
           return lines.join("<br/>");
         }
-      },
+      }),
       legend: {
-        bottom: 6,
+        bottom: 4,
         left: "center",
-        itemGap: 24,
-        textStyle: { color: COLORS.steel, fontSize: 12 }
+        icon: "circle",
+        itemWidth: 9,
+        itemHeight: 9,
+        itemGap: 26,
+        textStyle: { color: COLORS.inkSub, fontSize: 12 }
       },
-      grid: { top: 56, bottom: 70, left: 68, right: 56 },
+      grid: { top: 42, bottom: 56, left: 68, right: 56 },
       xAxis: {
         type: "category",
         data: windows,
         axisLine: { lineStyle: { color: COLORS.axisLine } },
-        axisLabel: { color: COLORS.navy, fontSize: 12 }
+        axisLabel: { color: COLORS.ink, fontSize: 12, fontWeight: 500, margin: 12 }
       },
       yAxis: {
         type: "value",
         name: metricLabel,
         nameLocation: "end",
-        nameGap: 16,
-        scale: true,
-        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
-        axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtNum(v, 3); } },
+        nameGap: 14,
+        min: yMin,
+        max: yMax,
+        nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
+        axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: function (v) { return fmtNum(v, 3); } },
         splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
       },
       series: [
         {
           name: "逻辑回归（主选）",
           type: "line",
-          symbolSize: 8,
-          lineStyle: { width: 2.5, color: COLORS.primary },
-          itemStyle: { color: COLORS.primary },
+          symbol: "circle",
+          symbolSize: 9,
+          lineStyle: { width: 2.6, color: COLORS.purple },
+          itemStyle: { color: COLORS.purple, borderColor: "#FFFFFF", borderWidth: 2 },
           labelLayout: { hideOverlap: true },
           label: {
             show: true,
-            position: "top",
-            distance: 6,
-            fontSize: 11,
-            color: COLORS.primaryDark,
+            fontSize: 11.5,
+            fontWeight: 600,
+            color: COLORS.purpleDeep,
             formatter: function (p) { return fmtNum(p.value, 4); }
           },
-          data: logiSegs.map(function (s) { return s[metric]; })
+          data: logiSegs.map(function (s, i) {
+            var tv = treeSegs[i] ? treeSegs[i][metric] : s[metric];
+            var isTop = s[metric] >= tv;
+            return {
+              value: s[metric],
+              label: {
+                position: isTop ? "top" : "bottom",
+                distance: 8,
+                backgroundColor: "rgba(255,255,255,0.92)",
+                padding: [1, 4],
+                borderRadius: 4
+              }
+            };
+          })
         },
         {
           name: "LightGBM（备选）",
           type: "line",
-          symbolSize: 8,
-          lineStyle: { width: 2.2, type: "dashed", color: COLORS.amber },
-          itemStyle: { color: COLORS.amber },
+          symbol: "circle",
+          symbolSize: 8.5,
+          lineStyle: { width: 2.3, type: "dashed", color: COLORS.coral },
+          itemStyle: { color: COLORS.coral, borderColor: "#FFFFFF", borderWidth: 2 },
           labelLayout: { hideOverlap: true },
-          data: treeSegs.map(function (s) { return s[metric]; })
+          label: {
+            show: true,
+            fontSize: 11,
+            fontWeight: 500,
+            color: COLORS.coralDeep,
+            formatter: function (p) { return fmtNum(p.value, 4); }
+          },
+          data: treeSegs.map(function (s, i) {
+            var lv = logiSegs[i] ? logiSegs[i][metric] : s[metric];
+            var isTop = s[metric] > lv;
+            return {
+              value: s[metric],
+              label: {
+                position: isTop ? "top" : "bottom",
+                distance: 8,
+                backgroundColor: "rgba(255,255,255,0.92)",
+                padding: [1, 4],
+                borderRadius: 4
+              }
+            };
+          })
         }
       ]
     }, true);
@@ -2244,23 +2605,23 @@ table.data-table th.sortable:hover {
 
     var items = exp.items.slice().reverse();
     ch.setOption({
-      tooltip: {
+      tooltip: tooltipOpt({
         trigger: "axis",
-        axisPointer: { type: "shadow" },
+        axisPointer: { type: "shadow", shadowStyle: { color: "rgba(109,40,217,0.04)" } },
         confine: true,
         formatter: function (params) {
           var p = params[0];
           return "<strong>" + escHtml(p.name) + "</strong><br/>重要性占比：" + fmtPct(p.value, 2);
         }
-      },
-      grid: { top: 52, bottom: 64, left: 174, right: 64 },
+      }),
+      grid: { top: 22, bottom: 52, left: 170, right: 60 },
       xAxis: {
         type: "value",
         name: "重要性占比",
         nameLocation: "middle",
-        nameGap: 32,
-        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
-        axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 0); } },
+        nameGap: 30,
+        nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
+        axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 0); } },
         splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
       },
       yAxis: {
@@ -2268,7 +2629,7 @@ table.data-table th.sortable:hover {
         data: items.map(function (r) { return r.label; }),
         axisLine: { lineStyle: { color: COLORS.axisLine } },
         axisTick: { show: false },
-        axisLabel: { color: COLORS.navy, fontSize: 11.5 }
+        axisLabel: { color: COLORS.ink, fontSize: 11.5 }
       },
       series: [{
         name: "重要性占比",
@@ -2279,16 +2640,17 @@ table.data-table th.sortable:hover {
           show: true,
           position: "right",
           distance: 6,
-          color: COLORS.steel,
+          color: COLORS.inkSub,
           fontSize: 11,
+          fontWeight: 500,
           formatter: function (p) { return fmtPct(p.value, 1); }
         },
         data: items.map(function (r, idx) {
           var ratio = (idx + 1) / Math.max(items.length, 1);
           var barCol = state.impMode === "primary"
-            ? (ratio > 0.7 ? COLORS.primaryDark : (ratio > 0.35 ? COLORS.primary : COLORS.skySoft))
-            : (ratio > 0.7 ? COLORS.emerald : (ratio > 0.35 ? COLORS.emeraldLight : "#6EE7B7"));
-          return { value: r.importance, itemStyle: { color: barCol, borderRadius: [0, 4, 4, 0] } };
+            ? (ratio > 0.7 ? COLORS.purpleDeep : (ratio > 0.35 ? COLORS.purpleSoft : COLORS.purplePale))
+            : (ratio > 0.7 ? COLORS.emerald : (ratio > 0.35 ? COLORS.emeraldMid : COLORS.emeraldPale));
+          return { value: r.importance, itemStyle: { color: barCol, borderRadius: [0, 6, 6, 0] } };
         })
       }]
     }, true);
@@ -2311,7 +2673,7 @@ table.data-table th.sortable:hover {
       var axisMax = Math.ceil(maxVal * 1000) / 1000 + 0.002;
 
       chCal.setOption({
-        tooltip: {
+        tooltip: tooltipOpt({
           trigger: "item",
           confine: true,
           formatter: function (p) {
@@ -2320,34 +2682,37 @@ table.data-table th.sortable:hover {
               + "分箱平均预测概率：" + fmtPct(p.value[0], 3) + "<br/>"
               + "分箱实际购买率：" + fmtPct(p.value[1], 3);
           }
-        },
+        }),
         legend: {
-          bottom: 6,
+          bottom: 4,
           left: "center",
+          icon: "circle",
+          itemWidth: 9,
+          itemHeight: 9,
           itemGap: 18,
-          textStyle: { color: COLORS.steel, fontSize: 12 }
+          textStyle: { color: COLORS.inkSub, fontSize: 12 }
         },
-        grid: { top: 56, bottom: 82, left: 68, right: 56 },
+        grid: { top: 44, bottom: 72, left: 60, right: 32 },
         xAxis: {
           type: "value",
           name: "平均预测概率",
           nameLocation: "middle",
-          nameGap: 28,
+          nameGap: 26,
           min: 0,
           max: axisMax,
-          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
-          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 1); } },
+          nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
+          axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 1); } },
           splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
         },
         yAxis: {
           type: "value",
           name: "实际购买率",
           nameLocation: "end",
-          nameGap: 16,
+          nameGap: 14,
           min: 0,
           max: axisMax,
-          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
-          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 1); } },
+          nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
+          axisLabel: { color: COLORS.inkMuted, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 1); } },
           splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
         },
         series: [
@@ -2355,25 +2720,27 @@ table.data-table th.sortable:hover {
             name: "理想校准线",
             type: "line",
             symbol: "none",
-            lineStyle: { type: "dashed", color: "#94A3B8", width: 1.5 },
+            lineStyle: { type: "dashed", color: "#A1A1AA", width: 1.5 },
             labelLayout: { hideOverlap: true },
             data: [[0, 0], [axisMax, axisMax]]
           },
           {
             name: "逻辑回归（主选）",
             type: "line",
-            symbolSize: 7,
-            lineStyle: { width: 2.4, color: COLORS.primary },
-            itemStyle: { color: COLORS.primary },
+            symbol: "circle",
+            symbolSize: 7.5,
+            lineStyle: { width: 2.5, color: COLORS.purple },
+            itemStyle: { color: COLORS.purple, borderColor: "#FFFFFF", borderWidth: 1.5 },
             labelLayout: { hideOverlap: true },
             data: logiPts
           },
           {
             name: "LightGBM（备选）",
             type: "line",
+            symbol: "circle",
             symbolSize: 7,
-            lineStyle: { width: 2.2, type: "dotted", color: COLORS.amber },
-            itemStyle: { color: COLORS.amber },
+            lineStyle: { width: 2.2, type: "dotted", color: COLORS.coral },
+            itemStyle: { color: COLORS.coral, borderColor: "#FFFFFF", borderWidth: 1.5 },
             labelLayout: { hideOverlap: true },
             data: treePts
           }
@@ -2393,16 +2760,17 @@ table.data-table th.sortable:hover {
     var top10Band = ops.propensity_bands[0] || { count: 0, share: 0 };
 
     var opsCards = [
-      { label: "优先触达客户", val: fmtInt(pMap["优先触达"].count) + " 人", note: "占 " + fmtPct(pMap["优先触达"].share, 1) + " · 均值倾向 " + fmtPct(pMap["优先触达"].mean_prob, 2), cls: "accent-crimson", vcls: "crimson" },
-      { label: "持续观察客户", val: fmtInt(pMap["持续观察"].count) + " 人", note: "占 " + fmtPct(pMap["持续观察"].share, 1) + " · 均值倾向 " + fmtPct(pMap["持续观察"].mean_prob, 2), cls: "accent-amber", vcls: "amber" },
-      { label: "低频培育客户", val: fmtInt(pMap["低频培育"].count) + " 人", note: "占 " + fmtPct(pMap["低频培育"].share, 1) + " · 均值倾向 " + fmtPct(pMap["低频培育"].mean_prob, 2), cls: "accent-sky", vcls: "primary" },
-      { label: "前 10% 倾向分位带", val: fmtInt(top10Band.count) + " 人", note: "总待运营客群 " + fmtInt(ops.total_customers) + " 人", cls: "accent-emerald", vcls: "emerald" }
+      { label: "优先触达客户", val: fmtInt(pMap["优先触达"].count) + " 人", note: "占 " + fmtPct(pMap["优先触达"].share, 1) + " · 均值倾向 " + fmtPct(pMap["优先触达"].mean_prob, 2), cls: "accent-rose", vcls: "rose", pct: pMap["优先触达"].share * 100 },
+      { label: "持续观察客户", val: fmtInt(pMap["持续观察"].count) + " 人", note: "占 " + fmtPct(pMap["持续观察"].share, 1) + " · 均值倾向 " + fmtPct(pMap["持续观察"].mean_prob, 2), cls: "accent-coral", vcls: "coral", pct: pMap["持续观察"].share * 100 },
+      { label: "低频培育客户", val: fmtInt(pMap["低频培育"].count) + " 人", note: "占 " + fmtPct(pMap["低频培育"].share, 1) + " · 均值倾向 " + fmtPct(pMap["低频培育"].mean_prob, 2), cls: "accent-cyan", vcls: "cyan", pct: pMap["低频培育"].share * 100 },
+      { label: "前 10% 倾向分位带", val: fmtInt(top10Band.count) + " 人", note: "总待运营客群 " + fmtInt(ops.total_customers) + " 人", cls: "accent-emerald", vcls: "emerald", pct: top10Band.share * 100 * 3 }
     ];
     document.getElementById("opsKpis").innerHTML = opsCards.map(function (c) {
       return "<div class='kpi-card " + c.cls + "'>"
-        + "<div class='kpi-label'>" + escHtml(c.label) + "</div>"
+        + "<div class='kpi-label'><span class='kpi-dot'></span><span>" + escHtml(c.label) + "</span></div>"
         + "<div class='kpi-value " + c.vcls + "'>" + escHtml(c.val) + "</div>"
         + "<div class='kpi-note'>" + escHtml(c.note) + "</div>"
+        + "<div class='kpi-progress'><span style='width:" + Math.min(100, Math.max(8, c.pct)).toFixed(1) + "%'></span></div>"
         + "</div>";
     }).join("");
 
@@ -2415,11 +2783,11 @@ table.data-table th.sortable:hover {
       + "</tr></thead>";
     var ctBody = "<tbody>" + ops.crosstab.map(function (r) {
       return "<tr>"
-        + "<td><strong>" + escHtml(r.segment) + "</strong></td>"
+        + "<td style='white-space:nowrap;'><strong>" + escHtml(r.segment) + "</strong></td>"
         + "<td class='num'>" + fmtInt(r.total) + "</td>"
-        + "<td class='num' style='color:" + (r["优先触达"] > 0 ? COLORS.crimson : COLORS.slate) + ";font-weight:600;'>" + fmtInt(r["优先触达"]) + "</td>"
+        + "<td class='num' style='color:" + (r["优先触达"] > 0 ? COLORS.rose : COLORS.inkMuted) + ";font-weight:600;'>" + fmtInt(r["优先触达"]) + "</td>"
         + "<td class='num'>" + fmtPct(r.mean_prob, 2) + "</td>"
-        + "<td>" + escHtml(r.primary_action) + "</td>"
+        + "<td style='white-space:nowrap;'>" + escHtml(r.primary_action) + "</td>"
         + "</tr>";
     }).join("") + "</tbody>";
     document.getElementById("tableCrosstab").innerHTML = ctHead + ctBody;
@@ -2429,14 +2797,14 @@ table.data-table th.sortable:hover {
       "基于 " + ab.baseline_source + " 估算，双侧 α = " + ab.alpha + "，统计功效 " + fmtPct(ab.power, 0);
 
     var abCards = [
-      { label: "每组估算样本量", val: fmtInt(ab.per_arm_sample_size) + " 人", note: "1:1 随机入组，单一客户不重复", cls: "accent-primary", vcls: "primary" },
-      { label: "总需样本量", val: fmtInt(ab.total_sample_size) + " 人", note: "观察窗口：入组后 " + ab.prediction_days + " 天", cls: "accent-navy", vcls: "" },
+      { label: "每组估算样本量", val: fmtInt(ab.per_arm_sample_size) + " 人", note: "1:1 随机入组，单一客户不重复", cls: "accent-purple", vcls: "purple" },
+      { label: "总需样本量", val: fmtInt(ab.total_sample_size) + " 人", note: "观察窗口：入组后 " + ab.prediction_days + " 天", cls: "accent-ink", vcls: "" },
       { label: "历史基准购买率", val: fmtPct(ab.baseline_rate, 3), note: "处理组假设 " + fmtPct(ab.treatment_rate_assumption, 3), cls: "accent-emerald", vcls: "emerald" },
-      { label: "组级相对 MDE", val: fmtPct(ab.minimum_detectable_relative_lift, 0), note: "绝对提升 +" + fmtPct(ab.minimum_detectable_absolute_lift, 3), cls: "accent-amber", vcls: "amber" }
+      { label: "组级相对 MDE", val: fmtPct(ab.minimum_detectable_relative_lift, 0), note: "绝对提升 +" + fmtPct(ab.minimum_detectable_absolute_lift, 3), cls: "accent-coral", vcls: "coral" }
     ];
     document.getElementById("abKpis").innerHTML = abCards.map(function (c) {
       return "<div class='kpi-card " + c.cls + "'>"
-        + "<div class='kpi-label'>" + escHtml(c.label) + "</div>"
+        + "<div class='kpi-label'><span class='kpi-dot'></span><span>" + escHtml(c.label) + "</span></div>"
         + "<div class='kpi-value " + c.vcls + "'>" + escHtml(c.val) + "</div>"
         + "<div class='kpi-note'>" + escHtml(c.note) + "</div>"
         + "</div>";
@@ -2457,14 +2825,14 @@ table.data-table th.sortable:hover {
       "来源：" + dq.source + " · " + dq.sampling_method + "（模数 " + dq.sampling_modulus + "，原始总行 " + fmtInt(dq.input_rows) + "）";
 
     var dqCards = [
-      { label: "原始全量日志", val: fmtInt(dq.input_rows), note: "固定哈希模数 " + dq.sampling_modulus + " 保留完整用户轨迹", cls: "accent-navy", vcls: "" },
-      { label: "抽样清洗前后行数", val: fmtInt(dq.before_rows) + " → " + fmtInt(dq.after_rows), note: "观测期 " + dq.start + " ~ " + dq.end, cls: "", vcls: "primary" },
-      { label: "完全重复行剔除", val: fmtInt(dq.duplicate_rows_removed), note: "清洗前重复占比 " + fmtPct(dq.duplicate_rate_before, 2) + "，清洗后为 0", cls: "accent-amber", vcls: "amber" },
+      { label: "原始全量日志", val: fmtInt(dq.input_rows), note: "固定哈希模数 " + dq.sampling_modulus + " 保留完整用户轨迹", cls: "accent-ink", vcls: "" },
+      { label: "抽样清洗前后行数", val: fmtInt(dq.before_rows) + " → " + fmtInt(dq.after_rows), note: "观测期 " + dq.start + " ~ " + dq.end, cls: "accent-purple", vcls: "purple" },
+      { label: "完全重复行剔除", val: fmtInt(dq.duplicate_rows_removed), note: "清洗前重复占比 " + fmtPct(dq.duplicate_rate_before, 2) + "，清洗后为 0", cls: "accent-coral", vcls: "coral" },
       { label: "覆盖用户 / 商品", val: fmtInt(dq.users) + " / " + fmtInt(dq.items), note: "未知事件 " + dq.unknown_event_rows + " · 时间异常 " + (dq.missing_timestamp_rows + dq.timestamp_anomaly_rows), cls: "accent-emerald", vcls: "emerald" }
     ];
     document.getElementById("dqKpis").innerHTML = dqCards.map(function (c) {
       return "<div class='kpi-card " + c.cls + "'>"
-        + "<div class='kpi-label'>" + escHtml(c.label) + "</div>"
+        + "<div class='kpi-label'><span class='kpi-dot'></span><span>" + escHtml(c.label) + "</span></div>"
         + "<div class='kpi-value " + c.vcls + "' style='font-size:18px;'>" + escHtml(c.val) + "</div>"
         + "<div class='kpi-note'>" + escHtml(c.note) + "</div>"
         + "</div>";
@@ -2494,7 +2862,7 @@ table.data-table th.sortable:hover {
     var msBody = "<tbody>" + dq.missing_audit.map(function (m) {
       var badge = m.missing_rate === 0
         ? "<span class='badge badge-emerald'>0.00%</span>"
-        : "<span class='badge badge-amber'>" + fmtPct(m.missing_rate, 2) + "</span>";
+        : "<span class='badge badge-coral'>" + fmtPct(m.missing_rate, 2) + "</span>";
       return "<tr>"
         + "<td><code>" + escHtml(m.field) + "</code></td>"
         + "<td class='num'>" + badge + "</td>"
@@ -2512,9 +2880,9 @@ table.data-table th.sortable:hover {
     var isShare = state.crosstabMode === "share";
 
     ch.setOption({
-      tooltip: {
+      tooltip: tooltipOpt({
         trigger: "axis",
-        axisPointer: { type: "shadow" },
+        axisPointer: { type: "shadow", shadowStyle: { color: "rgba(109,40,217,0.04)" } },
         confine: true,
         formatter: function (params) {
           var raw = rows[params[0].dataIndex];
@@ -2527,23 +2895,26 @@ table.data-table th.sortable:hover {
           lines.push("7 日平均购买倾向：" + fmtPct(raw.mean_prob, 2));
           return lines.join("<br/>");
         }
-      },
+      }),
       legend: {
-        bottom: 6,
+        bottom: 4,
         left: "center",
+        icon: "roundRect",
+        itemWidth: 11,
+        itemHeight: 11,
         itemGap: 20,
-        textStyle: { color: COLORS.steel, fontSize: 12 }
+        textStyle: { color: COLORS.inkSub, fontSize: 12 }
       },
-      grid: { top: 52, bottom: 82, left: 136, right: 64 },
+      grid: { top: 24, bottom: 72, left: 132, right: 38 },
       xAxis: {
         type: "value",
         name: isShare ? "分层内占比" : "客户人数",
         nameLocation: "middle",
-        nameGap: 28,
+        nameGap: 26,
         max: isShare ? 1 : null,
-        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+        nameTextStyle: { color: COLORS.inkMuted, fontSize: 11.5 },
         axisLabel: {
-          color: COLORS.steel,
+          color: COLORS.inkMuted,
           fontSize: 11.5,
           formatter: function (v) { return isShare ? fmtPct(v, 0) : fmtCompact(v); }
         },
@@ -2554,7 +2925,7 @@ table.data-table th.sortable:hover {
         data: rows.map(function (r) { return r.segment; }),
         axisLine: { lineStyle: { color: COLORS.axisLine } },
         axisTick: { show: false },
-        axisLabel: { color: COLORS.navy, fontSize: 12 }
+        axisLabel: { color: COLORS.ink, fontSize: 12 }
       },
       series: [
         {
@@ -2562,7 +2933,7 @@ table.data-table th.sortable:hover {
           type: "bar",
           stack: "prio",
           barWidth: 20,
-          itemStyle: { color: COLORS.crimson },
+          itemStyle: { color: COLORS.rose },
           labelLayout: { hideOverlap: true },
           data: rows.map(function (r) { return isShare ? r["优先触达_share"] : r["优先触达"]; })
         },
@@ -2571,7 +2942,7 @@ table.data-table th.sortable:hover {
           type: "bar",
           stack: "prio",
           barWidth: 20,
-          itemStyle: { color: COLORS.amberLight },
+          itemStyle: { color: COLORS.coralSoft },
           labelLayout: { hideOverlap: true },
           data: rows.map(function (r) { return isShare ? r["持续观察_share"] : r["持续观察"]; })
         },
@@ -2580,7 +2951,7 @@ table.data-table th.sortable:hover {
           type: "bar",
           stack: "prio",
           barWidth: 20,
-          itemStyle: { color: COLORS.skySoft, borderRadius: [0, 4, 4, 0] },
+          itemStyle: { color: COLORS.cyanPale, borderRadius: [0, 6, 6, 0] },
           labelLayout: { hideOverlap: true },
           data: rows.map(function (r) { return isShare ? r["低频培育_share"] : r["低频培育"]; })
         }
@@ -2631,7 +3002,6 @@ table.data-table th.sortable:hover {
     });
     document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
 
-    // Trend toggle
     document.querySelectorAll("#trendModeGroup .seg-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.querySelectorAll("#trendModeGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
@@ -2641,13 +3011,11 @@ table.data-table th.sortable:hover {
       });
     });
 
-    // Path exclude-same checkbox
     document.getElementById("chkExcludeSame").addEventListener("change", function (e) {
       state.excludeSamePath = e.target.checked;
       renderPathsChart();
     });
 
-    // Model compare metric group
     document.querySelectorAll("#modelMetricGroup .seg-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.querySelectorAll("#modelMetricGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
@@ -2657,7 +3025,6 @@ table.data-table th.sortable:hover {
       });
     });
 
-    // Stability metric toggle
     document.querySelectorAll("#stabilityMetricGroup .seg-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.querySelectorAll("#stabilityMetricGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
@@ -2667,7 +3034,6 @@ table.data-table th.sortable:hover {
       });
     });
 
-    // Feature importance model toggle
     document.querySelectorAll("#impModelGroup .seg-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.querySelectorAll("#impModelGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
@@ -2677,7 +3043,6 @@ table.data-table th.sortable:hover {
       });
     });
 
-    // Logit table search & filter
     document.getElementById("logitSearch").addEventListener("input", function (e) {
       state.logitSearch = e.target.value;
       renderLogitTable();
@@ -2691,7 +3056,6 @@ table.data-table th.sortable:hover {
       });
     });
 
-    // Crosstab count vs share
     document.querySelectorAll("#crosstabModeGroup .seg-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.querySelectorAll("#crosstabModeGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
