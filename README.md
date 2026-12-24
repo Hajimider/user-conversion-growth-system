@@ -45,9 +45,11 @@
 
 > 这批数字全部来自 2022 年历史日志的离线评估。`Precision@10%`、`Recall@10%`、`Lift@10%` 只能说明排序有没有把潜在买家往前排，推不出“发券就能多卖多少”；真要验证触达增量，得按 [docs/ab_test_plan.md](docs/ab_test_plan.md) 跑线上对照实验。
 
-## 看板界面
+## 静态门户与看板界面
 
-看板用 Streamlit + Altair 搭成 4 页工作台，深蓝侧栏配合浅冰蓝白画布，宝蓝标主模型和流程中间态，翡翠绿用来标转化结果与高意向客群。首页不放工程流程卡，首屏直接给指标、漏斗和分层分布；数值列和比率列接了 `st.column_config` 进度条与本地化数字格式。
+![用户转化预测与智能运营决策系统静态交互门户总览（Apache ECharts）：核心指标、顺序转化漏斗与 RFM 分层分布](docs/images/portal_overview.png)
+
+静态交互门户（[`portal/index.html`](portal/index.html)）直读汇总产物，分为项目总览与漏斗、行为趋势与留存、建模评估与统计解释、运营分层与 A/B 规划 4 个视图。下方同时保留 4 页 Streamlit + Altair 看板的详细截图：
 
 <table>
   <tr>
