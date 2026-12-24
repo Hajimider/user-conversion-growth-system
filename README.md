@@ -1,12 +1,22 @@
 # 用户转化预测与智能运营决策系统
 
-拿 Synerise RecSys 2025 的零售行为日志做了一套离线转化分析与未来 7 天购买预测流程：从字段对齐、去重和质量审计开始，经过 SQLite 漏斗与 DAU 统计、训练期卡方检验和聚类稳健 Logit、商品属性特征工程，到模型选型、脱敏触达名单导出以及 A/B 实验样本量估算，最后配一个 4 页 Streamlit 看板。
+拿 Synerise RecSys 2025 的零售行为日志做了一套离线转化分析与未来 7 天购买预测流程：从字段对齐、去重和质量审计开始，经过漏斗与 DAU 统计、训练期卡方检验和聚类稳健 Logit、商品属性特征工程，到模型选型、脱敏触达名单导出以及 A/B 实验样本量估算，最后配一个直读汇总结果的 4 页 Streamlit 看板。SQLite 仅作零依赖本地复现与 CI 口径核对；数仓与工程侧已配套通过本地 Docker Hive/Spark Beeline 实跑验证的 **Hive SQL 分桶分区迁移包（4/4 PASS）** 与 **Linux 定时批处理脚本**（均属离线批处理验证，未接入线上生产调度）。
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20PyArrow-150458?logo=pandas&logoColor=white)](requirements.txt)
+[![Hive SQL](https://img.shields.io/badge/Hive%20SQL-4%2F4%20PASS-D97706?logo=apachehive&logoColor=white)](sql/hive/README.md)
+[![Linux](https://img.shields.io/badge/Linux-批处理调度-334155?logo=linux&logoColor=white)](scripts/run_batch_pipeline.sh)
+[![SQLite](https://img.shields.io/badge/SQLite-CI%20%2F%20零依赖复现-64748B?logo=sqlite&logoColor=white)](sql/recsys_analysis.sql)
 [![Models](https://img.shields.io/badge/Models-Logistic%20%7C%20LightGBM-4F46E5)](requirements.txt)
 [![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](dashboard.py)
-[![Tests](https://img.shields.io/badge/Pytest-37%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
+[![Tests](https://img.shields.io/badge/Pytest-40%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
+
+## 角色视角导读（数挖主力 vs 数分切片）
+
+| 视角 | 关注主线 | 核心模块与指标 |
+| --- | --- | --- |
+| **数据挖掘 / 算法工程（主力）** | 30 天滑窗防标签泄漏、时间隔离双过渡周、极不平衡 PR-AUC 选型与共线性取舍、Hive 数仓宽表迁移、Linux 批处理 | `src/features/windows.py`、`src/models/train.py`、`src/statistics/analysis.py`、[`sql/hive/02_sliding_window_features.hql`](sql/hive/02_sliding_window_features.hql)、[`scripts/run_batch_pipeline.sh`](scripts/run_batch_pipeline.sh)；测试 PR-AUC `0.0824` / ROC-AUC `0.8612` / Lift@10% `6.69×` |
+| **数据分析 / 运营策略（切片）** | 百万级顺序漏斗、排除同秒并发的 Top-10 行为流转、19 完整自然周趋势、D7 留存、RFM 分层与 A/B 实验样本量规划 | [`sql/recsys_analysis.sql`](sql/recsys_analysis.sql)、[`sql/hive/01_funnel_and_weekly_trend.hql`](sql/hive/01_funnel_and_weekly_trend.hql)、[`sql/hive/03_rfm_and_targeting_export.hql`](sql/hive/03_rfm_and_targeting_export.hql)、[`docs/ab_test_plan.md`](docs/ab_test_plan.md)；漏斗 `144,244 → 14,457 → 3,464`，A/B 每组 `385,191` 人 |
 
 ## 想解决什么问题
 
@@ -15,7 +25,7 @@
 1. 用户在浏览、加购、购买这三步里主要掉在哪一段？活跃度差多少，购买率会差多少？
 2. 未来 7 天里谁更可能下单？只给排在前 10% 的人发触达，命中率比随机挑高出几倍？
 3. 控制住其他变量、并且把同一用户多条快照的相关性算进去之后，哪些行为和商品属性还跟下单有关？
-4. 怎么把购买概率和历史 RFM 分层并到一张表里，导出脱敏名单，顺便把上线 A/B 实验大概需要多少人先算出来？
+4. 如何将购买概率与历史 RFM 分层合并导出脱敏名单，并同步测算上线 A/B 实验所需样本量？
 
 ### 主线实测结果
 
@@ -106,7 +116,7 @@ flowchart LR
 
 主线读的是 Synerise RecSys Challenge 2025 官方预处理数据集（`data/raw/recsys_2025/` 下的 `product_properties.parquet` 和 `input/` 里的 5 份行为日志）。读入后统一收口为 `user_id`、`timestamp`、`event_type`、`item_id`、`session_id` 和 `event_type_raw`。`page_visit` 与 `search_query` 的 `item_id` 本来就为空，原始日志也没提供会话编号，所以 `session_id` 全留空，不塞占位假 ID。
 
-每次跑完 `run.py`，清洗前后对照会落盘到 [`reports/latest/data_quality.json`](reports/latest/data_quality.json)：
+每次执行 `run.py`，清洗前后对照会写入 [`reports/latest/data_quality.json`](reports/latest/data_quality.json)：
 
 | 审计项 | 清洗前 | 清洗后 |
 | --- | --- | --- |
@@ -164,7 +174,7 @@ flowchart LR
 
 ### 活跃分层与 D7 留存
 
-为了避免“买过的人因为购买日志多而被塞进高活跃组”，分桶时去掉了 `purchase` 本身，只按非购买交互次数切：
+为避免已购买用户因购买日志较多而被归入高活跃组，分桶时剔除 `purchase` 本身，仅按非购买交互次数划分：
 
 | 分层 | 非购买交互次数 | 用户数 | 购买人数 | 购买率 |
 | --- | --- | --- | --- | --- |
@@ -201,7 +211,9 @@ D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完�
 这部分只在训练集上跑，不碰验证集和测试集：
 
 - **加购关联卡方检验**：每个训练期用户只留最后一条快照（`n = 88,462`），免得同一人重复计数。有加购记录的购买率 `1.32%`（`n = 6,532`），没有的 `0.09%`（`n = 81,930`），差 `+1.22` 个百分点（Newcombe 95% CI `[0.97%, 1.53%]`），Pearson `χ² = 491.68`，`p = 6.15e-109`，Cramér's V 为 `0.0746`。这只能说明“加过购的人更容易买”，不是因果证据。
-- **多变量 `statsmodels.Logit`**：在 `317,303` 条训练快照上拟合（标准误按客户聚类，`cov_type="cluster"`，`88,462` 簇）。建模前删去了完全共线项（净加购次数，即加购减去移出）和冗余项（最高价格桶），改用价差特征 `price_bucket_spread`（最高 − 平均，OR `1.039`，VIF `2.07`），缺失值仅在训练快照范围内按中位数插补。调整后较明显的几个变量：`purchase_to_view_ratio`（OR `4.95`，95% CI `[2.15, 11.43]`）、`unique_categories_30d`（OR `1.26`，`[1.09, 1.45]`）、`active_days`（OR `1.16`，`[1.13, 1.20]`）、`purchase_count`（OR `1.16`，`[1.04, 1.30]`）、`days_since_last_event`（OR `0.94`，`[0.92, 0.95]`）。保留的 19 个特征全部拿到有限置信区间，价格桶高共线性已消除，**最大 VIF 由 `68.33` 降至 `13.88`**（`unique_items`）；其余 5 个 VIF≥5 的特征为 `add_to_cart_count`（`9.87`）、`remove_from_cart_count`（`9.06`）、`unique_categories_30d`（`7.68`）、`view_count`（`6.24`）、`recent_7d_add_to_cart`（`5.78`），解读单变量方向时仍需留意计数项相关。
+- **多变量 `statsmodels.Logit`**：在 `317,303` 条训练快照上拟合（标准误按客户聚类，`cov_type="cluster"`，`88,462` 簇）。建模前删去了完全共线项（净加购次数，即加购减去移出）和冗余项（最高价格桶），改用价差特征 `price_bucket_spread`（最高 − 平均，OR `1.039`，VIF `2.07`），缺失值仅在训练快照范围内按中位数插补。调整后较明显的几个变量：`purchase_to_view_ratio`（OR `4.95`，95% CI `[2.15, 11.43]`）、`unique_categories_30d`（OR `1.26`，`[1.09, 1.45]`）、`active_days`（OR `1.16`，`[1.13, 1.20]`）、`purchase_count`（OR `1.16`，`[1.04, 1.30]`）、`days_since_last_event`（OR `0.94`，`[0.92, 0.95]`）。保留的 19 个特征全部拿到有限置信区间，迭代 VIF 剔除上限设为 `20.0`（见 `src/statistics/analysis.py`）。当前报告中**最大 VIF 为 `13.88`**（精确值 `13.8829`，对应特征 **`unique_items`**）；其余 5 个 VIF≥5 的特征为 `add_to_cart_count`（`9.87`）、`remove_from_cart_count`（`9.06`）、`unique_categories_30d`（`7.68`）、`view_count`（`6.24`）、`recent_7d_add_to_cart`（`5.78`）。
+
+  **为什么保留 `unique_items`（VIF `13.88`）而非一刀切删除？** `unique_items` 与浏览/加购/移出/去重类目共同度量用户 30 天内的交互广度与商品探索规模，属于关键混杂控制变量；在聚类稳健 Logit（`88,462` 个客户簇）下所有 19 个特征均已收敛并取得有限置信区间，因此按“VIF>5 需关注但不单独作为删变量依据”的原则保留，避免遗漏行为规模控制；同时明确提示不要对单个高度相关计数项的符号做机械因果解读。
 
 ## 模型训练与对比
 
@@ -213,6 +225,12 @@ D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完�
 | LightGBM（备选） | 0.8811 | 0.0751 | 0.8680 | 0.0810 | 2.95% | 69.26% | 6.93× | 0.0041 |
 
 按验证集 PR-AUC 选出**逻辑回归**（`0.0770` vs LightGBM `0.0751`），在测试集 PR-AUC 上也略高于 LightGBM（`0.0824` vs `0.0810`）；LightGBM 在测试集 Top-10% 精确率（`2.95%` vs `2.85%`）、召回率（`69.26%` vs `66.93%`）、ROC-AUC（`0.8680` vs `0.8612`）和 Brier（`0.004081` vs `0.004118`）上仍有微弱优势，属于典型的排序指标权衡。
+
+#### 为什么最终主选逻辑回归而非 LightGBM？（实证归因）
+
+1. **预设唯一选型口径**：测试集基准购买率仅 `0.426%`（`120,659` 条快照中 `514` 个正样本），极不平衡场景下 PR-AUC 对头部误报更敏感，因此 `src/models/train.py` 提前锁定以**验证集 PR-AUC** 唯一选模（测试集仅做报告）。验证集 LR 为 `0.0770` vs LightGBM `0.0751`（领先 `+0.0019`），测试集复现 LR `0.0824` vs `0.0810`（领先 `+0.0014`），测试 LogLoss 同样是 LR 更低（`0.022016` vs `0.022183`）。
+2. **领域特征变换 + 极稀疏早停约束**：逻辑回归前序已做 `log1p` 压缩右偏计数、比率构造与 `StandardScaler`，能拟合出平滑单调的 10 分位概率排序（测试校准均值跨度 `0.0008`–`0.0241`）。相反，LightGBM 在训练集末段早停仅迭代了 **`15` 轮**（`max_depth=4`、`num_leaves=15`、`reg_lambda=2`），在极低正类密度下树分裂受限：2 个特征（`remove_from_cart_count`、`recent_7d_remove_from_cart`）分裂增益为 `0`，测试校准曲线仅合并出 `7` 个有效分箱（预测概率集中在 `0.0021`–`0.0164`），头部极高意向拉开的颗粒度反而不如正则化线性模型。
+3. **跨时间窗口稳定性与权衡**：测试期 3 个截点窗口中，LR 在后两个窗口（`10-22`、`10-29`）PR-AUC 均高于 LightGBM（`0.0866` vs `0.0835`；`0.0917` vs `0.0899`），仅在首窗 `10-15` 略低（`0.0754` vs `0.0783`）。但必须客观说明：如果运营目标改为固定前 10% 触达配额的全局召回最大化（`Recall@10%` / `Lift@10%`）而非 PR-AUC 综合精准度，LightGBM（`69.26%` / `6.93×` vs LR `66.93%` / `6.69×`）具备可讨论的备选价值。
 
 测试期按 7 天拆成 3 个精确截点窗口看波动（只做检查，不参与选模）：`2022-10-15`、`2022-10-22`、`2022-10-29`，主选逻辑回归的 PR-AUC 在 `0.0754`–`0.0917`，ROC-AUC 在 `0.8522`–`0.8779`，Brier 在 `0.0037`–`0.0048`。
 
@@ -273,6 +291,25 @@ python -m streamlit run dashboard.py
 
 把 [`.env.example`](.env.example) 复制成 `.env`，填好 `AI_API_KEY`、`AI_BASE_URL`、`AI_MODEL` 并把 `AI_ENABLED` 设成 `true`（也兼容 `OPENAI_*`，默认关掉思维链参数以适配 Qwen/DashScope）。没配或调用失败会自动退回本地摘要，看板里点预设题只填进输入框，确认后再调模型。
 
+### Hive SQL 迁移包与 Linux 定时批处理
+
+为衔接生产级数仓与离线调度，仓库补充了两套可直接审查的工程化交付件（核心离线指标仍由 Python/SQLite 管线复现）：
+
+- **Hive SQL 迁移包（[`sql/hive/`](sql/hive/README.md)）**：
+  - [`00_ddl_ods_dwd_ads.hql`](sql/hive/00_ddl_ods_dwd_ads.hql)：ODS/DIM/DWD/DWS/ADS 分层建表（`PARTITIONED BY (dt STRING)`、`CLUSTERED BY (user_id) INTO 64 BUCKETS`、`STORED AS ORC` + `SNAPPY` 压缩）。
+  - [`01_funnel_and_weekly_trend.hql`](sql/hive/01_funnel_and_weekly_trend.hql)：使用 `from_unixtime` / `date_trunc` / `ROW_NUMBER()` / `LEAD()` 与 `dt` 分区裁剪迁移顺序漏斗、DAU、19 完整自然周趋势及排除同秒并发与 >24h 间隔的 Top-10 行为流转。
+  - [`02_sliding_window_features.hql`](sql/hive/02_sliding_window_features.hql)：30 天滑窗 20 维特征聚合 + 2 个过渡周防泄漏隔离（显式标记 `2022-09-17` 41,683 快照与 `2022-10-08` 39,498 快照），含 `MAPJOIN` 维表广播与热点高频用户两阶段加盐防倾斜实现。
+  - [`03_rfm_and_targeting_export.hql`](sql/hive/03_rfm_and_targeting_export.hql)：去重稳健 RFM 分群与 `sha2()` / `mask()` 脱敏触达名单导出（严禁投影明文 `user_id`）。
+  - **本地集群实跑验证（4/4 PASS）**：全部 4 份 `.hql` 已在本地 Docker `hive-metastore`（`apache/hive:4.0.0`）+ `spark-thrift`（`apache/spark:3.5.6`）共享 `hive-warehouse` 卷环境下通过 Beeline 端到端实跑验证，并确认脱敏 `customer_id` 与触达优先级字段正确落盘。整体仍属离线批处理与本地集群实跑验证，未接入线上生产调度平台。
+- **Linux 定时批处理（[`scripts/`](scripts/)）**：
+  - [`scripts/run_batch_pipeline.sh`](scripts/run_batch_pipeline.sh)：LF 换行、`set -euo pipefail`、配置与原始数据前置检查、支持 `--dry-run` 安全校验模式、调用 `run.py` 并校验 `reports/latest/` 16 项关键产物非空、UTC 时间戳日志归档。
+  - [`scripts/crontab.example`](scripts/crontab.example)：带 `flock` 防重入锁的每日/每周跑批与日志清理调度示例。
+
+```bash
+# 安全校验模式（仅校验配置、输入与待执行命令，不触发重型训练）
+bash scripts/run_batch_pipeline.sh --config config.yaml --dry-run
+```
+
 ### Lint 与测试
 
 仓库配了 [`pyproject.toml`](pyproject.toml) 和 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，CI 在 Python 3.10 上跑 Ruff 和 Pytest：
@@ -282,7 +319,7 @@ python -m ruff check .
 python -m pytest -q
 ```
 
-目前 37 项测试覆盖时间滑窗防泄漏、无标签打分契约、质量审计、SQLite 漏斗、流转口径排除同秒与超 24 小时间隔、完整自然周趋势截断、D7 加权与日均留存口径、价格桶原生缺失与早停隔离、聚类稳健 Logit 共线剔除/冗余处理与带截距 VIF、原生特征重要性、A/B 功效计算、全量同分层基准、AI 双前缀配置与回退，以及看板专项校验（4 页冒烟渲染、全局 AI 自定义提问保留、加购关联回退防泄漏、空客户表防护、零正样本/`None` 精确率与 VIF 缺键安全处理、活跃层级加权合并购买率、流转口径动态展示、策略列 CSV 导出、数据质量与 A/B 规划卡片、最新主选模型与 VIF/留存/完整周披露）。
+目前 40 项测试覆盖时间滑窗防泄漏、无标签打分契约、质量审计、SQLite 漏斗、流转口径排除同秒与超 24 小时间隔、完整自然周趋势截断、D7 加权与日均留存口径、价格桶原生缺失与早停隔离、聚类稳健 Logit 共线剔除/冗余处理与带截距 VIF、原生特征重要性、A/B 功效计算、全量同分层基准、AI 双前缀配置与回退、看板专项校验（4 页冒烟渲染、策略列 CSV 导出、数据质量与 A/B 规划卡片、最新披露校验），以及新增的 Hive SQL 迁移规范/无 SQLite 残留/脱敏导出校验与批处理脚本 LF/CLI 兼容性校验（`tests/test_hive_and_ops.py`）。
 
 ## 局限
 
@@ -307,10 +344,17 @@ python -m pytest -q
 │   ├── growth.py                # 主流程编排、RFM+KMeans 与触达矩阵
 │   ├── sql_analysis.py          # SQLite 漏斗、UV、DAU 与活跃分层
 │   └── ai/                      # 双前缀 .env 配置与全局/单客解读
-├── sql/recsys_analysis.sql      # 顺序漏斗、DAU 与活跃分层 SQL
+├── sql/
+│   ├── recsys_analysis.sql      # SQLite 顺序漏斗、DAU 与活跃分层 SQL
+│   └── hive/                    # 生产级 Hive SQL 迁移包（DDL/漏斗/滑窗/RFM 脱敏）
+├── scripts/
+│   ├── download_recsys.py       # 数据下载脚本
+│   ├── run_batch_pipeline.sh    # Linux 批处理跑批脚本（支持 --dry-run）
+│   └── crontab.example          # 每日/每周定时调度示例
 ├── notebooks/                   # RecSys 2025 分析与 RFM Notebook
 ├── docs/                        # 数据字典、A/B 方案与看板截图
 ├── tests/
 │   ├── test_core.py             # 核心契约与看板测试（33 项）
-│   └── test_pipeline_and_models.py  # 缺失值、早停、完整周与 RFM 测试（4 项）
+│   ├── test_pipeline_and_models.py  # 缺失值、早停、完整周与 RFM 测试（4 项）
+│   └── test_hive_and_ops.py     # Hive SQL 迁移与批处理脚本校验（3 项）
 ```

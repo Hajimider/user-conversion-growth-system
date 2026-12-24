@@ -459,6 +459,56 @@ def render_funnel_card(report: dict) -> None:
         )
 
 
+def render_engineering_deliverables() -> None:
+    """在项目总览页底部展示默认折叠的 Hive SQL 与批处理交付件预览及下载。"""
+    with st.expander("工程化交付：Hive SQL 数仓迁移包 & Linux 定时批处理", expanded=False):
+        hive_dir = ROOT / "sql" / "hive"
+        candidates: list[Path] = []
+        if hive_dir.is_dir():
+            candidates.extend(sorted(hive_dir.glob("*.hql")))
+        for rel in ("scripts/run_batch_pipeline.sh", "scripts/crontab.example"):
+            candidate = ROOT / rel
+            if candidate.is_file():
+                candidates.append(candidate)
+
+        if not candidates:
+            st.info("未检测到工程化交付脚本文件（sql/hive/*.hql 或 scripts/ 批处理脚本）。")
+            return
+
+        file_map = {path.relative_to(ROOT).as_posix(): path for path in candidates}
+        st.caption(
+            "全部 4 份 .hql 已在本地 Docker hive-metastore（apache/hive:4.0.0）+ "
+            "spark-thrift（apache/spark:3.5.6）共享 hive-warehouse 卷环境通过 Beeline 端到端实跑（4/4 PASS）；"
+            "批处理脚本支持 --dry-run 安全校验。整体为离线批处理与本地集群实跑验证。"
+        )
+        sel_col, dl_col = st.columns([1.8, 0.55], vertical_alignment="bottom")
+        with sel_col:
+            selected_label = st.selectbox(
+                "选择工程化交付文件",
+                options=list(file_map.keys()),
+                label_visibility="collapsed",
+                key="engineering_deliverable_file",
+            )
+        selected_path = file_map[selected_label]
+        try:
+            content = selected_path.read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            st.warning(f"无法读取文件 {selected_label}：{exc}")
+            return
+        with dl_col:
+            st.download_button(
+                "下载源码",
+                content.encode("utf-8"),
+                file_name=selected_path.name,
+                mime="text/plain",
+                icon=":material/download:",
+                width="stretch",
+                key="engineering_deliverable_download",
+            )
+        lang_map = {".hql": "sql", ".sh": "bash"}
+        st.code(content, language=lang_map.get(selected_path.suffix, "text"))
+
+
 def render_overview(report: dict, customers: pd.DataFrame, quality: dict | None = None) -> None:
     summary = report.get("business_summary", {})
     selected_name = report.get("model", {}).get("selected_model", "logistic")
@@ -539,6 +589,8 @@ def render_overview(report: dict, customers: pd.DataFrame, quality: dict | None 
     if quality:
         st.space(8)
         render_data_quality_card(quality)
+    st.space(8)
+    render_engineering_deliverables()
 
 
 @st.fragment
@@ -1708,7 +1760,11 @@ def _render_sidebar(report: dict) -> str:
             f"<div class='meta-row'><span>截止日期</span><span class='meta-val'>{html.escape(end_date)}</span></div>"
             f"<div class='meta-row'><span>测试快照</span><span class='meta-val'>{report.get('business_summary', {}).get('test_rows', 0):,}</span></div>"
             "</div>"
-            "<div class='sidebar-foot'>历史离线数据，发券或提醒效果需另做线上对照实验。</div>",
+            "<div class='sidebar-foot'>"
+            "<div style='color:#93C5FD;font-weight:600;margin-bottom:3px;'>工程化扩展</div>"
+            "<div style='color:#CBD5E1;margin-bottom:6px;'>Hive SQL 4/4 实跑 · Linux 批处理调度</div>"
+            "历史离线数据，发券或提醒效果需另做线上对照实验。"
+            "</div>",
             unsafe_allow_html=True,
         )
     return page
