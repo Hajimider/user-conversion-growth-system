@@ -8,6 +8,7 @@
 [![Linux](https://img.shields.io/badge/Linux-批处理调度-334155?logo=linux&logoColor=white)](scripts/run_batch_pipeline.sh)
 [![SQLite](https://img.shields.io/badge/SQLite-CI%20%2F%20零依赖复现-64748B?logo=sqlite&logoColor=white)](sql/recsys_analysis.sql)
 [![Models](https://img.shields.io/badge/Models-Logistic%20%7C%20LightGBM-4F46E5)](requirements.txt)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://user-conversion-growth-system.streamlit.app/)
 [![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](dashboard.py)
 [![Tests](https://img.shields.io/badge/Pytest-40%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
 
