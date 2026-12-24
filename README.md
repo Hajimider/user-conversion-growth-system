@@ -2,7 +2,7 @@
 
 运营触达预算有限，单靠历史购买记录很难判断哪些用户在近期真正有下单倾向。本项目基于 Synerise RecSys 2025 零售行为日志，完成从字段对齐、去重与质量审计、漏斗及留存统计，到训练期卡方检验、聚类稳健 Logit、商品属性特征工程、模型选型、脱敏名单导出与 A/B 样本量估算的离线分析流程。
 
-展示层提供 4 页 Streamlit + Altair 看板与零后端 Apache ECharts 静态交互门户（[`portal/index.html`](portal/index.html)，由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译），均直读汇总产物即可预览。关系型分析 SQL 引擎采用 PostgreSQL（`psycopg2` + `COPY FROM STDIN` 百万级批量导入，CI 通过 `postgres:16-alpine` service 容器核对口径）；数仓与工程侧已配套通过本地 Docker Hive/Spark Beeline 实跑验证的 **Hive SQL 分桶分区迁移包（4/4 PASS）** 与 **Linux 定时批处理脚本**（均属离线验证，未接入线上生产调度）。
+展示层提供 4 页 Streamlit + Altair 看板与零后端 Apache ECharts 静态交互门户（[在线访问](https://hajimider.github.io/user-conversion-growth-system/)，源码 [`portal/index.html`](portal/index.html)，由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译），均直读汇总产物即可预览。关系型分析 SQL 引擎采用 PostgreSQL（`psycopg2` + `COPY FROM STDIN` 百万级批量导入，CI 通过 `postgres:16-alpine` service 容器核对口径）；数仓与工程侧已配套通过本地 Docker Hive/Spark Beeline 实跑验证的 **Hive SQL 分桶分区迁移包（4/4 PASS）** 与 **Linux 定时批处理脚本**（均属离线验证，未接入线上生产调度）。
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20PyArrow-150458?logo=pandas&logoColor=white)](requirements.txt)
@@ -11,6 +11,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%20psycopg2-336791?logo=postgresql&logoColor=white)](sql/recsys_analysis.sql)
 [![Models](https://img.shields.io/badge/Models-Logistic%20%7C%20LightGBM-4F46E5)](requirements.txt)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://user-conversion-growth-system.streamlit.app/)
+[![Live Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-222222?logo=githubpages&logoColor=white)](https://hajimider.github.io/user-conversion-growth-system/)
 [![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](dashboard.py)
 [![Tests](https://img.shields.io/badge/Pytest-42%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
 
