@@ -1,6 +1,8 @@
 # 用户转化预测与智能运营决策系统
 
-拿 Synerise RecSys 2025 的零售行为日志做了一套离线转化分析与未来 7 天购买预测流程：从字段对齐、去重和质量审计开始，经过漏斗与 DAU 统计、训练期卡方检验和聚类稳健 Logit、商品属性特征工程，到模型选型、脱敏触达名单导出以及 A/B 实验样本量估算，最后配一个直读汇总结果的 4 页 Streamlit 看板。关系型分析 SQL 引擎采用 PostgreSQL（`psycopg2` + `COPY FROM STDIN` 百万级批量导入，CI 通过 `postgres:16-alpine` service 容器核对口径）；数仓与工程侧已配套通过本地 Docker Hive/Spark Beeline 实跑验证的 **Hive SQL 分桶分区迁移包（4/4 PASS）** 与 **Linux 定时批处理脚本**（均属离线批处理验证，未接入线上生产调度）。
+运营触达预算有限，单靠历史购买记录很难判断哪些用户在近期真正有下单倾向。本项目基于 Synerise RecSys 2025 零售行为日志，完成从字段对齐、去重与质量审计、漏斗及留存统计，到训练期卡方检验、聚类稳健 Logit、商品属性特征工程、模型选型、脱敏名单导出与 A/B 样本量估算的离线分析流程。
+
+展示层提供 4 页 Streamlit + Altair 看板与零后端 Apache ECharts 静态交互门户（[`portal/index.html`](portal/index.html)，由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译），均直读汇总产物即可预览。关系型分析 SQL 引擎采用 PostgreSQL（`psycopg2` + `COPY FROM STDIN` 百万级批量导入，CI 通过 `postgres:16-alpine` service 容器核对口径）；数仓与工程侧已配套通过本地 Docker Hive/Spark Beeline 实跑验证的 **Hive SQL 分桶分区迁移包（4/4 PASS）** 与 **Linux 定时批处理脚本**（均属离线验证，未接入线上生产调度）。
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20PyArrow-150458?logo=pandas&logoColor=white)](requirements.txt)
@@ -19,13 +21,13 @@
 | **数据挖掘 / 算法工程（主力）** | 30 天滑窗防标签泄漏、时间隔离双过渡周、极不平衡 PR-AUC 选型与共线性取舍、Hive 数仓宽表迁移、Linux 批处理 | `src/features/windows.py`、`src/models/train.py`、`src/statistics/analysis.py`、[`sql/hive/02_sliding_window_features.hql`](sql/hive/02_sliding_window_features.hql)、[`scripts/run_batch_pipeline.sh`](scripts/run_batch_pipeline.sh)；测试 PR-AUC `0.0824` / ROC-AUC `0.8612` / Lift@10% `6.69×` |
 | **数据分析 / 运营策略（切片）** | 百万级顺序漏斗、排除同秒并发的 Top-10 行为流转、19 完整自然周趋势、D7 留存、RFM 分层与 A/B 实验样本量规划 | [`sql/recsys_analysis.sql`](sql/recsys_analysis.sql)、[`sql/hive/01_funnel_and_weekly_trend.hql`](sql/hive/01_funnel_and_weekly_trend.hql)、[`sql/hive/03_rfm_and_targeting_export.hql`](sql/hive/03_rfm_and_targeting_export.hql)、[`docs/ab_test_plan.md`](docs/ab_test_plan.md)；漏斗 `144,244 → 14,457 → 3,464`，A/B 每组 `385,191` 人 |
 
-## 想解决什么问题
+## 分析目标
 
-运营预算紧的时候，光看“谁以前买过”不够。这个项目主要回答四个实操问题：
+项目围绕四个具体的运营与建模问题展开：
 
-1. 用户在浏览、加购、购买这三步里主要掉在哪一段？活跃度差多少，购买率会差多少？
-2. 未来 7 天里谁更可能下单？只给排在前 10% 的人发触达，命中率比随机挑高出几倍？
-3. 控制住其他变量、并且把同一用户多条快照的相关性算进去之后，哪些行为和商品属性还跟下单有关？
+1. 用户在浏览、加购、购买三步中主要流失于哪个环节，不同活跃层级的购买率差异有多大？
+2. 未来 7 天内哪些用户更有可能下单，触达前 10% 人群时的命中率相对随机投放提升多少倍？
+3. 控制其余特征及同一用户多条快照的相关性后，哪些行为与商品属性仍与购买显著相关？
 4. 如何将购买概率与历史 RFM 分层合并导出脱敏名单，并同步测算上线 A/B 实验所需样本量？
 
 ### 主线实测结果
@@ -85,7 +87,7 @@
 | 看板与 AI | Streamlit（`>=1.51`）+ Altair 4 页看板、`st.column_config` 与 `st.segmented_control`、数据质量/A/B 卡片、脱敏策略 CSV 下载、双前缀 `.env` AI 接入（标准库 `urllib`）与本地摘要回退 |
 | 工程检查 | `pyproject.toml`、`config.yaml`、`run.py` CLI 与 `logging`、Ruff、Pytest、GitHub Actions CI（`postgres:16-alpine` service 容器） |
 
-## 流程怎么串的
+## 流程架构
 
 ```mermaid
 flowchart LR
@@ -146,7 +148,7 @@ flowchart LR
 ```
 
 - `build_snapshot_dataset()` 只看 `timestamp <= cutoff` 的记录，标签取 `(cutoff, cutoff + 7 天]` 内有没有 `purchase`。
-- `time_split()` 按 `cutoff` 升序切分，并卡死条件：前一阶段的 `label_end` 必须早于后一阶段的 `cutoff`，不让标签窗口重叠。
+- `time_split()` 按 `cutoff` 升序切分，并强制约束前一阶段的 `label_end` 早于后一阶段的 `cutoff`，避免标签窗口重叠。
 - `build_scoring_snapshot()` 在最后一个观测时点 `2022-11-09` 生成无标签特征，用于预测到 `2022-11-16`。
 
 ### 20 维特征（`conversion_features_v3`）
@@ -286,6 +288,9 @@ python -m pip install -r requirements.txt
 python run.py --config config.yaml
 # 需要改抽样比例时：python run.py --sample-modulus 128
 python -m streamlit run dashboard.py
+
+# 或直接编译零后端 Apache ECharts 静态交互门户（浏览器打开 portal/index.html）
+python scripts/build_portal.py
 ```
 
 `run.py` 用标准库 `logging` 输出 5 段进度，产物全写在 `reports/latest/`：`data_quality.json`、`ab_test_plan.json`、`growth_metrics.json`、`behavior_summary.json`、`sql_analysis.json`、`cart_association.json`、`customers.parquet`（脱敏）、`retention.parquet`、`behavior_paths.parquet`、`behavior_trend.parquet`、`events.parquet`、`snapshots.parquet` 和 `models/metrics.json`。
