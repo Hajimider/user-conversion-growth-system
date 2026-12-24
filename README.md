@@ -49,31 +49,25 @@
 
 ![用户转化预测与智能运营决策系统静态交互门户总览（Apache ECharts）：核心指标、顺序转化漏斗与 RFM 分层分布](docs/images/portal_overview.png)
 
-静态交互门户（[`portal/index.html`](portal/index.html)）直读汇总产物，分为项目总览与漏斗、行为趋势与留存、建模评估与统计解释、运营分层与 A/B 规划 4 个视图。下方同时保留 4 页 Streamlit + Altair 看板的详细截图：
+静态交互门户（[`portal/index.html`](portal/index.html)）基于 Apache ECharts 构建，直读离线汇总产物，分为项目总览与漏斗、行为趋势与留存、建模评估与统计解释、运营分层与 A/B 规划 4 个视图；在线 4 页 Streamlit 应用保留在顶部 `Live Demo` 徽章链接。其余 3 个视图如下：
 
-<table>
+<table width="100%">
   <tr>
     <td width="100%" valign="top">
-      <img src="docs/images/dashboard_overview.png" alt="项目总览：四项汇总指标、PostgreSQL 浏览-加购-购买漏斗与进度条表、RFM 分层分布" width="100%" style="height: auto;" />
-      <p align="center"><b>项目总览</b><br>深蓝侧栏列出样本概览与页面切换。主区并排展示汇总指标、PostgreSQL <code>浏览 → 加购 → 购买</code> 顺序漏斗（图 + 带进度条的转化率表）以及 44,964 位待运营客户的 RFM 分层分布，下方接入 <code>data_quality.json</code> 数据质量审计摘要。</p>
+      <img src="docs/images/portal_behavior.png" alt="行为趋势与留存：19 个完整自然周高意向 UV 趋势、活跃层级购买率与卡方检验、相邻行为流转 Top-10 及 D7 留存曲线" width="100%" style="height: auto;" />
+      <p align="center"><b>行为趋势与留存</b><br>展示 19 个完整自然周高意向行为 UV 趋势（可切换至全量日趋势双轴视图）；中部并排呈现剔除购买自计数的活跃层级购买率（含合并基线 <code>2.84%</code> 与训练期加购关联卡方检验摘要）以及排除同秒并发与跨天长间隔后的相邻行为流转 Top-10；底部为 133 个完整队列的 D7 活跃留存曲线（用户加权 <code>2.29%</code>、队列日均 <code>2.25%</code>）。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
-      <img src="docs/images/dashboard_behavior.png" alt="行为与留存：可切换趋势图、活跃层级购买率、相邻流转 Top-10 与 D7 留存" width="100%" style="height: auto;" />
-      <p align="center"><b>行为与留存</b><br>顶部用分段按钮切换 19 个完整自然周的高意向 UV（剔除首尾不完整周）和含浏览的全量日事件量；下方并排展示剔除购买自计数的活跃层级购买率（虚线为按人数加权的合并购买率 `2.84%`，直接购买无前置交互的用户另行单列）和按会话间隔过滤并排重后的相邻行为流转 Top-10，页面底部为 D7 留存曲线（同时披露用户加权 `2.29%` 与队列日均 `2.25%` 及左删失说明）。</p>
+      <img src="docs/images/portal_modeling.png" alt="建模评估与统计解释：时间隔离切分、模型对比表、指标对比、十分位校准曲线、分窗稳定性、特征重要性 Top-12 与聚类稳健 Logit OR/VIF" width="100%" style="height: auto;" />
+      <p align="center"><b>建模评估与统计解释</b><br>上方展示按时间隔离切分的三段快照量与逻辑回归、LightGBM 离线评估明细表（附早停隔离说明）；中部并排给出核心排序指标对照与测试集十分位校准曲线，以及测试期 3 个 7 天窗口的 PR-AUC 稳定性走势；下方呈现主选模型特征重要性 Top-12 与聚类稳健 Logit 的调整后 OR、95% CI 及 VIF 诊断表。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
-      <img src="docs/images/dashboard_modeling.png" alt="建模与解释：快照切分、模型对比表、校准曲线、窗口稳定性、特征重要性与 OR/VIF" width="100%" style="height: auto;" />
-      <p align="center"><b>建模与解释</b><br>上半屏放按时间切分的快照量、逻辑回归与 LightGBM 对比表（附训练集末段早停隔离说明）、十分位校准曲线和测试期 3 个精确截点窗口（`10-15` / `10-22` / `10-29`）的 PR-AUC 走势；下半屏动态展示主选模型（当前为逻辑回归）的特征重要性 Top-12，并排给出聚类稳健 Logit 的调整后 OR 与 VIF 表（最大 VIF `13.88`）。</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="100%" valign="top">
-      <img src="docs/images/dashboard_operations_ai.png" alt="用户运营与 AI：筛选与导出同行、优先级交叉堆叠图、进度条客户名单、单客画像与 AI 助手" width="100%" style="height: auto;" />
-      <p align="center"><b>用户运营与 AI</b><br>筛选栏和脱敏 CSV 下载按钮排在同一行；中间是 3 档触达人数与分层交叉堆叠图，下方为带购买倾向进度条、分位带、建议动作与频控提示的前 50 人预览表（标题报真实命中总数，导出为全量 CSV）。滚到底部有单客画像（基准按全量同分层计算）、A/B 上线实验规划卡片和 AI 运营助手，连接参数收在右上角弹层里。</p>
+      <img src="docs/images/portal_operations.png" alt="运营分层与 A/B 规划：触达优先级分布、RFM 交叉堆叠图与聚合汇总、A/B 样本量规划卡片及数据质量审计摘要" width="100%" style="height: auto;" />
+      <p align="center"><b>运营分层与 A/B 规划</b><br>展示 44,964 位待运营客户的触达优先级概览、优先级与 RFM 分层交叉堆叠图及聚合汇总表（无明文用户标识）；下方集中呈现待执行 A/B 上线实验样本量规划卡片（每组 <code>385,191</code> 人，基准 <code>0.426%</code>、相对 MDE <code>10%</code>）与清洗前后数据质量审计摘要。</p>
     </td>
   </tr>
 </table>
