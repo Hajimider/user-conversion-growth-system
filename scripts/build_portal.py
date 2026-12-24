@@ -2160,7 +2160,7 @@ code {
       var segPalette = {
         "浅层浏览访客": COLORS.purplePale,
         "高意向加购待转化": COLORS.emeraldMid,
-        "沉睡客户": "#CBD5E1",
+        "沉睡客户": "#F59E0B",
         "稳健回购": COLORS.purple,
         "待唤醒": COLORS.coral,
         "高频复购": COLORS.purpleDeep,
