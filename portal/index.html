@@ -1,0 +1,2761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户转化预测与智能运营决策系统 · 交互分析门户</title>
+<style>
+:root {
+  --navy: #0B1F3A;
+  --navy-surface: #122C4F;
+  --navy-border: rgba(148, 163, 184, 0.2);
+  --canvas: #F4F7FB;
+  --card: #FFFFFF;
+  --border: #DCE5F2;
+  --text: #0F172A;
+  --text-sub: #475569;
+  --text-muted: #64748B;
+  --primary: #2563EB;
+  --primary-dark: #1D4ED8;
+  --primary-soft: #EFF6FF;
+  --emerald: #059669;
+  --emerald-soft: #ECFDF5;
+  --amber: #D97706;
+  --amber-soft: #FFFBEB;
+  --crimson: #DC2626;
+  --crimson-soft: #FEF2F2;
+  --sky: #0284C7;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(11, 31, 58, 0.06), 0 1px 2px rgba(11, 31, 58, 0.04);
+  --sidebar-w: 256px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num, td.num, .kpi-value, .meta-val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layout */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--navy);
+  color: #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 16px 18px;
+  border-right: 1px solid #16335A;
+  z-index: 40;
+  overflow-y: auto;
+  transition: transform 0.22s ease;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+  margin-bottom: 4px;
+}
+
+.brand-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #2563EB, #059669);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: #94A3B8;
+  padding: 0 6px;
+  margin-bottom: 20px;
+}
+
+.nav-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #7B95B8;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0 10px;
+  margin-bottom: 8px;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #CBD5E1;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.nav-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.nav-btn.active {
+  background: rgba(37, 99, 235, 0.22);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.nav-index {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #93C5FD;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav-btn.active .nav-index {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.meta-panel {
+  background: var(--navy-surface);
+  border: 1px solid var(--navy-border);
+  border-radius: 8px;
+  padding: 12px 13px;
+  margin-top: 20px;
+}
+
+.meta-heading {
+  font-size: 11px;
+  font-weight: 600;
+  color: #93C5FD;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.85;
+  color: #CBD5E1;
+}
+
+.meta-val {
+  color: #F8FAFC;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #94A3B8;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.sidebar-foot ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+
+.sidebar-foot li {
+  margin-bottom: 3px;
+}
+
+/* Main workspace */
+.main-wrap {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  min-width: 0;
+  padding: 22px 28px 36px;
+}
+
+.main-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+}
+
+.mobile-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--navy);
+  color: #FFFFFF;
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 35;
+}
+
+.mobile-menu-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 31, 58, 0.48);
+  z-index: 38;
+}
+
+.backdrop.show { display: block; }
+
+/* Page Header */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+}
+
+.pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+}
+
+.pill.blue { background: var(--primary-soft); border-color: #BFDBFE; color: var(--primary-dark); }
+.pill.green { background: var(--emerald-soft); border-color: #A7F3D0; color: var(--emerald); }
+.pill.amber { background: var(--amber-soft); border-color: #FDE68A; color: var(--amber); }
+
+/* Error Banner */
+.cdn-banner {
+  display: none;
+  background: var(--crimson-soft);
+  border: 1px solid #FECACA;
+  color: #991B1B;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+/* Views */
+.view-section { display: none; }
+.view-section.active { display: block; }
+
+/* KPI Grid */
+.kpi-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--primary);
+  opacity: 0.85;
+}
+
+.kpi-card.accent-emerald::before { background: var(--emerald); }
+.kpi-card.accent-amber::before { background: var(--amber); }
+.kpi-card.accent-crimson::before { background: var(--crimson); }
+.kpi-card.accent-navy::before { background: var(--navy); }
+.kpi-card.accent-sky::before { background: var(--sky); }
+
+.kpi-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-sub);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.kpi-value.emerald { color: var(--emerald); }
+.kpi-value.primary { color: var(--primary); }
+.kpi-value.amber { color: var(--amber); }
+.kpi-value.crimson { color: var(--crimson); }
+
+.kpi-note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Grid rows */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.grid-2-wide-left {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.grid-1 {
+  margin-bottom: 16px;
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.35;
+}
+
+.card-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.card-caption {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #EEF2F7;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* Segmented controls */
+.seg-group {
+  display: inline-flex;
+  background: #F1F5F9;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.seg-btn.active {
+  background: #FFFFFF;
+  color: var(--primary-dark);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  font-weight: 600;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-sub);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-label input {
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* Chart container */
+.chart-box {
+  width: 100%;
+  height: 310px;
+}
+.chart-box.tall { height: 360px; }
+.chart-box.short { height: 270px; }
+.chart-box.xl { height: 390px; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll {
+  max-height: 375px;
+  overflow-y: auto;
+  border: 1px solid #E8EFF7;
+  border-radius: 8px;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+table.data-table thead th {
+  position: sticky;
+  top: 0;
+  background: #F8FAFC;
+  color: #334155;
+  font-weight: 600;
+  text-align: left;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+table.data-table thead th.num,
+table.data-table tbody td.num {
+  text-align: right;
+}
+
+table.data-table tbody td {
+  padding: 8px 11px;
+  border-bottom: 1px solid #EEF2F7;
+  color: #1E293B;
+  vertical-align: middle;
+}
+
+table.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+table.data-table tbody tr:hover {
+  background: #F8FAFC;
+}
+
+table.data-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+table.data-table th.sortable:hover {
+  color: var(--primary);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-primary { background: var(--primary-soft); color: var(--primary-dark); }
+.badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+.badge-amber { background: var(--amber-soft); color: var(--amber); }
+.badge-crimson { background: var(--crimson-soft); color: var(--crimson); }
+.badge-slate { background: #F1F5F9; color: #475569; }
+
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.search-input {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--text);
+  background: #FFFFFF;
+  min-width: 190px;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+/* Stat Callout & AB Plan */
+.callout-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.callout-item {
+  background: #F8FAFC;
+  border: 1px solid #E5ECF6;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.callout-k {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.callout-v {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ab-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ab-spec {
+  background: #F8FAFC;
+  border: 1px solid #E5ECF6;
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+}
+
+.ab-spec strong {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.ab-warn {
+  margin-top: 12px;
+  background: var(--amber-soft);
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.guardrail-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* Inline progress bar in tables */
+.bar-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mini-bar {
+  width: 68px;
+  height: 6px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mini-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.mini-bar-fill.emerald { background: var(--emerald); }
+
+/* Responsive */
+@media (max-width: 1280px) {
+  .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1024px) {
+  .grid-2, .grid-2-wide-left { grid-template-columns: 1fr; }
+  .kpi-grid-4, .callout-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-spec-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  .mobile-bar { display: flex; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-wrap { margin-left: 0; padding: 16px 16px 28px; }
+  .kpi-grid-6, .kpi-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .kpi-grid-6, .kpi-grid-4, .kpi-grid-3, .callout-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="mobile-bar">
+  <div style="font-weight:600;font-size:14.5px;">用户转化预测与智能运营决策系统</div>
+  <button class="mobile-menu-btn" id="mobileMenuBtn" type="button">菜单</button>
+</div>
+<div class="backdrop" id="sidebarBackdrop"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-row">
+      <div class="brand-badge">RC</div>
+      <div class="brand-title">用户转化预测与<br>智能运营决策系统</div>
+    </div>
+    <div class="brand-sub">离线批处理分析与模型评估门户</div>
+
+    <div class="nav-section-label">分析视图</div>
+    <nav class="nav-list" id="navList">
+      <button class="nav-btn active" data-view="overview" type="button">
+        <span class="nav-index">1</span><span>项目总览与漏斗</span>
+      </button>
+      <button class="nav-btn" data-view="behavior" type="button">
+        <span class="nav-index">2</span><span>行为趋势与留存</span>
+      </button>
+      <button class="nav-btn" data-view="modeling" type="button">
+        <span class="nav-index">3</span><span>建模评估与统计解释</span>
+      </button>
+      <button class="nav-btn" data-view="operations" type="button">
+        <span class="nav-index">4</span><span>运营分层与 A/B 规划</span>
+      </button>
+    </nav>
+
+    <div class="meta-panel" id="sidebarMeta"></div>
+
+    <div class="sidebar-foot" id="sidebarFoot"></div>
+  </aside>
+
+  <main class="main-wrap">
+    <div class="main-inner">
+      <div class="cdn-banner" id="cdnBanner">
+        图表引擎 Apache ECharts 未能从 CDN 加载（已依次尝试 jsDelivr、unpkg、cdnjs）。请检查网络连接后刷新页面；下方统计表格与 KPI 仍可正常查阅。
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view-section active" id="view-overview">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">项目总览与顺序转化漏斗</h1>
+            <div class="page-subtitle" id="overviewSubtitle"></div>
+          </div>
+          <div class="header-pills" id="overviewPills"></div>
+        </div>
+
+        <div class="kpi-grid-6" id="overviewKpis"></div>
+
+        <div class="grid-2-wide-left">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">PostgreSQL 顺序转化漏斗（浏览 → 加购 → 购买）</div>
+                <div class="card-subtitle">严格按时间顺序完成前一环节后到达下一环节的独立用户数</div>
+              </div>
+              <span class="badge badge-primary" id="funnelEngineBadge">PostgreSQL</span>
+            </div>
+            <div class="chart-box short" id="chartFunnel"></div>
+            <div class="table-wrap" style="margin-top:8px;">
+              <table class="data-table" id="tableFunnel"></table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">RFM 用户分层分布</div>
+                <div class="card-subtitle" id="rfmSubtitle"></div>
+              </div>
+              <span class="badge badge-emerald">最新打分切面</span>
+            </div>
+            <div class="chart-box" id="chartRfm"></div>
+            <div class="card-caption">
+              口径说明：日志无真实交易金额字段，以历史购买频次与价格分位桶作为分层代理；浅层浏览访客占主体，高意向加购待转化与复购客群为优先触达对象。
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-1">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">5 类行为独立 UV 对比</div>
+                <div class="card-subtitle">全观测期内触发各行为类型的独立用户数（不限顺序）与对应事件总量</div>
+              </div>
+            </div>
+            <div class="chart-box short" id="chartUv"></div>
+            <div class="card-caption" id="uvCaption"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: BEHAVIOR -->
+      <section class="view-section" id="view-behavior">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">行为趋势、流转路径与留存分析</h1>
+            <div class="page-subtitle">周度高意向 UV 与日度全量事件走势、活跃分层转化差异、有效会话流转及 D7 留存追踪</div>
+          </div>
+        </div>
+
+        <div class="grid-1">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" id="trendCardTitle">19 个完整自然周高意向行为 UV 趋势</div>
+                <div class="card-subtitle" id="trendCardSub">按完整自然周聚合搜索、加购、购买独立用户数，剔除首尾不完整周</div>
+              </div>
+              <div class="seg-group" id="trendModeGroup">
+                <button class="seg-btn active" data-mode="weekly" type="button">19 完整自然周高意向 UV</button>
+                <button class="seg-btn" data-mode="daily" type="button">全量日趋势多系列</button>
+              </div>
+            </div>
+            <div class="chart-box tall" id="chartTrend"></div>
+            <div class="card-caption" id="trendCaption"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">活跃层级购买率（含合并基线）</div>
+                <div class="card-subtitle" id="activitySub"></div>
+              </div>
+            </div>
+            <div class="chart-box" id="chartActivity"></div>
+            <div class="callout-grid" id="cartAssocGrid"></div>
+            <div class="card-caption" id="activityCaption"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">相邻行为流转 Top-10</div>
+                <div class="card-subtitle">仅统计 0 &lt; Δt ≤ 24 小时内的有效相邻事件对</div>
+              </div>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chkExcludeSame" checked>
+                <span>排除同类连续重复</span>
+              </label>
+            </div>
+            <div class="chart-box" id="chartPaths"></div>
+            <div class="card-caption" id="pathsCaption"></div>
+          </div>
+        </div>
+
+        <div class="grid-1">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">D7 活跃留存曲线</div>
+                <div class="card-subtitle" id="retentionSub"></div>
+              </div>
+              <span class="badge badge-emerald" id="retentionBadge"></span>
+            </div>
+            <div class="chart-box" id="chartRetention"></div>
+            <div class="card-caption" id="retentionCaption"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MODELING -->
+      <section class="view-section" id="view-modeling">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">建模离线评估与统计可解释性</h1>
+            <div class="page-subtitle">严格时间窗切分（间隔 7 天隔离标签泄漏）、概率校准、分窗稳定性及聚类稳健 Logit 归因</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid-3" id="splitKpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">逻辑回归 vs LightGBM 指标对比</div>
+                <div class="card-subtitle" id="modelCompSub"></div>
+              </div>
+              <div class="seg-group" id="modelMetricGroup">
+                <button class="seg-btn active" data-group="sparse" type="button">稀疏排序（PR-AUC / Prec@10%）</button>
+                <button class="seg-btn" data-group="global" type="button">全局区分（ROC-AUC / Rec@10%）</button>
+              </div>
+            </div>
+            <div class="chart-box" id="chartModelCompare"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">模型离线评估明细表</div>
+                <div class="card-subtitle">测试集 N = 120,659 条快照 · 基准未来 7 日购买率 0.426%</div>
+              </div>
+              <span class="badge badge-primary" id="selectedModelBadge"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="tableModelCompare"></table>
+            </div>
+            <div class="card-caption" id="earlyStopCaption"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">测试集十分位校准曲线</div>
+                <div class="card-subtitle">预测概率均值 vs 实际购买率（灰虚线为理想校准对角线 y = x）</div>
+              </div>
+            </div>
+            <div class="chart-box" id="chartCalibration"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">测试期分窗稳定性（3 个 7 天窗口）</div>
+                <div class="card-subtitle">跨时间切面监控模型性能衰减风险，仅用于报告不参与选模</div>
+              </div>
+              <div class="seg-group" id="stabilityMetricGroup">
+                <button class="seg-btn active" data-metric="pr_auc" type="button">PR-AUC</button>
+                <button class="seg-btn" data-metric="roc_auc" type="button">ROC-AUC</button>
+              </div>
+            </div>
+            <div class="chart-box" id="chartStability"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" id="impCardTitle">主模型特征重要性 Top-12</div>
+                <div class="card-subtitle" id="impCardSub"></div>
+              </div>
+              <div class="seg-group" id="impModelGroup">
+                <button class="seg-btn active" data-imp="primary" type="button">主选：逻辑回归</button>
+                <button class="seg-btn" data-imp="lgbm" type="button">对照：LightGBM</button>
+              </div>
+            </div>
+            <div class="chart-box xl" id="chartImportance"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">聚类稳健 Logit OR 与共线性诊断（VIF）</div>
+                <div class="card-subtitle" id="logitSub"></div>
+              </div>
+            </div>
+            <div class="table-toolbar">
+              <input class="search-input" id="logitSearch" type="text" placeholder="按特征名称筛选…">
+              <div class="seg-group" id="logitFilterGroup">
+                <button class="seg-btn active" data-filter="all" type="button">全部 (19)</button>
+                <button class="seg-btn" data-filter="sig" type="button">显著项</button>
+                <button class="seg-btn" data-filter="vif5" type="button">VIF &gt; 5</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="tableLogit"></table>
+            </div>
+            <div class="card-caption" id="logitCaption"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: OPERATIONS -->
+      <section class="view-section" id="view-operations">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">运营分层策略、A/B 规划与数据质量审计</h1>
+            <div class="page-subtitle">触达优先级与 RFM 交叉结构、上线前 A/B 样本量规划及数据清洗全流程审计</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid-4" id="opsKpis"></div>
+
+        <div class="grid-2-wide-left">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">触达优先级 × RFM 分层交叉堆叠分布</div>
+                <div class="card-subtitle" id="crosstabSub"></div>
+              </div>
+              <div class="seg-group" id="crosstabModeGroup">
+                <button class="seg-btn active" data-mode="count" type="button">客户人数</button>
+                <button class="seg-btn" data-mode="share" type="button">分层内占比 (100%)</button>
+              </div>
+            </div>
+            <div class="chart-box tall" id="chartCrosstab"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">RFM 分层运营汇总（聚合口径）</div>
+                <div class="card-subtitle">仅展示群体级人数、均值倾向与主推策略，不含任何用户明文标识</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="tableCrosstab"></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-1">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">A/B 上线实验样本量规划（待执行）</div>
+                <div class="card-subtitle" id="abSub"></div>
+              </div>
+              <span class="badge badge-amber">离线规划估算 · 非线上结论</span>
+            </div>
+            <div class="kpi-grid-4" id="abKpis" style="margin-bottom:0;"></div>
+            <div class="ab-spec-grid" id="abSpecs"></div>
+            <div class="ab-warn" id="abWarn"></div>
+          </div>
+        </div>
+
+        <div class="grid-1">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">数据质量审计摘要</div>
+                <div class="card-subtitle" id="dqSub"></div>
+              </div>
+              <span class="badge badge-emerald">清洗后重复 0 · 异常 0</span>
+            </div>
+            <div class="kpi-grid-4" id="dqKpis"></div>
+            <div class="grid-2" style="margin-bottom:0;">
+              <div class="table-wrap">
+                <table class="data-table" id="tableDqEvents"></table>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="tableDqMissing"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script id="portal-data" type="application/json">{"overview":{"source":"Synerise RecSys Challenge 2025","date_range":["2022-06-23","2022-11-09"],"sql_engine":"postgresql","rows":1186904,"users":146255,"snapshot_count":600246,"scoring_rows":44964,"scoring_cutoff":"2022-11-09","prediction_days":7,"prediction_end":"2022-11-16","selected_model":"logistic","selected_model_label":"逻辑回归","test_pr_auc":0.082388,"test_roc_auc":0.861199,"lift_at_10":6.6931,"top_k_precision":0.028512,"top_k_recall":0.669261,"baseline_positive_rate":0.00426,"test_rows":120659,"priority_high_count":3806,"funnel":[{"stage_order":1,"event_type":"view","label":"浏览","reached_users":144244,"stage_rate":1.0,"overall_rate":1.0},{"stage_order":2,"event_type":"add_to_cart","label":"加购","reached_users":14457,"stage_rate":0.100226,"overall_rate":0.100226},{"stage_order":3,"event_type":"purchase","label":"购买","reached_users":3464,"stage_rate":0.239607,"overall_rate":0.024015}],"behavior_uv":[{"event_type":"view","label":"浏览","unique_users":144244,"event_count":1042109},{"event_type":"add_to_cart","label":"加购","unique_users":14744,"event_count":44646},{"event_type":"search","label":"搜索","unique_users":9964,"event_count":73588},{"event_type":"purchase","label":"购买","unique_users":5853,"event_count":11671},{"event_type":"remove_from_cart","label":"移出购物车","unique_users":4276,"event_count":14890}],"rfm_segments":[{"segment":"浅层浏览访客","count":39332,"share":0.874744},{"segment":"高意向加购待转化","count":3142,"share":0.069878},{"segment":"沉睡客户","count":927,"share":0.020616},{"segment":"稳健回购","count":754,"share":0.016769},{"segment":"待唤醒","count":547,"share":0.012165},{"segment":"高频复购","count":249,"share":0.005538},{"segment":"其他行为待转化","count":13,"share":0.000289}],"limitations":["数据为 2022 年历史行为。","商品价格为匿名分位桶。","模型输出是离线预测结果。"]},"behavior":{"weekly":{"weeks":["2022-06-27","2022-07-04","2022-07-11","2022-07-18","2022-07-25","2022-08-01","2022-08-08","2022-08-15","2022-08-22","2022-08-29","2022-09-05","2022-09-12","2022-09-19","2022-09-26","2022-10-03","2022-10-10","2022-10-17","2022-10-24","2022-10-31"],"series":{"加购":[794,857,931,929,954,871,858,904,1040,1046,1014,1011,1037,980,1049,1141,1062,1167,1133],"搜索":[524,548,547,577,638,627,614,585,695,702,669,750,853,784,842,879,954,905,852],"购买":[322,418,391,394,383,307,324,368,389,409,415,402,394,372,430,447,418,421,332],"移出购物车":[221,244,241,227,274,231,240,261,279,285,317,298,318,305,340,353,361,377,343],"浏览":[10263,10994,11449,11844,11581,10580,10407,11242,12502,12464,11411,11656,12012,11510,11664,11825,12346,13099,15467]},"complete_week_count":19,"excluded_incomplete_weeks":["2022-06-20","2022-11-07"],"rule":"仅保留覆盖自然周完整 7 个日历日的周，首尾不完整周剔除"},"daily":{"dates":["2022-06-23","2022-06-24","2022-06-25","2022-06-26","2022-06-27","2022-06-28","2022-06-29","2022-06-30","2022-07-01","2022-07-02","2022-07-03","2022-07-04","2022-07-05","2022-07-06","2022-07-07","2022-07-08","2022-07-09","2022-07-10","2022-07-11","2022-07-12","2022-07-13","2022-07-14","2022-07-15","2022-07-16","2022-07-17","2022-07-18","2022-07-19","2022-07-20","2022-07-21","2022-07-22","2022-07-23","2022-07-24","2022-07-25","2022-07-26","2022-07-27","2022-07-28","2022-07-29","2022-07-30","2022-07-31","2022-08-01","2022-08-02","2022-08-03","2022-08-04","2022-08-05","2022-08-06","2022-08-07","2022-08-08","2022-08-09","2022-08-10","2022-08-11","2022-08-12","2022-08-13","2022-08-14","2022-08-15","2022-08-16","2022-08-17","2022-08-18","2022-08-19","2022-08-20","2022-08-21","2022-08-22","2022-08-23","2022-08-24","2022-08-25","2022-08-26","2022-08-27","2022-08-28","2022-08-29","2022-08-30","2022-08-31","2022-09-01","2022-09-02","2022-09-03","2022-09-04","2022-09-05","2022-09-06","2022-09-07","2022-09-08","2022-09-09","2022-09-10","2022-09-11","2022-09-12","2022-09-13","2022-09-14","2022-09-15","2022-09-16","2022-09-17","2022-09-18","2022-09-19","2022-09-20","2022-09-21","2022-09-22","2022-09-23","2022-09-24","2022-09-25","2022-09-26","2022-09-27","2022-09-28","2022-09-29","2022-09-30","2022-10-01","2022-10-02","2022-10-03","2022-10-04","2022-10-05","2022-10-06","2022-10-07","2022-10-08","2022-10-09","2022-10-10","2022-10-11","2022-10-12","2022-10-13","2022-10-14","2022-10-15","2022-10-16","2022-10-17","2022-10-18","2022-10-19","2022-10-20","2022-10-21","2022-10-22","2022-10-23","2022-10-24","2022-10-25","2022-10-26","2022-10-27","2022-10-28","2022-10-29","2022-10-30","2022-10-31","2022-11-01","2022-11-02","2022-11-03","2022-11-04","2022-11-05","2022-11-06","2022-11-07","2022-11-08","2022-11-09"],"view":[5025,4198,3910,5006,5365,5505,5624,6155,5672,5567,8314,7632,6874,7781,7415,6581,5627,7566,7201,6533,8333,7601,6982,5618,7905,7801,7757,7577,8388,6193,6267,8077,9098,8321,8501,6748,7436,6079,7303,7788,8290,6916,5868,5500,4435,5884,5462,5782,6321,7869,8673,6384,8849,7651,7756,8090,7280,6538,6362,7938,8126,10229,8770,7742,7242,6933,8866,10035,9173,9556,7928,7021,6350,8515,9190,8570,7805,7660,6495,4856,7095,7013,8148,7593,7727,6372,6321,7203,8426,7620,7289,7135,6422,6983,9211,7733,7958,6601,6531,5195,5798,8208,7472,7880,7619,7133,5794,6969,8715,7945,7593,8441,7956,7064,5259,7976,7662,8359,8649,7641,7554,6556,10849,8727,8734,9522,8485,7603,6998,9296,9746,8773,8834,8937,7687,8462,11258,8926,9172,9047],"search":[297,233,180,430,347,414,294,582,351,288,616,496,414,709,515,403,273,441,454,304,577,375,496,313,449,470,478,466,546,285,380,459,701,672,627,444,670,425,418,447,616,584,428,467,320,560,342,554,422,538,723,491,1016,435,388,679,415,338,423,662,448,660,626,481,434,378,631,852,542,585,435,349,454,586,699,613,462,471,379,323,492,456,715,580,443,389,409,633,599,570,590,645,492,525,727,506,622,467,554,286,374,785,612,586,636,475,361,515,698,668,557,710,631,579,461,603,563,767,713,519,689,521,980,611,533,755,611,549,435,658,588,404,656,648,589,537,783,661,652,667],"add_to_cart":[201,146,128,175,188,203,200,239,241,224,317,263,242,287,335,280,261,263,241,239,300,255,187,173,302,263,268,262,314,185,180,257,413,328,328,237,337,216,223,313,375,226,197,222,136,235,327,265,331,361,359,215,314,324,281,384,285,247,286,285,313,485,358,316,301,216,294,411,410,536,229,245,243,327,524,419,327,295,312,217,297,289,373,360,328,303,288,362,436,395,384,308,288,259,397,375,379,305,319,206,233,364,421,409,336,391,245,338,460,459,342,482,456,326,261,478,363,463,433,317,394,379,526,526,455,503,359,410,271,343,380,241,344,459,350,340,463,403,423,402],"remove_from_cart":[57,28,57,49,46,67,59,63,90,50,66,80,71,77,116,73,76,84,86,80,77,80,52,41,97,63,67,61,66,65,42,82,128,149,79,128,86,63,63,85,105,53,57,74,59,86,174,91,119,99,93,68,96,134,87,120,106,80,82,91,125,182,96,100,101,72,68,145,123,181,71,72,78,98,156,165,126,83,78,96,82,89,134,130,96,90,103,121,172,162,121,115,95,117,126,121,102,81,138,95,53,125,134,145,84,150,86,116,146,229,159,169,195,106,100,229,111,158,170,109,120,133,197,181,178,153,159,151,78,131,129,69,141,156,115,137,127,111,168,153],"purchase":[52,54,61,67,70,69,55,57,73,42,105,79,86,89,89,94,61,89,93,103,69,66,62,52,79,70,102,86,99,67,51,89,129,111,108,72,51,60,92,82,87,58,43,51,42,58,57,77,59,103,70,48,96,102,92,68,90,62,68,91,119,114,85,96,46,69,78,100,99,101,70,55,52,87,139,108,106,65,79,58,84,90,112,102,106,55,105,77,125,103,112,58,59,66,70,128,92,86,80,42,57,77,77,120,107,84,74,91,91,145,100,152,108,75,60,90,85,116,194,70,72,82,129,121,103,109,81,94,41,89,106,39,86,53,45,59,100,109,85,110],"active_users":[1711,1395,1350,1649,1715,1762,1753,1756,1694,1676,2198,2015,1962,2026,2032,1860,1689,2057,1997,1928,2243,2197,1898,1692,2166,2227,2089,2165,2090,1886,1825,2147,2119,2138,2263,1915,2018,1709,2141,2268,2266,2058,1862,1571,1429,1530,1425,1429,1515,2247,2262,1843,1954,1925,2070,1999,2028,1906,1810,2072,2176,2376,2226,2192,2053,1944,2346,2388,2409,2516,2190,1887,1755,2266,2277,2170,2067,2042,1841,1609,2023,2100,2159,2121,2245,1893,1921,2091,2208,2317,2115,2023,1958,2061,2380,2214,2280,2047,2046,1700,1887,2244,2104,2167,2099,2153,1773,1975,2368,2262,2235,2331,2335,1996,1527,2247,2097,2268,2320,2194,2101,1987,2671,2332,2376,2584,2497,2248,2177,2581,3122,3256,2500,2415,2265,2316,3002,2430,2515,2565]},"activity_purchase":{"tiers":[{"group":"low","label":"低活跃","order":1,"users":62258,"buyers":76,"purchase_rate":0.001221},{"group":"medium","label":"中活跃","order":2,"users":46310,"buyers":213,"purchase_rate":0.004599},{"group":"high","label":"高活跃","order":3,"users":35938,"buyers":3815,"purchase_rate":0.106155}],"merged_rate":0.0284,"total_active_users":144506,"total_active_buyers":4104,"excluded_direct_only_users":1749},"cart_association":{"scope":"训练期，每名用户最后一条快照","n":88462,"add_to_cart_n":6532,"no_add_to_cart_n":81930,"add_to_cart_rate":0.013166,"no_add_to_cart_rate":0.00094,"rate_difference":0.012226,"ci95":[0.009723,0.015296],"chi2":491.68,"p_value":6.149533125211534e-109,"cramers_v":0.0746,"interpretation":"观察性关联"},"transitions":{"cross_top10":[{"path":"搜索 → 浏览","occurrences":60934,"is_same_event":false},{"path":"浏览 → 加购","occurrences":35997,"is_same_event":false},{"path":"加购 → 浏览","occurrences":25587,"is_same_event":false},{"path":"浏览 → 搜索","occurrences":12609,"is_same_event":false},{"path":"浏览 → 移出购物车","occurrences":7037,"is_same_event":false},{"path":"移出购物车 → 浏览","occurrences":5966,"is_same_event":false},{"path":"浏览 → 购买","occurrences":4873,"is_same_event":false},{"path":"购买 → 浏览","occurrences":4481,"is_same_event":false},{"path":"加购 → 移出购物车","occurrences":1961,"is_same_event":false},{"path":"搜索 → 加购","occurrences":1393,"is_same_event":false}],"all_top10":[{"path":"浏览 → 浏览","occurrences":672931,"is_same_event":true},{"path":"搜索 → 浏览","occurrences":60934,"is_same_event":false},{"path":"浏览 → 加购","occurrences":35997,"is_same_event":false},{"path":"加购 → 浏览","occurrences":25587,"is_same_event":false},{"path":"浏览 → 搜索","occurrences":12609,"is_same_event":false},{"path":"搜索 → 搜索","occurrences":7667,"is_same_event":true},{"path":"浏览 → 移出购物车","occurrences":7037,"is_same_event":false},{"path":"移出购物车 → 浏览","occurrences":5966,"is_same_event":false},{"path":"加购 → 加购","occurrences":5035,"is_same_event":true},{"path":"浏览 → 购买","occurrences":4873,"is_same_event":false}],"rule":"按用户时间升序，仅统计 0 < delta_seconds <= 86400 的相邻事件；同秒并发事件与超过会话间隔的事件对排除","excluded_same_second_pairs":64090,"excluded_over_gap_pairs":121874},"retention":{"dates":["2022-06-23","2022-06-24","2022-06-25","2022-06-26","2022-06-27","2022-06-28","2022-06-29","2022-06-30","2022-07-01","2022-07-02","2022-07-03","2022-07-04","2022-07-05","2022-07-06","2022-07-07","2022-07-08","2022-07-09","2022-07-10","2022-07-11","2022-07-12","2022-07-13","2022-07-14","2022-07-15","2022-07-16","2022-07-17","2022-07-18","2022-07-19","2022-07-20","2022-07-21","2022-07-22","2022-07-23","2022-07-24","2022-07-25","2022-07-26","2022-07-27","2022-07-28","2022-07-29","2022-07-30","2022-07-31","2022-08-01","2022-08-02","2022-08-03","2022-08-04","2022-08-05","2022-08-06","2022-08-07","2022-08-08","2022-08-09","2022-08-10","2022-08-11","2022-08-12","2022-08-13","2022-08-14","2022-08-15","2022-08-16","2022-08-17","2022-08-18","2022-08-19","2022-08-20","2022-08-21","2022-08-22","2022-08-23","2022-08-24","2022-08-25","2022-08-26","2022-08-27","2022-08-28","2022-08-29","2022-08-30","2022-08-31","2022-09-01","2022-09-02","2022-09-03","2022-09-04","2022-09-05","2022-09-06","2022-09-07","2022-09-08","2022-09-09","2022-09-10","2022-09-11","2022-09-12","2022-09-13","2022-09-14","2022-09-15","2022-09-16","2022-09-17","2022-09-18","2022-09-19","2022-09-20","2022-09-21","2022-09-22","2022-09-23","2022-09-24","2022-09-25","2022-09-26","2022-09-27","2022-09-28","2022-09-29","2022-09-30","2022-10-01","2022-10-02","2022-10-03","2022-10-04","2022-10-05","2022-10-06","2022-10-07","2022-10-08","2022-10-09","2022-10-10","2022-10-11","2022-10-12","2022-10-13","2022-10-14","2022-10-15","2022-10-16","2022-10-17","2022-10-18","2022-10-19","2022-10-20","2022-10-21","2022-10-22","2022-10-23","2022-10-24","2022-10-25","2022-10-26","2022-10-27","2022-10-28","2022-10-29","2022-10-30","2022-10-31","2022-11-01","2022-11-02"],"cohort_users":[1711,1246,1167,1387,1373,1363,1330,1249,1219,1198,1558,1371,1307,1310,1286,1157,1088,1314,1221,1156,1338,1304,1132,1004,1293,1312,1198,1206,1194,1079,993,1207,1198,1177,1205,981,1047,911,1142,1255,1173,1066,945,780,713,783,695,705,742,1217,1195,945,980,953,997,1003,992,929,852,1044,1102,1194,1068,1171,1075,1005,1240,1284,1229,1237,1092,905,883,1143,1097,1043,998,980,820,787,1001,965,1016,989,1007,833,877,956,1013,1055,893,900,884,906,1090,921,976,853,864,678,776,966,881,893,890,870,725,823,1012,935,937,946,985,813,601,917,845,890,933,833,817,777,1173,922,978,995,961,877,816,1009,1769,1933,989],"retained_users_7d":[96,52,45,65,49,62,41,48,36,29,51,46,28,36,22,31,25,44,32,28,37,24,27,15,40,20,33,29,37,23,19,34,28,26,22,21,16,23,19,20,17,10,24,22,19,20,10,11,13,25,25,29,22,25,17,20,26,12,18,11,14,25,25,30,18,26,33,29,24,19,21,17,19,28,23,18,22,17,13,20,32,11,24,20,24,9,19,24,15,35,12,21,12,22,22,22,14,25,17,6,17,13,12,14,21,19,17,12,25,19,15,16,17,18,21,26,17,28,19,23,9,20,32,16,21,19,12,19,22,20,22,17,15],"rates":[0.056108,0.041734,0.03856,0.046864,0.035688,0.045488,0.030827,0.038431,0.029532,0.024207,0.032734,0.033552,0.021423,0.027481,0.017107,0.026793,0.022978,0.033486,0.026208,0.024221,0.027653,0.018405,0.023852,0.01494,0.030936,0.015244,0.027546,0.024046,0.030988,0.021316,0.019134,0.028169,0.023372,0.02209,0.018257,0.021407,0.015282,0.025247,0.016637,0.015936,0.014493,0.009381,0.025397,0.028205,0.026648,0.025543,0.014388,0.015603,0.01752,0.020542,0.020921,0.030688,0.022449,0.026233,0.017051,0.01994,0.02621,0.012917,0.021127,0.010536,0.012704,0.020938,0.023408,0.025619,0.016744,0.025871,0.026613,0.022586,0.019528,0.01536,0.019231,0.018785,0.021518,0.024497,0.020966,0.017258,0.022044,0.017347,0.015854,0.025413,0.031968,0.011399,0.023622,0.020222,0.023833,0.010804,0.021665,0.025105,0.014808,0.033175,0.013438,0.023333,0.013575,0.024283,0.020183,0.023887,0.014344,0.029308,0.019676,0.00885,0.021907,0.013458,0.013621,0.015677,0.023596,0.021839,0.023448,0.014581,0.024704,0.020321,0.016009,0.016913,0.017259,0.02214,0.034942,0.028353,0.020118,0.031461,0.020364,0.027611,0.011016,0.02574,0.02728,0.017354,0.021472,0.019095,0.012487,0.021665,0.026961,0.019822,0.012436,0.008795,0.015167],"d7_weighted_rate":0.022918,"d7_unweighted_daily_mean":0.022459,"cohort_count":133,"left_censoring_note":"首日队列受观测窗起点左删失影响，D7 口径仅纳入可完整观测 7 天的队列。"}},"modeling":{"feature_version":"conversion_features_v3","feature_count":20,"selected_model":"logistic","selected_model_label":"逻辑回归","selection_note":"模型按验证集 PR-AUC 选择。","split":{"train_rows":317303,"valid_rows":81103,"test_rows":120659,"train_end":"2022-09-10","valid_start":"2022-09-24","test_start":"2022-10-15"},"early_stopping":{"used":true,"fit_rows":235073,"early_stop_rows":82230,"best_iteration":15,"valid_used_for_early_stopping":false},"comparison":[{"key":"logistic","label":"逻辑回归","is_selected":true,"val_pr_auc":0.077006,"val_roc_auc":0.873288,"val_recall_at_10":0.728223,"test_pr_auc":0.082388,"test_roc_auc":0.861199,"test_precision_at_10":0.028512,"test_recall_at_10":0.669261,"test_lift_at_10":6.6931,"test_brier":0.004118,"test_log_loss":0.022016},{"key":"tree","label":"LightGBM","is_selected":false,"val_pr_auc":0.075104,"val_roc_auc":0.881143,"val_recall_at_10":0.724739,"test_pr_auc":0.08098,"test_roc_auc":0.867963,"test_precision_at_10":0.029507,"test_recall_at_10":0.692607,"test_lift_at_10":6.9266,"test_brier":0.004081,"test_log_loss":0.022183}],"calibration":{"logistic":[{"pred":0.000753,"actual":0.000746},{"pred":0.000935,"actual":0.000663},{"pred":0.001136,"actual":0.000663},{"pred":0.001366,"actual":0.001077},{"pred":0.001628,"actual":0.000995},{"pred":0.001921,"actual":0.001077},{"pred":0.002241,"actual":0.001243},{"pred":0.002611,"actual":0.002238},{"pred":0.003567,"actual":0.005387},{"pred":0.024137,"actual":0.02851}],"tree":[{"pred":0.002142,"actual":0.000614},{"pred":0.002162,"actual":0.000798},{"pred":0.002277,"actual":0.001478},{"pred":0.002427,"actual":0.002077},{"pred":0.002828,"actual":0.002298},{"pred":0.003831,"actual":0.004091},{"pred":0.016434,"actual":0.029473}]},"stability":{"logistic":[{"window":"2022-10-15","n":40083,"positive_rate":0.004017,"pr_auc":0.075372,"roc_auc":0.877895,"brier":0.00391},{"window":"2022-10-22","n":39881,"positive_rate":0.00494,"pr_auc":0.086641,"roc_auc":0.852224,"brier":0.004757},{"window":"2022-10-29","n":40695,"positive_rate":0.003833,"pr_auc":0.09173,"roc_auc":0.855989,"brier":0.003698}],"tree":[{"window":"2022-10-15","n":40083,"positive_rate":0.004017,"pr_auc":0.078344,"roc_auc":0.880142,"brier":0.003855},{"window":"2022-10-22","n":39881,"positive_rate":0.00494,"pr_auc":0.083549,"roc_auc":0.85876,"brier":0.004745},{"window":"2022-10-29","n":40695,"positive_rate":0.003833,"pr_auc":0.089933,"roc_auc":0.867397,"brier":0.003653}]},"importance_primary":{"method":"逻辑回归标准化系数绝对值占比","model_name":"logistic","items":[{"feature":"days_since_last_event","label":"距最近交互天数","importance":0.193711},{"feature":"unique_categories_30d","label":"近 30 日去重类目数","importance":0.173389},{"feature":"purchase_count","label":"近 30 日购买次数","importance":0.106234},{"feature":"mean_price_bucket_30d","label":"近 30 日平均价格桶","importance":0.095848},{"feature":"max_price_bucket_30d","label":"近 30 日最高价格桶","importance":0.094812},{"feature":"view_count","label":"近 30 日浏览次数","importance":0.080747},{"feature":"net_add_to_cart","label":"净加购次数（加购−移出）","importance":0.057409},{"feature":"remove_from_cart_count","label":"近 30 日移出购物车次数","importance":0.051069},{"feature":"active_days","label":"近 30 日活跃天数","importance":0.041098},{"feature":"cart_to_view_ratio","label":"加购/浏览比率","importance":0.017542},{"feature":"recent_7d_remove_from_cart","label":"近 7 日移出购物车次数","importance":0.01651},{"feature":"recent_7d_add_to_cart","label":"近 7 日加购次数","importance":0.015929}]},"importance_lgbm":{"method":"LightGBM 特征重要性（分裂增益占比）","model_name":"tree","items":[{"feature":"purchase_to_view_ratio","label":"购买/浏览比率","importance":0.2469},{"feature":"purchase_count","label":"近 30 日购买次数","importance":0.180392},{"feature":"mean_price_bucket_30d","label":"近 30 日平均价格桶","importance":0.157971},{"feature":"max_price_bucket_30d","label":"近 30 日最高价格桶","importance":0.131636},{"feature":"days_since_last_event","label":"距最近交互天数","importance":0.101046},{"feature":"view_count","label":"近 30 日浏览次数","importance":0.046905},{"feature":"active_days","label":"近 30 日活跃天数","importance":0.036689},{"feature":"unique_categories_30d","label":"近 30 日去重类目数","importance":0.032078},{"feature":"cart_to_view_ratio","label":"加购/浏览比率","importance":0.015929},{"feature":"recent_7d_views","label":"近 7 日浏览次数","importance":0.011039},{"feature":"recent_7d_activity_ratio","label":"近 7 日活跃占比","importance":0.009633},{"feature":"unique_items","label":"近 30 日去重商品数","importance":0.007558}]},"statistics":{"model":"statsmodels Logit","scope":"训练期快照","cov_type":"cluster","n":317303,"n_clusters":88462,"positive_rate":0.00352,"dropped_collinear":["净加购次数（加购−移出）"],"dropped_redundant":["近 30 日最高价格桶"],"vif_note":"VIF 大于 5 表示需要关注共线性，不能单独作为删除变量依据","limitation":"调整后观察性关联","rows":[{"feature":"view_count","label":"近 30 日浏览次数","coefficient":-0.0025,"odds_ratio":0.9975,"ci_low":0.9939,"ci_high":1.0011,"vif":6.24,"significance":"不显著"},{"feature":"search_count","label":"近 30 日搜索次数","coefficient":-0.0024,"odds_ratio":0.9976,"ci_low":0.9738,"ci_high":1.022,"vif":4.37,"significance":"不显著"},{"feature":"add_to_cart_count","label":"近 30 日加购次数","coefficient":0.0048,"odds_ratio":1.0048,"ci_low":0.9587,"ci_high":1.0532,"vif":9.87,"significance":"不显著"},{"feature":"remove_from_cart_count","label":"近 30 日移出购物车次数","coefficient":-0.0237,"odds_ratio":0.9766,"ci_low":0.9132,"ci_high":1.0444,"vif":9.06,"significance":"不显著"},{"feature":"purchase_count","label":"近 30 日购买次数","coefficient":0.1501,"odds_ratio":1.162,"ci_low":1.0375,"ci_high":1.3013,"vif":2.3,"significance":"正向显著"},{"feature":"active_days","label":"近 30 日活跃天数","coefficient":0.1513,"odds_ratio":1.1633,"ci_low":1.1322,"ci_high":1.1952,"vif":1.67,"significance":"正向显著"},{"feature":"unique_items","label":"近 30 日去重商品数","coefficient":-0.1398,"odds_ratio":0.8695,"ci_low":0.7848,"ci_high":0.9633,"vif":13.88,"significance":"负向显著"},{"feature":"days_since_last_event","label":"距最近交互天数","coefficient":-0.0656,"odds_ratio":0.9365,"ci_low":0.9238,"ci_high":0.9494,"vif":2.22,"significance":"负向显著"},{"feature":"recent_7d_views","label":"近 7 日浏览次数","coefficient":0.0067,"odds_ratio":1.0067,"ci_low":0.999,"ci_high":1.0145,"vif":4.25,"significance":"不显著"},{"feature":"recent_7d_searches","label":"近 7 日搜索次数","coefficient":0.0029,"odds_ratio":1.0029,"ci_low":0.9717,"ci_high":1.0352,"vif":3.32,"significance":"不显著"},{"feature":"recent_7d_add_to_cart","label":"近 7 日加购次数","coefficient":0.0272,"odds_ratio":1.0275,"ci_low":0.9618,"ci_high":1.0977,"vif":5.78,"significance":"不显著"},{"feature":"recent_7d_remove_from_cart","label":"近 7 日移出购物车次数","coefficient":0.042,"odds_ratio":1.0429,"ci_low":0.9488,"ci_high":1.1464,"vif":4.63,"significance":"不显著"},{"feature":"recent_7d_purchases","label":"近 7 日购买次数","coefficient":0.0168,"odds_ratio":1.017,"ci_low":0.9342,"ci_high":1.107,"vif":1.59,"significance":"不显著"},{"feature":"recent_7d_activity_ratio","label":"近 7 日活跃占比","coefficient":-0.2102,"odds_ratio":0.8104,"ci_low":0.6619,"ci_high":0.9923,"vif":2.23,"significance":"负向显著"},{"feature":"cart_to_view_ratio","label":"加购/浏览比率","coefficient":0.8037,"odds_ratio":2.2339,"ci_low":1.5791,"ci_high":3.1602,"vif":1.28,"significance":"正向显著"},{"feature":"purchase_to_view_ratio","label":"购买/浏览比率","coefficient":1.6002,"odds_ratio":4.9541,"ci_low":2.1465,"ci_high":11.434,"vif":1.15,"significance":"正向显著"},{"feature":"mean_price_bucket_30d","label":"近 30 日平均价格桶","coefficient":0.0043,"odds_ratio":1.0044,"ci_low":0.9957,"ci_high":1.0131,"vif":1.07,"significance":"不显著"},{"feature":"unique_categories_30d","label":"近 30 日去重类目数","coefficient":0.2288,"odds_ratio":1.257,"ci_low":1.0937,"ci_high":1.4448,"vif":7.68,"significance":"正向显著"},{"feature":"price_bucket_spread","label":"近 30 日价格桶跨度","coefficient":0.038,"odds_ratio":1.0387,"ci_low":1.028,"ci_high":1.0495,"vif":2.07,"significance":"正向显著"}]}},"operations":{"total_customers":44964,"priority_summary":[{"priority":"优先触达","count":3806,"share":0.084645,"mean_prob":0.026706,"median_prob":0.011589},{"priority":"持续观察","count":18247,"share":0.405814,"mean_prob":0.00274,"median_prob":0.002428},{"priority":"低频培育","count":22911,"share":0.509541,"mean_prob":0.001251,"median_prob":0.001219}],"propensity_bands":[{"band":"前 10%","count":4496,"share":0.099991},{"band":"其后 40%","count":17986,"share":0.400009},{"band":"剩余 50%","count":22482,"share":0.5}],"crosstab":[{"segment":"浅层浏览访客","total":39332,"share":0.874744,"mean_prob":0.00186,"primary_action":"自然推荐与内容培育","优先触达":0,"优先触达_share":0.0,"持续观察":17285,"持续观察_share":0.439464,"低频培育":22047,"低频培育_share":0.560536},{"segment":"高意向加购待转化","total":3142,"share":0.069878,"mean_prob":0.010988,"primary_action":"购物车提醒并补充商品信息","优先触达":2315,"优先触达_share":0.736792,"持续观察":801,"持续观察_share":0.254933,"低频培育":26,"低频培育_share":0.008275},{"segment":"沉睡客户","total":927,"share":0.020616,"mean_prob":0.002656,"primary_action":"保留自然回流入口","优先触达":0,"优先触达_share":0.0,"持续观察":103,"持续观察_share":0.111111,"低频培育":824,"低频培育_share":0.888889},{"segment":"稳健回购","total":754,"share":0.016769,"mean_prob":0.033523,"primary_action":"推荐常购类目与复购权益","优先触达":754,"优先触达_share":1.0,"持续观察":0,"持续观察_share":0.0,"低频培育":0,"低频培育_share":0.0},{"segment":"待唤醒","total":547,"share":0.012165,"mean_prob":0.020685,"primary_action":"小范围回流权益试验","优先触达":492,"优先触达_share":0.899452,"持续观察":55,"持续观察_share":0.100548,"低频培育":0,"低频培育_share":0.0},{"segment":"高频复购","total":249,"share":0.005538,"mean_prob":0.134853,"primary_action":"补货提醒或会员权益","优先触达":245,"优先触达_share":0.983936,"持续观察":2,"持续观察_share":0.008032,"低频培育":2,"低频培育_share":0.008032},{"segment":"其他行为待转化","total":13,"share":0.000289,"mean_prob":0.00144,"primary_action":"自然推荐与内容培育","优先触达":0,"优先触达_share":0.0,"持续观察":1,"持续观察_share":0.076923,"低频培育":12,"低频培育_share":0.923077}],"ab_plan":{"status":"design_only","sample_size_status":"historical_planning_estimate","baseline_rate":0.004259939167405664,"baseline_source":"历史测试集 120,659 条快照的实际未来 7 天购买率","test_snapshot_count":120659,"prediction_days":7,"treatment_rate_assumption":0.0046859330841462305,"minimum_detectable_relative_lift":0.1,"minimum_detectable_absolute_lift":0.00042599391674056643,"alpha":0.05,"power":0.8,"per_arm_sample_size":385191,"total_sample_size":770382,"randomization_unit":"同一客户只入组一次，按 1:1 随机分组","treatment":"按模型分数排序触达组内前 10% 客户","control":"随机触达组内 10% 客户，保持渠道、优惠和触达频次一致","primary_metric":"意向处理（ITT）7 天购买率，分母为组内所有随机入组客户","outcome_unit":"自随机入组起 7 天内是否至少购买一次","sample_size_limitation":"历史快照可能重复覆盖同一客户。上线前用近期去重合格客户的 ITT 购买率复核样本量；MDE 指组级相对提升，已触达人群提升不能直接代入。","guardrail_metrics":["触达率","重复触达率","投诉或退订率"],"stop_rule":"达到预设样本量且最后一批客户观察满 7 天后统一检验"},"data_quality":{"source":"Synerise RecSys Challenge 2025","start":"2022-06-23","end":"2022-11-09","input_rows":175637473,"sampling_modulus":128,"sampling_method":"按 client_id 固定哈希取模，保留抽中用户的全部行为","before_rows":1378764,"after_rows":1186904,"duplicate_rows_removed":191860,"duplicate_rate_before":0.139154,"invalid_rows_removed":0,"unknown_event_rows":0,"missing_timestamp_rows":0,"timestamp_anomaly_rows":0,"users":146255,"items":33392,"event_audit":[{"event_type":"view","label":"浏览","before":1224502,"after":1042109,"removed":182393,"removed_rate":0.148953},{"event_type":"search","label":"搜索","before":79191,"after":73588,"removed":5603,"removed_rate":0.070753},{"event_type":"add_to_cart","label":"加购","before":45561,"after":44646,"removed":915,"removed_rate":0.020083},{"event_type":"remove_from_cart","label":"移出购物车","before":15651,"after":14890,"removed":761,"removed_rate":0.048623},{"event_type":"purchase","label":"购买","before":13859,"after":11671,"removed":2188,"removed_rate":0.157876}],"missing_audit":[{"field":"user_id","missing_rate":0.0},{"field":"timestamp","missing_rate":0.0},{"field":"event_type","missing_rate":0.0},{"field":"item_id","missing_rate":0.940006},{"field":"session_id","missing_rate":1.0},{"field":"event_type_raw","missing_rate":0.0}]}}}</script>
+<script>
+(function () {
+  "use strict";
+
+  var DATA = JSON.parse(document.getElementById("portal-data").textContent);
+
+  var COLORS = {
+    navy: "#0B1F3A",
+    primary: "#2563EB",
+    primaryDark: "#1D4ED8",
+    sky: "#0EA5E9",
+    skySoft: "#60A5FA",
+    emerald: "#059669",
+    emeraldLight: "#10B981",
+    amber: "#D97706",
+    amberLight: "#F59E0B",
+    crimson: "#DC2626",
+    slate: "#64748B",
+    steel: "#475569",
+    gridLine: "#E6EEF8",
+    axisLine: "#CBD5E1"
+  };
+
+  var charts = {};
+  var renderedViews = {};
+  var activeView = "overview";
+  var echartsReady = false;
+
+  var state = {
+    trendMode: "weekly",
+    excludeSamePath: true,
+    modelMetricGroup: "sparse",
+    stabilityMetric: "pr_auc",
+    impMode: "primary",
+    logitSearch: "",
+    logitFilter: "all",
+    logitSortKey: "odds_ratio",
+    logitSortAsc: false,
+    crosstabMode: "count"
+  };
+
+  function fmtInt(v) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    return Math.round(Number(v)).toLocaleString("en-US");
+  }
+
+  function fmtPct(v, digits) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    var d = digits === undefined ? 2 : digits;
+    return (Number(v) * 100).toFixed(d) + "%";
+  }
+
+  function fmtNum(v, digits) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    return Number(v).toFixed(digits === undefined ? 4 : digits);
+  }
+
+  function fmtCompact(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return "";
+    if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (Math.abs(n) >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+    return String(n);
+  }
+
+  function escHtml(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getChart(id) {
+    if (!echartsReady || !window.echarts) return null;
+    var el = document.getElementById(id);
+    if (!el) return null;
+    if (!charts[id]) {
+      charts[id] = window.echarts.init(el, null, { renderer: "canvas" });
+    }
+    return charts[id];
+  }
+
+  function resizeActiveCharts() {
+    Object.keys(charts).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.offsetParent !== null) {
+        charts[id].resize();
+      }
+    });
+  }
+
+  /* ==================== SIDEBAR & STATIC DOM ==================== */
+  function initChrome() {
+    var ov = DATA.overview;
+    var metaHtml = ""
+      + "<div class='meta-heading'>运行口径概览</div>"
+      + "<div class='meta-row'><span>数据来源</span><span class='meta-val'>RecSys 2025</span></div>"
+      + "<div class='meta-row'><span>观测期</span><span class='meta-val'>" + escHtml(ov.date_range[0]) + " ~ " + escHtml(ov.date_range[1]) + "</span></div>"
+      + "<div class='meta-row'><span>清洗事件</span><span class='meta-val'>" + fmtInt(ov.rows) + "</span></div>"
+      + "<div class='meta-row'><span>独立用户</span><span class='meta-val'>" + fmtInt(ov.users) + "</span></div>"
+      + "<div class='meta-row'><span>主选模型</span><span class='meta-val'>" + escHtml(ov.selected_model_label) + "</span></div>"
+      + "<div class='meta-row'><span>打分切面</span><span class='meta-val'>" + escHtml(ov.scoring_cutoff) + "</span></div>";
+    document.getElementById("sidebarMeta").innerHTML = metaHtml;
+
+    var lims = ov.limitations || [];
+    var footHtml = "<div style='font-weight:600;color:#CBD5E1;'>数据与口径提示</div><ul>"
+      + lims.map(function (t) { return "<li>" + escHtml(t) + "</li>"; }).join("")
+      + "</ul>";
+    document.getElementById("sidebarFoot").innerHTML = footHtml;
+  }
+
+  /* ==================== VIEW 1: OVERVIEW ==================== */
+  function populateOverviewDom() {
+    var ov = DATA.overview;
+    document.getElementById("overviewSubtitle").textContent =
+      "数据源：" + ov.source + " · 观测周期 " + ov.date_range[0] + " 至 " + ov.date_range[1]
+      + " · 未来 " + ov.prediction_days + " 天购买倾向预测（截至 " + ov.prediction_end + "）";
+
+    document.getElementById("overviewPills").innerHTML = ""
+      + "<span class='pill green'><span class='dot'></span>离线真实产物</span>"
+      + "<span class='pill blue'>主选模型：" + escHtml(ov.selected_model_label) + "</span>"
+      + "<span class='pill'>样本快照 " + fmtInt(ov.snapshot_count) + " 条</span>";
+
+    var kpis = [
+      { label: "清洗后事件总量", val: fmtInt(ov.rows), note: ov.date_range[0] + " ~ " + ov.date_range[1], cls: "accent-navy", vcls: "" },
+      { label: "覆盖独立用户数", val: fmtInt(ov.users), note: "特征快照 " + fmtInt(ov.snapshot_count) + " 条", cls: "accent-sky", vcls: "" },
+      { label: "测试集 PR-AUC", val: fmtNum(ov.test_pr_auc, 4), note: "按验证集 PR-AUC 选定" + ov.selected_model_label, cls: "", vcls: "primary" },
+      { label: "测试集 ROC-AUC", val: fmtNum(ov.test_roc_auc, 4), note: "Top-10% 召回率 " + fmtPct(ov.top_k_recall, 1), cls: "", vcls: "" },
+      { label: "Top-10% Lift", val: fmtNum(ov.lift_at_10, 2) + "×", note: "精确率 " + fmtPct(ov.top_k_precision, 2) + " vs 基线 " + fmtPct(ov.baseline_positive_rate, 2), cls: "accent-emerald", vcls: "emerald" },
+      { label: "待运营客户数", val: fmtInt(ov.scoring_rows), note: "优先触达 " + fmtInt(ov.priority_high_count) + " 人（" + fmtPct(ov.priority_high_count / Math.max(ov.scoring_rows, 1), 1) + "）", cls: "accent-amber", vcls: "" }
+    ];
+    document.getElementById("overviewKpis").innerHTML = kpis.map(function (k) {
+      return "<div class='kpi-card " + k.cls + "'>"
+        + "<div class='kpi-label'>" + escHtml(k.label) + "</div>"
+        + "<div class='kpi-value " + k.vcls + "'>" + escHtml(k.val) + "</div>"
+        + "<div class='kpi-note'>" + escHtml(k.note) + "</div>"
+        + "</div>";
+    }).join("");
+
+    document.getElementById("funnelEngineBadge").textContent = ov.sql_engine.toUpperCase();
+    document.getElementById("rfmSubtitle").textContent = "待运营客户共计 " + fmtInt(ov.scoring_rows) + " 人（7 类 RFM 行为分层）";
+
+    var fHead = "<thead><tr><th>漏斗阶段</th><th class='num'>到达用户数</th><th class='num'>阶段转化率</th><th class='num'>整体转化率</th></tr></thead>";
+    var fBody = "<tbody>" + ov.funnel.map(function (r) {
+      return "<tr>"
+        + "<td><strong>" + escHtml(r.label) + "</strong></td>"
+        + "<td class='num'>" + fmtInt(r.reached_users) + "</td>"
+        + "<td class='num'><div class='bar-cell'><span>" + fmtPct(r.stage_rate, 2) + "</span><span class='mini-bar'><span class='mini-bar-fill' style='width:" + (r.stage_rate * 100).toFixed(1) + "%'></span></span></div></td>"
+        + "<td class='num'><div class='bar-cell'><span>" + fmtPct(r.overall_rate, 2) + "</span><span class='mini-bar'><span class='mini-bar-fill emerald' style='width:" + (r.overall_rate * 100).toFixed(1) + "%'></span></span></div></td>"
+        + "</tr>";
+    }).join("") + "</tbody>";
+    document.getElementById("tableFunnel").innerHTML = fHead + fBody;
+
+    var purchaseUv = (ov.behavior_uv.find(function (x) { return x.event_type === "purchase"; }) || {}).unique_users || 0;
+    var funnelPurchase = (ov.funnel.find(function (x) { return x.event_type === "purchase"; }) || {}).reached_users || 0;
+    document.getElementById("uvCaption").textContent =
+      "注：购买独立 UV 为 " + fmtInt(purchaseUv) + " 人，高于顺序漏斗购买人数（" + fmtInt(funnelPurchase)
+      + " 人），差异源于部分复购或直接下单用户在当前观测窗口内未经历前置“浏览 → 加购”完整顺序。";
+  }
+
+  function renderOverviewCharts() {
+    var ov = DATA.overview;
+
+    // 1. Sequential Funnel Chart
+    var chFunnel = getChart("chartFunnel");
+    if (chFunnel) {
+      var funnelColors = [COLORS.skySoft, COLORS.primary, COLORS.emerald];
+      chFunnel.setOption({
+        tooltip: {
+          trigger: "item",
+          confine: true,
+          formatter: function (p) {
+            var d = p.data.raw;
+            return "<strong>" + escHtml(d.label) + "</strong><br/>"
+              + "到达用户数：" + fmtInt(d.reached_users) + "<br/>"
+              + "阶段转化率：" + fmtPct(d.stage_rate, 2) + "<br/>"
+              + "整体转化率：" + fmtPct(d.overall_rate, 2);
+          }
+        },
+        legend: {
+          bottom: 4,
+          left: "center",
+          itemWidth: 12,
+          itemHeight: 10,
+          itemGap: 18,
+          textStyle: { color: COLORS.steel, fontSize: 12 }
+        },
+        series: [{
+          name: "顺序漏斗",
+          type: "funnel",
+          left: "8%",
+          right: "8%",
+          top: 16,
+          bottom: 44,
+          minSize: "24%",
+          maxSize: "92%",
+          sort: "none",
+          gap: 4,
+          label: {
+            show: true,
+            position: "inside",
+            color: "#FFFFFF",
+            fontWeight: 600,
+            fontSize: 12.5,
+            formatter: function (p) {
+              var d = p.data.raw;
+              return d.label + "  " + fmtInt(d.reached_users) + " (" + fmtPct(d.overall_rate, 2) + ")";
+            }
+          },
+          labelLayout: { hideOverlap: true },
+          itemStyle: { borderColor: "#FFFFFF", borderWidth: 1.5, borderRadius: 4 },
+          data: ov.funnel.map(function (r, idx) {
+            // Use visual width proportional to log-scaled count so purchase stage stays legible while value preserves real count
+            return {
+              name: r.label,
+              value: [100, 56, 30][idx] || 30,
+              raw: r,
+              itemStyle: { color: funnelColors[idx % funnelColors.length] }
+            };
+          })
+        }]
+      }, true);
+    }
+
+    // 2. RFM Donut Chart
+    var chRfm = getChart("chartRfm");
+    if (chRfm) {
+      var segPalette = {
+        "浅层浏览访客": "#6488B4",
+        "高意向加购待转化": COLORS.emerald,
+        "沉睡客户": "#94A3B8",
+        "稳健回购": COLORS.primary,
+        "待唤醒": COLORS.amber,
+        "高频复购": COLORS.primaryDark,
+        "其他行为待转化": COLORS.sky
+      };
+      var rfmData = ov.rfm_segments.map(function (s) {
+        return {
+          name: s.segment,
+          value: s.count,
+          share: s.share,
+          itemStyle: { color: segPalette[s.segment] || COLORS.slate }
+        };
+      });
+      chRfm.setOption({
+        tooltip: {
+          trigger: "item",
+          confine: true,
+          formatter: function (p) {
+            return "<strong>" + escHtml(p.name) + "</strong><br/>"
+              + "客户人数：" + fmtInt(p.value) + "<br/>"
+              + "占总客群：" + fmtPct(p.data.share, 2);
+          }
+        },
+        legend: {
+          type: "scroll",
+          bottom: 4,
+          left: "center",
+          itemWidth: 10,
+          itemHeight: 10,
+          itemGap: 12,
+          textStyle: { color: COLORS.steel, fontSize: 11.5 }
+        },
+        title: {
+          text: fmtInt(ov.scoring_rows),
+          subtext: "待运营总客群",
+          left: "center",
+          top: "37%",
+          textStyle: { fontSize: 20, fontWeight: 700, color: COLORS.navy },
+          subtextStyle: { fontSize: 11.5, color: COLORS.slate }
+        },
+        series: [{
+          name: "RFM 分层",
+          type: "pie",
+          radius: ["48%", "71%"],
+          center: ["50%", "44%"],
+          avoidLabelOverlap: true,
+          labelLayout: { hideOverlap: true },
+          itemStyle: { borderColor: "#FFFFFF", borderWidth: 2, borderRadius: 4 },
+          label: {
+            show: true,
+            fontSize: 11.5,
+            color: COLORS.steel,
+            formatter: function (p) {
+              return p.data.share >= 0.015 ? p.name + "\n" + fmtPct(p.data.share, 1) : "";
+            }
+          },
+          labelLine: {
+            show: true,
+            length: 10,
+            length2: 12
+          },
+          data: rfmData
+        }]
+      }, true);
+    }
+
+    // 3. 5 Behavior Unique UV Horizontal Bar
+    var chUv = getChart("chartUv");
+    if (chUv) {
+      var uvs = ov.behavior_uv.slice().reverse();
+      var uvColorMap = {
+        view: COLORS.skySoft,
+        add_to_cart: COLORS.amber,
+        search: COLORS.primary,
+        purchase: COLORS.emerald,
+        remove_from_cart: COLORS.crimson
+      };
+      chUv.setOption({
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "shadow" },
+          confine: true,
+          formatter: function (params) {
+            var item = params[0];
+            var raw = uvs[item.dataIndex];
+            return "<strong>" + escHtml(raw.label) + "</strong><br/>"
+              + "独立 UV：" + fmtInt(raw.unique_users) + " 人<br/>"
+              + "占全量用户：" + fmtPct(raw.unique_users / Math.max(ov.users, 1), 2) + "<br/>"
+              + "累计事件数：" + fmtInt(raw.event_count) + " 次";
+          }
+        },
+        grid: { top: 52, bottom: 64, left: 108, right: 92 },
+        xAxis: {
+          type: "value",
+          name: "独立用户数 (UV)",
+          nameLocation: "middle",
+          nameGap: 32,
+          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtCompact },
+          splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+        },
+        yAxis: {
+          type: "category",
+          data: uvs.map(function (r) { return r.label; }),
+          axisLine: { lineStyle: { color: COLORS.axisLine } },
+          axisTick: { show: false },
+          axisLabel: { color: COLORS.navy, fontSize: 12.5, fontWeight: 500 }
+        },
+        series: [{
+          name: "独立 UV",
+          type: "bar",
+          barWidth: 20,
+          labelLayout: { hideOverlap: true },
+          label: {
+            show: true,
+            position: "right",
+            distance: 8,
+            color: COLORS.steel,
+            fontSize: 11.5,
+            formatter: function (p) { return fmtInt(p.value); }
+          },
+          data: uvs.map(function (r) {
+            return {
+              value: r.unique_users,
+              itemStyle: { color: uvColorMap[r.event_type] || COLORS.primary, borderRadius: [0, 4, 4, 0] }
+            };
+          })
+        }]
+      }, true);
+    }
+  }
+
+  /* ==================== VIEW 2: BEHAVIOR ==================== */
+  function populateBehaviorDom() {
+    var bh = DATA.behavior;
+    var act = bh.activity_purchase;
+    var ca = bh.cart_association;
+    var ret = bh.retention;
+
+    document.getElementById("activitySub").textContent =
+      "虚线为按人数加权合并购买率 " + fmtPct(act.merged_rate, 2) + "；另 " + fmtInt(act.excluded_direct_only_users) + " 人仅直接购买未计入分母";
+
+    var pText = (ca.p_value !== null && ca.p_value !== undefined) ? Number(ca.p_value).toExponential(2) : "—";
+    document.getElementById("cartAssocGrid").innerHTML = ""
+      + "<div class='callout-item'><div class='callout-k'>加购组 7 日购买率</div><div class='callout-v' style='color:" + COLORS.emerald + "'>" + fmtPct(ca.add_to_cart_rate, 2) + "</div></div>"
+      + "<div class='callout-item'><div class='callout-k'>未加购组 7 日购买率</div><div class='callout-v'>" + fmtPct(ca.no_add_to_cart_rate, 2) + "</div></div>"
+      + "<div class='callout-item'><div class='callout-k'>转化率差值 (95% CI)</div><div class='callout-v' style='color:" + COLORS.primary + "'>+" + fmtPct(ca.rate_difference, 2) + "</div></div>"
+      + "<div class='callout-item'><div class='callout-k'>χ² 检验 / Cramér's V</div><div class='callout-v'>" + fmtNum(ca.chi2, 1) + " / " + fmtNum(ca.cramers_v, 3) + "</div></div>";
+
+    document.getElementById("activityCaption").textContent =
+      "加购关联验证（" + ca.scope + "，N = " + fmtInt(ca.n) + "）：率差 95% CI ["
+      + fmtPct(ca.ci95[0], 2) + ", " + fmtPct(ca.ci95[1], 2) + "]，p = " + pText + "（" + ca.interpretation + "，不作因果推断）。";
+
+    document.getElementById("pathsCaption").textContent =
+      "口径：" + bh.transitions.rule + "。已排除同秒并发 " + fmtInt(bh.transitions.excluded_same_second_pairs)
+      + " 对、超 24 小时跨会话间隔 " + fmtInt(bh.transitions.excluded_over_gap_pairs) + " 对。";
+
+    document.getElementById("retentionSub").textContent =
+      "共 " + fmtInt(ret.cohort_count) + " 个完整 D7 观察队列（" + ret.dates[0] + " ~ " + ret.dates[ret.dates.length - 1] + "）";
+    document.getElementById("retentionBadge").textContent =
+      "用户加权 " + fmtPct(ret.d7_weighted_rate, 2) + " · 日均 " + fmtPct(ret.d7_unweighted_daily_mean, 2);
+    document.getElementById("retentionCaption").textContent =
+      "虚线参考：用户加权 D7 留存率 " + fmtPct(ret.d7_weighted_rate, 2)
+      + "（队列简单日均 " + fmtPct(ret.d7_unweighted_daily_mean, 2) + "）。末尾观察不满 7 天的队列已右删失剔除；" + ret.left_censoring_note;
+  }
+
+  function renderTrendChart() {
+    var bh = DATA.behavior;
+    var ch = getChart("chartTrend");
+    if (!ch) return;
+
+    if (state.trendMode === "weekly") {
+      var wk = bh.weekly;
+      document.getElementById("trendCardTitle").textContent = wk.complete_week_count + " 个完整自然周高意向行为 UV 趋势";
+      document.getElementById("trendCardSub").textContent = "追踪每周触发加购、搜索、购买与移出购物车的独立用户数变化";
+      document.getElementById("trendCaption").textContent =
+        "口径：" + wk.rule + "；保留 " + wk.complete_week_count + " 个完整自然周（"
+        + wk.weeks[0] + " ~ " + wk.weeks[wk.weeks.length - 1] + "），剔除首尾不完整周："
+        + wk.excluded_incomplete_weeks.join("、") + "。点击底部图例可切换显示系列。";
+
+      ch.setOption({
+        tooltip: { trigger: "axis", confine: true },
+        legend: {
+          bottom: 6,
+          left: "center",
+          itemGap: 20,
+          textStyle: { color: COLORS.steel, fontSize: 12 },
+          selected: { "加购": true, "搜索": true, "购买": true, "移出购物车": true }
+        },
+        grid: { top: 56, bottom: 70, left: 68, right: 56 },
+        xAxis: {
+          type: "category",
+          data: wk.weeks,
+          boundaryGap: false,
+          axisLine: { lineStyle: { color: COLORS.axisLine } },
+          axisLabel: {
+            color: COLORS.steel,
+            fontSize: 11.5,
+            formatter: function (v) { return v.slice(5); }
+          }
+        },
+        yAxis: {
+          type: "value",
+          name: "周活跃用户数 (UV)",
+          nameLocation: "end",
+          nameGap: 16,
+          nameTextStyle: { color: COLORS.steel, fontSize: 12, align: "left" },
+          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtInt },
+          splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+        },
+        series: [
+          {
+            name: "加购",
+            type: "line",
+            smooth: 0.2,
+            symbolSize: 6,
+            lineStyle: { width: 2.4, color: COLORS.amber },
+            itemStyle: { color: COLORS.amber },
+            labelLayout: { hideOverlap: true },
+            data: wk.series["加购"]
+          },
+          {
+            name: "搜索",
+            type: "line",
+            smooth: 0.2,
+            symbolSize: 6,
+            lineStyle: { width: 2.4, color: COLORS.primary },
+            itemStyle: { color: COLORS.primary },
+            labelLayout: { hideOverlap: true },
+            data: wk.series["搜索"]
+          },
+          {
+            name: "购买",
+            type: "line",
+            smooth: 0.2,
+            symbolSize: 6,
+            lineStyle: { width: 2.4, color: COLORS.emerald },
+            itemStyle: { color: COLORS.emerald },
+            labelLayout: { hideOverlap: true },
+            data: wk.series["购买"]
+          },
+          {
+            name: "移出购物车",
+            type: "line",
+            smooth: 0.2,
+            symbolSize: 5,
+            lineStyle: { width: 1.8, type: "dashed", color: COLORS.crimson },
+            itemStyle: { color: COLORS.crimson },
+            labelLayout: { hideOverlap: true },
+            data: wk.series["移出购物车"]
+          }
+        ]
+      }, true);
+    } else {
+      var dy = bh.daily;
+      document.getElementById("trendCardTitle").textContent = "全量 5 类事件日趋势（双轴视图）";
+      document.getElementById("trendCardSub").textContent = "左轴展示日浏览事件量，右轴展示搜索、加购、移出购物车与购买事件量（共 " + dy.dates.length + " 天）";
+      document.getElementById("trendCaption").textContent =
+        "注：浏览量级（约 4k–11k/日）远高于高意向行为（约 40–1,000/日），采用双 Y 轴分离量纲避免细粒度转化波动被压缩；支持滚轮缩放与悬停查看当日全量明细。";
+
+      ch.setOption({
+        tooltip: { trigger: "axis", confine: true },
+        legend: {
+          bottom: 6,
+          left: "center",
+          itemGap: 18,
+          textStyle: { color: COLORS.steel, fontSize: 12 }
+        },
+        dataZoom: [{ type: "inside" }],
+        grid: { top: 56, bottom: 72, left: 68, right: 64 },
+        xAxis: {
+          type: "category",
+          data: dy.dates,
+          boundaryGap: false,
+          axisLine: { lineStyle: { color: COLORS.axisLine } },
+          axisLabel: {
+            color: COLORS.steel,
+            fontSize: 11.5,
+            formatter: function (v) { return v.slice(5); }
+          }
+        },
+        yAxis: [
+          {
+            type: "value",
+            name: "浏览事件数",
+            nameLocation: "end",
+            nameGap: 16,
+            nameTextStyle: { color: COLORS.sky, fontSize: 12 },
+            axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtCompact },
+            splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+          },
+          {
+            type: "value",
+            name: "高意向事件数",
+            nameLocation: "end",
+            nameGap: 16,
+            nameTextStyle: { color: COLORS.emerald, fontSize: 12 },
+            axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtCompact },
+            splitLine: { show: false }
+          }
+        ],
+        series: [
+          {
+            name: "浏览（左轴）",
+            type: "line",
+            yAxisIndex: 0,
+            showSymbol: false,
+            lineStyle: { width: 1.8, color: COLORS.skySoft },
+            itemStyle: { color: COLORS.skySoft },
+            areaStyle: { color: "rgba(96, 165, 250, 0.12)" },
+            labelLayout: { hideOverlap: true },
+            data: dy.view
+          },
+          {
+            name: "搜索（右轴）",
+            type: "line",
+            yAxisIndex: 1,
+            showSymbol: false,
+            lineStyle: { width: 1.9, color: COLORS.primary },
+            itemStyle: { color: COLORS.primary },
+            labelLayout: { hideOverlap: true },
+            data: dy.search
+          },
+          {
+            name: "加购（右轴）",
+            type: "line",
+            yAxisIndex: 1,
+            showSymbol: false,
+            lineStyle: { width: 2.0, color: COLORS.amber },
+            itemStyle: { color: COLORS.amber },
+            labelLayout: { hideOverlap: true },
+            data: dy.add_to_cart
+          },
+          {
+            name: "移出购物车（右轴）",
+            type: "line",
+            yAxisIndex: 1,
+            showSymbol: false,
+            lineStyle: { width: 1.5, type: "dashed", color: COLORS.crimson },
+            itemStyle: { color: COLORS.crimson },
+            labelLayout: { hideOverlap: true },
+            data: dy.remove_from_cart
+          },
+          {
+            name: "购买（右轴）",
+            type: "line",
+            yAxisIndex: 1,
+            showSymbol: false,
+            lineStyle: { width: 2.1, color: COLORS.emerald },
+            itemStyle: { color: COLORS.emerald },
+            labelLayout: { hideOverlap: true },
+            data: dy.purchase
+          }
+        ]
+      }, true);
+    }
+  }
+
+  function renderPathsChart() {
+    var bh = DATA.behavior;
+    var ch = getChart("chartPaths");
+    if (!ch) return;
+    var rows = (state.excludeSamePath ? bh.transitions.cross_top10 : bh.transitions.all_top10).slice().reverse();
+    var palette = [
+      "#93C5FD", "#93C5FD", "#60A5FA", "#60A5FA", "#3B82F6",
+      "#3B82F6", "#2563EB", "#2563EB", "#1D4ED8", "#1E40AF"
+    ];
+
+    ch.setOption({
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        confine: true,
+        formatter: function (params) {
+          var p = params[0];
+          return "<strong>" + escHtml(p.name) + "</strong><br/>有效相邻流转：" + fmtInt(p.value) + " 次";
+        }
+      },
+      grid: { top: 52, bottom: 64, left: 152, right: 72 },
+      xAxis: {
+        type: "value",
+        name: "流转次数",
+        nameLocation: "middle",
+        nameGap: 32,
+        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+        axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: fmtCompact },
+        splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+      },
+      yAxis: {
+        type: "category",
+        data: rows.map(function (r) { return r.path; }),
+        axisLine: { lineStyle: { color: COLORS.axisLine } },
+        axisTick: { show: false },
+        axisLabel: { color: COLORS.navy, fontSize: 11.5 }
+      },
+      series: [{
+        name: "流转次数",
+        type: "bar",
+        barWidth: 15,
+        labelLayout: { hideOverlap: true },
+        label: {
+          show: true,
+          position: "right",
+          distance: 6,
+          color: COLORS.steel,
+          fontSize: 11,
+          formatter: function (p) { return fmtInt(p.value); }
+        },
+        data: rows.map(function (r, idx) {
+          return {
+            value: r.occurrences,
+            itemStyle: { color: palette[idx % palette.length], borderRadius: [0, 4, 4, 0] }
+          };
+        })
+      }]
+    }, true);
+  }
+
+  function renderBehaviorCharts() {
+    renderTrendChart();
+    renderPathsChart();
+
+    var bh = DATA.behavior;
+    var act = bh.activity_purchase;
+    var chAct = getChart("chartActivity");
+    if (chAct) {
+      var barColors = [COLORS.skySoft, COLORS.primary, COLORS.emerald];
+      chAct.setOption({
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "shadow" },
+          confine: true,
+          formatter: function (params) {
+            var p = params[0];
+            var raw = act.tiers[p.dataIndex];
+            return "<strong>" + escHtml(raw.label) + "</strong><br/>"
+              + "购买率：" + fmtPct(raw.purchase_rate, 2) + "<br/>"
+              + "购买人数：" + fmtInt(raw.buyers) + " / " + fmtInt(raw.users) + " 人";
+          }
+        },
+        grid: { top: 56, bottom: 64, left: 68, right: 56 },
+        xAxis: {
+          type: "category",
+          data: act.tiers.map(function (t) { return t.label; }),
+          axisLine: { lineStyle: { color: COLORS.axisLine } },
+          axisTick: { show: false },
+          axisLabel: { color: COLORS.navy, fontSize: 12.5, fontWeight: 500 }
+        },
+        yAxis: {
+          type: "value",
+          name: "购买率",
+          nameLocation: "end",
+          nameGap: 16,
+          max: 0.125,
+          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 0); } },
+          splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+        },
+        series: [{
+          name: "购买率",
+          type: "bar",
+          barWidth: 46,
+          labelLayout: { hideOverlap: true },
+          label: {
+            show: true,
+            position: "top",
+            distance: 6,
+            color: COLORS.navy,
+            fontWeight: 600,
+            fontSize: 12,
+            formatter: function (p) { return fmtPct(p.value, 2); }
+          },
+          markLine: {
+            symbol: ["none", "none"],
+            silent: false,
+            lineStyle: { type: "dashed", color: COLORS.amber, width: 1.8 },
+            label: {
+              position: "insideStartTop",
+              formatter: "合并基线 " + fmtPct(act.merged_rate, 2),
+              color: COLORS.amber,
+              backgroundColor: "rgba(255,255,255,0.92)",
+              padding: [2, 5],
+              borderRadius: 3,
+              fontWeight: 600,
+              fontSize: 11.5
+            },
+            data: [{ yAxis: act.merged_rate }]
+          },
+          data: act.tiers.map(function (t, idx) {
+            return {
+              value: t.purchase_rate,
+              itemStyle: { color: barColors[idx % barColors.length], borderRadius: [5, 5, 0, 0] }
+            };
+          })
+        }]
+      }, true);
+    }
+
+    var ret = bh.retention;
+    var chRet = getChart("chartRetention");
+    if (chRet) {
+      chRet.setOption({
+        tooltip: {
+          trigger: "axis",
+          confine: true,
+          formatter: function (params) {
+            var p = params[0];
+            var idx = p.dataIndex;
+            return "<strong>队列日期：" + escHtml(ret.dates[idx]) + "</strong><br/>"
+              + "D7 留存率：" + fmtPct(ret.rates[idx], 2) + "<br/>"
+              + "D7 留存人数：" + fmtInt(ret.retained_users_7d[idx]) + " / " + fmtInt(ret.cohort_users[idx]) + " 人";
+          }
+        },
+        legend: {
+          bottom: 6,
+          left: "center",
+          textStyle: { color: COLORS.steel, fontSize: 12 }
+        },
+        dataZoom: [{ type: "inside" }],
+        grid: { top: 56, bottom: 70, left: 68, right: 56 },
+        xAxis: {
+          type: "category",
+          data: ret.dates,
+          boundaryGap: false,
+          axisLine: { lineStyle: { color: COLORS.axisLine } },
+          axisLabel: {
+            color: COLORS.steel,
+            fontSize: 11.5,
+            formatter: function (v) { return v.slice(5); }
+          }
+        },
+        yAxis: {
+          type: "value",
+          name: "D7 活跃留存率",
+          nameLocation: "end",
+          nameGap: 16,
+          min: 0,
+          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 1); } },
+          splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+        },
+        series: [{
+          name: "日队列 D7 留存率",
+          type: "line",
+          showSymbol: false,
+          smooth: 0.15,
+          lineStyle: { width: 2.1, color: COLORS.emerald },
+          itemStyle: { color: COLORS.emerald },
+          areaStyle: { color: "rgba(5, 150, 105, 0.12)" },
+          labelLayout: { hideOverlap: true },
+          markLine: {
+            symbol: ["none", "none"],
+            lineStyle: { type: "dashed", color: COLORS.primary, width: 1.6 },
+            label: {
+              position: "insideStartTop",
+              formatter: "加权均值 " + fmtPct(ret.d7_weighted_rate, 2),
+              color: COLORS.primaryDark,
+              backgroundColor: "rgba(255,255,255,0.92)",
+              padding: [2, 5],
+              borderRadius: 3,
+              fontWeight: 600,
+              fontSize: 11.5
+            },
+            data: [{ yAxis: ret.d7_weighted_rate }]
+          },
+          data: ret.rates
+        }]
+      }, true);
+    }
+  }
+
+  /* ==================== VIEW 3: MODELING ==================== */
+  function populateModelingDom() {
+    var md = DATA.modeling;
+    var sp = md.split;
+    var es = md.early_stopping;
+    var st = md.statistics;
+
+    var splitCards = [
+      { label: "训练期快照", val: fmtInt(sp.train_rows), note: "截至 " + sp.train_end + " · " + md.feature_count + " 维特征", cls: "accent-navy" },
+      { label: "验证期快照", val: fmtInt(sp.valid_rows), note: "起始 " + sp.valid_start + " · 与训练集隔离 7 天", cls: "" },
+      { label: "最终测试期快照", val: fmtInt(sp.test_rows), note: "起始 " + sp.test_start + " · 含 3 个 7 天测试窗", cls: "accent-emerald" }
+    ];
+    document.getElementById("splitKpis").innerHTML = splitCards.map(function (c) {
+      return "<div class='kpi-card " + c.cls + "'>"
+        + "<div class='kpi-label'>" + escHtml(c.label) + "</div>"
+        + "<div class='kpi-value'>" + escHtml(c.val) + "</div>"
+        + "<div class='kpi-note'>" + escHtml(c.note) + "</div>"
+        + "</div>";
+    }).join("");
+
+    document.getElementById("modelCompSub").textContent = md.selection_note + "当前主选：" + md.selected_model_label;
+    document.getElementById("selectedModelBadge").textContent = "主选：" + md.selected_model_label;
+
+    var head = "<thead><tr>"
+      + "<th>模型</th><th class='num'>验证 PR-AUC</th><th class='num'>测试 PR-AUC</th>"
+      + "<th class='num'>测试 ROC-AUC</th><th class='num'>Prec@10%</th>"
+      + "<th class='num'>Rec@10%</th><th class='num'>Lift@10%</th><th class='num'>Brier</th>"
+      + "</tr></thead>";
+    var body = "<tbody>" + md.comparison.map(function (m) {
+      var tag = m.is_selected
+        ? "<span class='badge badge-primary' style='margin-left:6px;'>主选</span>"
+        : "<span class='badge badge-slate' style='margin-left:6px;'>备选</span>";
+      return "<tr>"
+        + "<td><strong>" + escHtml(m.label) + "</strong>" + tag + "</td>"
+        + "<td class='num'>" + fmtNum(m.val_pr_auc, 4) + "</td>"
+        + "<td class='num'><strong>" + fmtNum(m.test_pr_auc, 4) + "</strong></td>"
+        + "<td class='num'>" + fmtNum(m.test_roc_auc, 4) + "</td>"
+        + "<td class='num'>" + fmtPct(m.test_precision_at_10, 2) + "</td>"
+        + "<td class='num'>" + fmtPct(m.test_recall_at_10, 2) + "</td>"
+        + "<td class='num' style='color:" + COLORS.emerald + ";font-weight:600;'>" + fmtNum(m.test_lift_at_10, 2) + "×</td>"
+        + "<td class='num'>" + fmtNum(m.test_brier, 4) + "</td>"
+        + "</tr>";
+    }).join("") + "</tbody>";
+    document.getElementById("tableModelCompare").innerHTML = head + body;
+
+    if (es.used) {
+      document.getElementById("earlyStopCaption").textContent =
+        "LightGBM 早停隔离：训练拟合 " + fmtInt(es.fit_rows) + " 条 / 早停验证子集 " + fmtInt(es.early_stop_rows)
+        + " 条，最佳迭代轮次 " + fmtInt(es.best_iteration) + "，主验证集"
+        + (es.valid_used_for_early_stopping ? "参与" : "未参与") + "早停。逻辑回归在验证集与测试集 PR-AUC 上更优，LightGBM 在 ROC-AUC 与 Top-10% 召回率略高。";
+    }
+
+    document.getElementById("logitSub").textContent =
+      st.scope + " N = " + fmtInt(st.n) + "（按用户聚类 " + fmtInt(st.n_clusters) + " 簇，正例率 " + fmtPct(st.positive_rate, 3) + "）";
+
+    var dropNotes = [];
+    if (st.dropped_collinear.length) dropNotes.push("已剔除完全共线项：" + st.dropped_collinear.join("、"));
+    if (st.dropped_redundant.length) dropNotes.push("已剔除冗余项：" + st.dropped_redundant.join("、"));
+    dropNotes.push(st.vif_note);
+    dropNotes.push("口径限定：" + st.limitation + "（缺失值仅在训练快照范围内中位数插补）。");
+    document.getElementById("logitCaption").textContent = dropNotes.join("；");
+
+    renderLogitTable();
+  }
+
+  function renderLogitTable() {
+    var rows = DATA.modeling.statistics.rows.slice();
+    var q = state.logitSearch.trim().toLowerCase();
+    if (q) {
+      rows = rows.filter(function (r) {
+        return r.label.toLowerCase().indexOf(q) !== -1 || r.feature.toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    if (state.logitFilter === "sig") {
+      rows = rows.filter(function (r) { return r.significance !== "不显著"; });
+    } else if (state.logitFilter === "vif5") {
+      rows = rows.filter(function (r) { return r.vif !== null && r.vif > 5; });
+    }
+
+    var sortKey = state.logitSortKey;
+    var asc = state.logitSortAsc;
+    rows.sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      if (typeof av === "string") return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+      var an = av === null || av === undefined ? -Infinity : Number(av);
+      var bn = bv === null || bv === undefined ? -Infinity : Number(bv);
+      return asc ? an - bn : bn - an;
+    });
+
+    function sortMark(key) {
+      if (state.logitSortKey !== key) return "";
+      return state.logitSortAsc ? " ▲" : " ▼";
+    }
+
+    var head = "<thead><tr>"
+      + "<th class='sortable' data-sort='label'>特征名称" + sortMark("label") + "</th>"
+      + "<th class='num sortable' data-sort='odds_ratio'>OR" + sortMark("odds_ratio") + "</th>"
+      + "<th class='num'>95% CI</th>"
+      + "<th class='num sortable' data-sort='vif'>VIF" + sortMark("vif") + "</th>"
+      + "<th>方向</th>"
+      + "</tr></thead>";
+
+    var body = "<tbody>" + (rows.length ? rows.map(function (r) {
+      var vifBadge = r.vif === null ? "—"
+        : (r.vif >= 10 ? "<span class='badge badge-crimson'>" + fmtNum(r.vif, 2) + "</span>"
+          : (r.vif > 5 ? "<span class='badge badge-amber'>" + fmtNum(r.vif, 2) + "</span>"
+            : fmtNum(r.vif, 2)));
+      var sigBadge = r.significance === "正向显著"
+        ? "<span class='badge badge-emerald'>正向显著</span>"
+        : (r.significance === "负向显著"
+          ? "<span class='badge badge-crimson'>负向显著</span>"
+          : "<span class='badge badge-slate'>不显著</span>");
+      return "<tr>"
+        + "<td>" + escHtml(r.label) + "</td>"
+        + "<td class='num'><strong>" + fmtNum(r.odds_ratio, 3) + "</strong></td>"
+        + "<td class='num'>[" + fmtNum(r.ci_low, 3) + ", " + fmtNum(r.ci_high, 3) + "]</td>"
+        + "<td class='num'>" + vifBadge + "</td>"
+        + "<td>" + sigBadge + "</td>"
+        + "</tr>";
+    }).join("") : "<tr><td colspan='5' style='text-align:center;color:#64748B;padding:18px;'>无匹配特征</td></tr>") + "</tbody>";
+
+    var tbl = document.getElementById("tableLogit");
+    tbl.innerHTML = head + body;
+    tbl.querySelectorAll("th.sortable").forEach(function (th) {
+      th.addEventListener("click", function () {
+        var key = th.getAttribute("data-sort");
+        if (state.logitSortKey === key) {
+          state.logitSortAsc = !state.logitSortAsc;
+        } else {
+          state.logitSortKey = key;
+          state.logitSortAsc = false;
+        }
+        renderLogitTable();
+      });
+    });
+  }
+
+  function renderModelCompareChart() {
+    var md = DATA.modeling;
+    var ch = getChart("chartModelCompare");
+    if (!ch) return;
+    var logi = md.comparison.find(function (m) { return m.key === "logistic"; }) || {};
+    var tree = md.comparison.find(function (m) { return m.key === "tree"; }) || {};
+
+    var categories, logiVals, treeVals, yName, yFmt, isPct;
+    if (state.modelMetricGroup === "sparse") {
+      categories = ["验证 PR-AUC", "测试 PR-AUC", "测试 Precision@10%"];
+      logiVals = [logi.val_pr_auc, logi.test_pr_auc, logi.test_precision_at_10];
+      treeVals = [tree.val_pr_auc, tree.test_pr_auc, tree.test_precision_at_10];
+      yName = "指标值";
+      isPct = false;
+      yFmt = function (v) { return fmtNum(v, 3); };
+    } else {
+      categories = ["验证 ROC-AUC", "测试 ROC-AUC", "测试 Recall@10%"];
+      logiVals = [logi.val_roc_auc, logi.test_roc_auc, logi.test_recall_at_10];
+      treeVals = [tree.val_roc_auc, tree.test_roc_auc, tree.test_recall_at_10];
+      yName = "指标值";
+      isPct = true;
+      yFmt = function (v) { return fmtPct(v, 0); };
+    }
+
+    ch.setOption({
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        confine: true,
+        formatter: function (params) {
+          var lines = ["<strong>" + escHtml(params[0].name) + "</strong>"];
+          params.forEach(function (p) {
+            var valStr = p.name.indexOf("%") !== -1 ? fmtPct(p.value, 2) : fmtNum(p.value, 4);
+            lines.push(p.marker + escHtml(p.seriesName) + "：" + valStr);
+          });
+          return lines.join("<br/>");
+        }
+      },
+      legend: {
+        bottom: 6,
+        left: "center",
+        itemGap: 24,
+        textStyle: { color: COLORS.steel, fontSize: 12 }
+      },
+      grid: { top: 56, bottom: 70, left: 68, right: 56 },
+      xAxis: {
+        type: "category",
+        data: categories,
+        axisLine: { lineStyle: { color: COLORS.axisLine } },
+        axisTick: { show: false },
+        axisLabel: { color: COLORS.navy, fontSize: 11.5, interval: 0 }
+      },
+      yAxis: {
+        type: "value",
+        name: yName,
+        nameLocation: "end",
+        nameGap: 16,
+        min: isPct ? 0.5 : 0,
+        max: isPct ? 1.0 : 0.1,
+        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+        axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: yFmt },
+        splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+      },
+      series: [
+        {
+          name: "逻辑回归（主选）",
+          type: "bar",
+          barWidth: 30,
+          barGap: "24%",
+          itemStyle: { color: COLORS.primary, borderRadius: [4, 4, 0, 0] },
+          labelLayout: { hideOverlap: true },
+          label: {
+            show: true,
+            position: "top",
+            distance: 5,
+            color: COLORS.primaryDark,
+            fontSize: 11,
+            fontWeight: 600,
+            formatter: function (p) {
+              return p.name.indexOf("%") !== -1 ? fmtPct(p.value, 2) : fmtNum(p.value, 4);
+            }
+          },
+          data: logiVals
+        },
+        {
+          name: "LightGBM（备选）",
+          type: "bar",
+          barWidth: 30,
+          itemStyle: { color: COLORS.emerald, borderRadius: [4, 4, 0, 0] },
+          labelLayout: { hideOverlap: true },
+          label: {
+            show: true,
+            position: "top",
+            distance: 5,
+            color: COLORS.emerald,
+            fontSize: 11,
+            fontWeight: 600,
+            formatter: function (p) {
+              return p.name.indexOf("%") !== -1 ? fmtPct(p.value, 2) : fmtNum(p.value, 4);
+            }
+          },
+          data: treeVals
+        }
+      ]
+    }, true);
+  }
+
+  function renderStabilityChart() {
+    var md = DATA.modeling;
+    var ch = getChart("chartStability");
+    if (!ch) return;
+    var metric = state.stabilityMetric;
+    var metricLabel = metric === "pr_auc" ? "PR-AUC" : "ROC-AUC";
+    var logiSegs = md.stability.logistic || [];
+    var treeSegs = md.stability.tree || [];
+    var windows = logiSegs.map(function (s) { return s.window; });
+
+    ch.setOption({
+      tooltip: {
+        trigger: "axis",
+        confine: true,
+        formatter: function (params) {
+          var idx = params[0].dataIndex;
+          var seg = logiSegs[idx] || {};
+          var lines = [
+            "<strong>测试窗：" + escHtml(params[0].axisValue) + "</strong>",
+            "快照数：" + fmtInt(seg.n) + " · 正例率：" + fmtPct(seg.positive_rate, 3)
+          ];
+          params.forEach(function (p) {
+            lines.push(p.marker + escHtml(p.seriesName) + " " + metricLabel + "：" + fmtNum(p.value, 4));
+          });
+          return lines.join("<br/>");
+        }
+      },
+      legend: {
+        bottom: 6,
+        left: "center",
+        itemGap: 24,
+        textStyle: { color: COLORS.steel, fontSize: 12 }
+      },
+      grid: { top: 56, bottom: 70, left: 68, right: 56 },
+      xAxis: {
+        type: "category",
+        data: windows,
+        axisLine: { lineStyle: { color: COLORS.axisLine } },
+        axisLabel: { color: COLORS.navy, fontSize: 12 }
+      },
+      yAxis: {
+        type: "value",
+        name: metricLabel,
+        nameLocation: "end",
+        nameGap: 16,
+        scale: true,
+        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+        axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtNum(v, 3); } },
+        splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+      },
+      series: [
+        {
+          name: "逻辑回归（主选）",
+          type: "line",
+          symbolSize: 8,
+          lineStyle: { width: 2.5, color: COLORS.primary },
+          itemStyle: { color: COLORS.primary },
+          labelLayout: { hideOverlap: true },
+          label: {
+            show: true,
+            position: "top",
+            distance: 6,
+            fontSize: 11,
+            color: COLORS.primaryDark,
+            formatter: function (p) { return fmtNum(p.value, 4); }
+          },
+          data: logiSegs.map(function (s) { return s[metric]; })
+        },
+        {
+          name: "LightGBM（备选）",
+          type: "line",
+          symbolSize: 8,
+          lineStyle: { width: 2.2, type: "dashed", color: COLORS.amber },
+          itemStyle: { color: COLORS.amber },
+          labelLayout: { hideOverlap: true },
+          data: treeSegs.map(function (s) { return s[metric]; })
+        }
+      ]
+    }, true);
+  }
+
+  function renderImportanceChart() {
+    var md = DATA.modeling;
+    var ch = getChart("chartImportance");
+    if (!ch) return;
+    var exp = state.impMode === "primary" ? md.importance_primary : md.importance_lgbm;
+    document.getElementById("impCardTitle").textContent =
+      (state.impMode === "primary" ? "逻辑回归" : "LightGBM") + "特征重要性 Top-12";
+    document.getElementById("impCardSub").textContent = "口径：" + exp.method;
+
+    var items = exp.items.slice().reverse();
+    ch.setOption({
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        confine: true,
+        formatter: function (params) {
+          var p = params[0];
+          return "<strong>" + escHtml(p.name) + "</strong><br/>重要性占比：" + fmtPct(p.value, 2);
+        }
+      },
+      grid: { top: 52, bottom: 64, left: 174, right: 64 },
+      xAxis: {
+        type: "value",
+        name: "重要性占比",
+        nameLocation: "middle",
+        nameGap: 32,
+        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+        axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 0); } },
+        splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+      },
+      yAxis: {
+        type: "category",
+        data: items.map(function (r) { return r.label; }),
+        axisLine: { lineStyle: { color: COLORS.axisLine } },
+        axisTick: { show: false },
+        axisLabel: { color: COLORS.navy, fontSize: 11.5 }
+      },
+      series: [{
+        name: "重要性占比",
+        type: "bar",
+        barWidth: 15,
+        labelLayout: { hideOverlap: true },
+        label: {
+          show: true,
+          position: "right",
+          distance: 6,
+          color: COLORS.steel,
+          fontSize: 11,
+          formatter: function (p) { return fmtPct(p.value, 1); }
+        },
+        data: items.map(function (r, idx) {
+          var ratio = (idx + 1) / Math.max(items.length, 1);
+          var barCol = state.impMode === "primary"
+            ? (ratio > 0.7 ? COLORS.primaryDark : (ratio > 0.35 ? COLORS.primary : COLORS.skySoft))
+            : (ratio > 0.7 ? COLORS.emerald : (ratio > 0.35 ? COLORS.emeraldLight : "#6EE7B7"));
+          return { value: r.importance, itemStyle: { color: barCol, borderRadius: [0, 4, 4, 0] } };
+        })
+      }]
+    }, true);
+  }
+
+  function renderModelingCharts() {
+    renderModelCompareChart();
+    renderStabilityChart();
+    renderImportanceChart();
+
+    var md = DATA.modeling;
+    var chCal = getChart("chartCalibration");
+    if (chCal) {
+      var logiPts = (md.calibration.logistic || []).map(function (p) { return [p.pred, p.actual]; });
+      var treePts = (md.calibration.tree || []).map(function (p) { return [p.pred, p.actual]; });
+      var maxVal = 0.032;
+      logiPts.concat(treePts).forEach(function (pt) {
+        maxVal = Math.max(maxVal, pt[0], pt[1]);
+      });
+      var axisMax = Math.ceil(maxVal * 1000) / 1000 + 0.002;
+
+      chCal.setOption({
+        tooltip: {
+          trigger: "item",
+          confine: true,
+          formatter: function (p) {
+            if (p.seriesName === "理想校准线") return "理想校准：预测概率 = 实际购买率";
+            return "<strong>" + escHtml(p.seriesName) + "</strong><br/>"
+              + "分箱平均预测概率：" + fmtPct(p.value[0], 3) + "<br/>"
+              + "分箱实际购买率：" + fmtPct(p.value[1], 3);
+          }
+        },
+        legend: {
+          bottom: 6,
+          left: "center",
+          itemGap: 18,
+          textStyle: { color: COLORS.steel, fontSize: 12 }
+        },
+        grid: { top: 56, bottom: 82, left: 68, right: 56 },
+        xAxis: {
+          type: "value",
+          name: "平均预测概率",
+          nameLocation: "middle",
+          nameGap: 28,
+          min: 0,
+          max: axisMax,
+          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 1); } },
+          splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+        },
+        yAxis: {
+          type: "value",
+          name: "实际购买率",
+          nameLocation: "end",
+          nameGap: 16,
+          min: 0,
+          max: axisMax,
+          nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+          axisLabel: { color: COLORS.steel, fontSize: 11.5, formatter: function (v) { return fmtPct(v, 1); } },
+          splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+        },
+        series: [
+          {
+            name: "理想校准线",
+            type: "line",
+            symbol: "none",
+            lineStyle: { type: "dashed", color: "#94A3B8", width: 1.5 },
+            labelLayout: { hideOverlap: true },
+            data: [[0, 0], [axisMax, axisMax]]
+          },
+          {
+            name: "逻辑回归（主选）",
+            type: "line",
+            symbolSize: 7,
+            lineStyle: { width: 2.4, color: COLORS.primary },
+            itemStyle: { color: COLORS.primary },
+            labelLayout: { hideOverlap: true },
+            data: logiPts
+          },
+          {
+            name: "LightGBM（备选）",
+            type: "line",
+            symbolSize: 7,
+            lineStyle: { width: 2.2, type: "dotted", color: COLORS.amber },
+            itemStyle: { color: COLORS.amber },
+            labelLayout: { hideOverlap: true },
+            data: treePts
+          }
+        ]
+      }, true);
+    }
+  }
+
+  /* ==================== VIEW 4: OPERATIONS ==================== */
+  function populateOperationsDom() {
+    var ops = DATA.operations;
+    var ab = ops.ab_plan;
+    var dq = ops.data_quality;
+
+    var pMap = {};
+    ops.priority_summary.forEach(function (p) { pMap[p.priority] = p; });
+    var top10Band = ops.propensity_bands[0] || { count: 0, share: 0 };
+
+    var opsCards = [
+      { label: "优先触达客户", val: fmtInt(pMap["优先触达"].count) + " 人", note: "占 " + fmtPct(pMap["优先触达"].share, 1) + " · 均值倾向 " + fmtPct(pMap["优先触达"].mean_prob, 2), cls: "accent-crimson", vcls: "crimson" },
+      { label: "持续观察客户", val: fmtInt(pMap["持续观察"].count) + " 人", note: "占 " + fmtPct(pMap["持续观察"].share, 1) + " · 均值倾向 " + fmtPct(pMap["持续观察"].mean_prob, 2), cls: "accent-amber", vcls: "amber" },
+      { label: "低频培育客户", val: fmtInt(pMap["低频培育"].count) + " 人", note: "占 " + fmtPct(pMap["低频培育"].share, 1) + " · 均值倾向 " + fmtPct(pMap["低频培育"].mean_prob, 2), cls: "accent-sky", vcls: "primary" },
+      { label: "前 10% 倾向分位带", val: fmtInt(top10Band.count) + " 人", note: "总待运营客群 " + fmtInt(ops.total_customers) + " 人", cls: "accent-emerald", vcls: "emerald" }
+    ];
+    document.getElementById("opsKpis").innerHTML = opsCards.map(function (c) {
+      return "<div class='kpi-card " + c.cls + "'>"
+        + "<div class='kpi-label'>" + escHtml(c.label) + "</div>"
+        + "<div class='kpi-value " + c.vcls + "'>" + escHtml(c.val) + "</div>"
+        + "<div class='kpi-note'>" + escHtml(c.note) + "</div>"
+        + "</div>";
+    }).join("");
+
+    document.getElementById("crosstabSub").textContent =
+      "全量 " + fmtInt(ops.total_customers) + " 位待运营客户在 7 类 RFM 分层与 3 级触达优先级上的交叉分布";
+
+    var ctHead = "<thead><tr>"
+      + "<th>RFM 分层</th><th class='num'>总人数</th><th class='num'>优先触达</th>"
+      + "<th class='num'>均值倾向</th><th>主推运营动作</th>"
+      + "</tr></thead>";
+    var ctBody = "<tbody>" + ops.crosstab.map(function (r) {
+      return "<tr>"
+        + "<td><strong>" + escHtml(r.segment) + "</strong></td>"
+        + "<td class='num'>" + fmtInt(r.total) + "</td>"
+        + "<td class='num' style='color:" + (r["优先触达"] > 0 ? COLORS.crimson : COLORS.slate) + ";font-weight:600;'>" + fmtInt(r["优先触达"]) + "</td>"
+        + "<td class='num'>" + fmtPct(r.mean_prob, 2) + "</td>"
+        + "<td>" + escHtml(r.primary_action) + "</td>"
+        + "</tr>";
+    }).join("") + "</tbody>";
+    document.getElementById("tableCrosstab").innerHTML = ctHead + ctBody;
+
+    // A/B Plan Card
+    document.getElementById("abSub").textContent =
+      "基于 " + ab.baseline_source + " 估算，双侧 α = " + ab.alpha + "，统计功效 " + fmtPct(ab.power, 0);
+
+    var abCards = [
+      { label: "每组估算样本量", val: fmtInt(ab.per_arm_sample_size) + " 人", note: "1:1 随机入组，单一客户不重复", cls: "accent-primary", vcls: "primary" },
+      { label: "总需样本量", val: fmtInt(ab.total_sample_size) + " 人", note: "观察窗口：入组后 " + ab.prediction_days + " 天", cls: "accent-navy", vcls: "" },
+      { label: "历史基准购买率", val: fmtPct(ab.baseline_rate, 3), note: "处理组假设 " + fmtPct(ab.treatment_rate_assumption, 3), cls: "accent-emerald", vcls: "emerald" },
+      { label: "组级相对 MDE", val: fmtPct(ab.minimum_detectable_relative_lift, 0), note: "绝对提升 +" + fmtPct(ab.minimum_detectable_absolute_lift, 3), cls: "accent-amber", vcls: "amber" }
+    ];
+    document.getElementById("abKpis").innerHTML = abCards.map(function (c) {
+      return "<div class='kpi-card " + c.cls + "'>"
+        + "<div class='kpi-label'>" + escHtml(c.label) + "</div>"
+        + "<div class='kpi-value " + c.vcls + "'>" + escHtml(c.val) + "</div>"
+        + "<div class='kpi-note'>" + escHtml(c.note) + "</div>"
+        + "</div>";
+    }).join("");
+
+    var guardHtml = (ab.guardrail_metrics || []).map(function (g) {
+      return "<span class='badge badge-slate'>" + escHtml(g) + "</span>";
+    }).join("");
+    document.getElementById("abSpecs").innerHTML = ""
+      + "<div class='ab-spec'><strong>实验组策略（Treatment）</strong>" + escHtml(ab.treatment) + "</div>"
+      + "<div class='ab-spec'><strong>对照组策略（Control）</strong>" + escHtml(ab.control) + "</div>"
+      + "<div class='ab-spec'><strong>主指标与随机单位</strong>" + escHtml(ab.primary_metric) + "；" + escHtml(ab.randomization_unit) + "</div>"
+      + "<div class='ab-spec'><strong>停表规则与护栏指标</strong>" + escHtml(ab.stop_rule) + "<div class='guardrail-list'>" + guardHtml + "</div></div>";
+    document.getElementById("abWarn").innerHTML = "<strong>口径与上线前复核提示：</strong>" + escHtml(ab.sample_size_limitation);
+
+    // Data Quality Audit
+    document.getElementById("dqSub").textContent =
+      "来源：" + dq.source + " · " + dq.sampling_method + "（模数 " + dq.sampling_modulus + "，原始总行 " + fmtInt(dq.input_rows) + "）";
+
+    var dqCards = [
+      { label: "原始全量日志", val: fmtInt(dq.input_rows), note: "固定哈希模数 " + dq.sampling_modulus + " 保留完整用户轨迹", cls: "accent-navy", vcls: "" },
+      { label: "抽样清洗前后行数", val: fmtInt(dq.before_rows) + " → " + fmtInt(dq.after_rows), note: "观测期 " + dq.start + " ~ " + dq.end, cls: "", vcls: "primary" },
+      { label: "完全重复行剔除", val: fmtInt(dq.duplicate_rows_removed), note: "清洗前重复占比 " + fmtPct(dq.duplicate_rate_before, 2) + "，清洗后为 0", cls: "accent-amber", vcls: "amber" },
+      { label: "覆盖用户 / 商品", val: fmtInt(dq.users) + " / " + fmtInt(dq.items), note: "未知事件 " + dq.unknown_event_rows + " · 时间异常 " + (dq.missing_timestamp_rows + dq.timestamp_anomaly_rows), cls: "accent-emerald", vcls: "emerald" }
+    ];
+    document.getElementById("dqKpis").innerHTML = dqCards.map(function (c) {
+      return "<div class='kpi-card " + c.cls + "'>"
+        + "<div class='kpi-label'>" + escHtml(c.label) + "</div>"
+        + "<div class='kpi-value " + c.vcls + "' style='font-size:18px;'>" + escHtml(c.val) + "</div>"
+        + "<div class='kpi-note'>" + escHtml(c.note) + "</div>"
+        + "</div>";
+    }).join("");
+
+    var evHead = "<thead><tr><th>行为类型</th><th class='num'>清洗前行数</th><th class='num'>清洗后行数</th><th class='num'>去重剔除</th><th class='num'>剔除率</th></tr></thead>";
+    var evBody = "<tbody>" + dq.event_audit.map(function (e) {
+      return "<tr>"
+        + "<td><strong>" + escHtml(e.label) + "</strong></td>"
+        + "<td class='num'>" + fmtInt(e.before) + "</td>"
+        + "<td class='num'>" + fmtInt(e.after) + "</td>"
+        + "<td class='num'>" + fmtInt(e.removed) + "</td>"
+        + "<td class='num'>" + fmtPct(e.removed_rate, 2) + "</td>"
+        + "</tr>";
+    }).join("") + "</tbody>";
+    document.getElementById("tableDqEvents").innerHTML = evHead + evBody;
+
+    var fieldNotes = {
+      user_id: "主键完整无缺失",
+      timestamp: "UTC 时间戳无缺失/异常",
+      event_type: "标准化 5 类事件无未知值",
+      event_type_raw: "原始事件字段完整",
+      item_id: "浏览/搜索页无单品 ID 属业务正常现象",
+      session_id: "源日志未提供会话字段，已用 24h 间隔重构"
+    };
+    var msHead = "<thead><tr><th>审计字段</th><th class='num'>清洗后缺失率</th><th>审计说明</th></tr></thead>";
+    var msBody = "<tbody>" + dq.missing_audit.map(function (m) {
+      var badge = m.missing_rate === 0
+        ? "<span class='badge badge-emerald'>0.00%</span>"
+        : "<span class='badge badge-amber'>" + fmtPct(m.missing_rate, 2) + "</span>";
+      return "<tr>"
+        + "<td><code>" + escHtml(m.field) + "</code></td>"
+        + "<td class='num'>" + badge + "</td>"
+        + "<td>" + escHtml(fieldNotes[m.field] || "—") + "</td>"
+        + "</tr>";
+    }).join("") + "</tbody>";
+    document.getElementById("tableDqMissing").innerHTML = msHead + msBody;
+  }
+
+  function renderCrosstabChart() {
+    var ops = DATA.operations;
+    var ch = getChart("chartCrosstab");
+    if (!ch) return;
+    var rows = ops.crosstab.slice().reverse();
+    var isShare = state.crosstabMode === "share";
+
+    ch.setOption({
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        confine: true,
+        formatter: function (params) {
+          var raw = rows[params[0].dataIndex];
+          var lines = [
+            "<strong>" + escHtml(raw.segment) + "</strong>（共 " + fmtInt(raw.total) + " 人）"
+          ];
+          ["优先触达", "持续观察", "低频培育"].forEach(function (prio) {
+            lines.push(prio + "：" + fmtInt(raw[prio]) + " 人（" + fmtPct(raw[prio + "_share"], 1) + "）");
+          });
+          lines.push("7 日平均购买倾向：" + fmtPct(raw.mean_prob, 2));
+          return lines.join("<br/>");
+        }
+      },
+      legend: {
+        bottom: 6,
+        left: "center",
+        itemGap: 20,
+        textStyle: { color: COLORS.steel, fontSize: 12 }
+      },
+      grid: { top: 52, bottom: 82, left: 136, right: 64 },
+      xAxis: {
+        type: "value",
+        name: isShare ? "分层内占比" : "客户人数",
+        nameLocation: "middle",
+        nameGap: 28,
+        max: isShare ? 1 : null,
+        nameTextStyle: { color: COLORS.steel, fontSize: 12 },
+        axisLabel: {
+          color: COLORS.steel,
+          fontSize: 11.5,
+          formatter: function (v) { return isShare ? fmtPct(v, 0) : fmtCompact(v); }
+        },
+        splitLine: { lineStyle: { color: COLORS.gridLine, type: "dashed" } }
+      },
+      yAxis: {
+        type: "category",
+        data: rows.map(function (r) { return r.segment; }),
+        axisLine: { lineStyle: { color: COLORS.axisLine } },
+        axisTick: { show: false },
+        axisLabel: { color: COLORS.navy, fontSize: 12 }
+      },
+      series: [
+        {
+          name: "优先触达",
+          type: "bar",
+          stack: "prio",
+          barWidth: 20,
+          itemStyle: { color: COLORS.crimson },
+          labelLayout: { hideOverlap: true },
+          data: rows.map(function (r) { return isShare ? r["优先触达_share"] : r["优先触达"]; })
+        },
+        {
+          name: "持续观察",
+          type: "bar",
+          stack: "prio",
+          barWidth: 20,
+          itemStyle: { color: COLORS.amberLight },
+          labelLayout: { hideOverlap: true },
+          data: rows.map(function (r) { return isShare ? r["持续观察_share"] : r["持续观察"]; })
+        },
+        {
+          name: "低频培育",
+          type: "bar",
+          stack: "prio",
+          barWidth: 20,
+          itemStyle: { color: COLORS.skySoft, borderRadius: [0, 4, 4, 0] },
+          labelLayout: { hideOverlap: true },
+          data: rows.map(function (r) { return isShare ? r["低频培育_share"] : r["低频培育"]; })
+        }
+      ]
+    }, true);
+  }
+
+  /* ==================== VIEW SWITCHING & EVENTS ==================== */
+  function renderViewCharts(viewId) {
+    if (!echartsReady) return;
+    if (viewId === "overview") renderOverviewCharts();
+    else if (viewId === "behavior") renderBehaviorCharts();
+    else if (viewId === "modeling") renderModelingCharts();
+    else if (viewId === "operations") renderCrosstabChart();
+    renderedViews[viewId] = true;
+  }
+
+  function switchView(viewId) {
+    activeView = viewId;
+    document.querySelectorAll(".view-section").forEach(function (sec) {
+      sec.classList.toggle("active", sec.id === "view-" + viewId);
+    });
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-view") === viewId);
+    });
+    closeMobileSidebar();
+    if (!renderedViews[viewId]) {
+      renderViewCharts(viewId);
+    }
+    requestAnimationFrame(resizeActiveCharts);
+  }
+
+  function closeMobileSidebar() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebarBackdrop").classList.remove("show");
+  }
+
+  function bindEvents() {
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        switchView(btn.getAttribute("data-view"));
+      });
+    });
+
+    document.getElementById("mobileMenuBtn").addEventListener("click", function () {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("sidebarBackdrop").classList.toggle("show");
+    });
+    document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+
+    // Trend toggle
+    document.querySelectorAll("#trendModeGroup .seg-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#trendModeGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        state.trendMode = btn.getAttribute("data-mode");
+        renderTrendChart();
+      });
+    });
+
+    // Path exclude-same checkbox
+    document.getElementById("chkExcludeSame").addEventListener("change", function (e) {
+      state.excludeSamePath = e.target.checked;
+      renderPathsChart();
+    });
+
+    // Model compare metric group
+    document.querySelectorAll("#modelMetricGroup .seg-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#modelMetricGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        state.modelMetricGroup = btn.getAttribute("data-group");
+        renderModelCompareChart();
+      });
+    });
+
+    // Stability metric toggle
+    document.querySelectorAll("#stabilityMetricGroup .seg-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#stabilityMetricGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        state.stabilityMetric = btn.getAttribute("data-metric");
+        renderStabilityChart();
+      });
+    });
+
+    // Feature importance model toggle
+    document.querySelectorAll("#impModelGroup .seg-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#impModelGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        state.impMode = btn.getAttribute("data-imp");
+        renderImportanceChart();
+      });
+    });
+
+    // Logit table search & filter
+    document.getElementById("logitSearch").addEventListener("input", function (e) {
+      state.logitSearch = e.target.value;
+      renderLogitTable();
+    });
+    document.querySelectorAll("#logitFilterGroup .seg-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#logitFilterGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        state.logitFilter = btn.getAttribute("data-filter");
+        renderLogitTable();
+      });
+    });
+
+    // Crosstab count vs share
+    document.querySelectorAll("#crosstabModeGroup .seg-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#crosstabModeGroup .seg-btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        state.crosstabMode = btn.getAttribute("data-mode");
+        renderCrosstabChart();
+      });
+    });
+
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resizeActiveCharts, 120);
+    });
+  }
+
+  /* ==================== 3-TIER ECHARTS CDN FALLBACK ==================== */
+  function loadECharts(onSuccess, onFail) {
+    if (window.echarts) {
+      onSuccess();
+      return;
+    }
+    var urls = [
+      "https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js",
+      "https://unpkg.com/echarts@5.5.1/dist/echarts.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"
+    ];
+    var idx = 0;
+    function tryNext() {
+      if (idx >= urls.length) {
+        onFail();
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = urls[idx++];
+      s.async = true;
+      s.onload = function () {
+        if (window.echarts) onSuccess();
+        else tryNext();
+      };
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    }
+    tryNext();
+  }
+
+  // Bootstrap DOM immediately (KPIs & tables work even before ECharts loads)
+  initChrome();
+  populateOverviewDom();
+  populateBehaviorDom();
+  populateModelingDom();
+  populateOperationsDom();
+  bindEvents();
+
+  loadECharts(
+    function () {
+      echartsReady = true;
+      renderViewCharts(activeView);
+    },
+    function () {
+      document.getElementById("cdnBanner").style.display = "block";
+    }
+  );
+})();
+</script>
+</body>
+</html>
