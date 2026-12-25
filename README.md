@@ -2,7 +2,7 @@
 
 运营触达预算有限，单靠历史购买记录很难判断哪些用户在近期真正有下单倾向。本项目基于 Synerise RecSys 2025 零售行为日志，完成从字段对齐、去重与质量审计、漏斗及留存统计，到训练期卡方检验、聚类稳健 Logit、商品属性特征工程、模型选型、脱敏名单导出与 A/B 样本量估算的离线分析流程。
 
-展示层提供 4 页 Streamlit + Altair 看板与零后端 Apache ECharts 静态交互门户（[在线访问](https://hajimider.github.io/user-conversion-growth-system/)，源码 [`portal/index.html`](portal/index.html)，由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译），均直读汇总产物即可预览。关系型分析 SQL 引擎采用 PostgreSQL（`psycopg2` + `COPY FROM STDIN` 百万级批量导入，CI 通过 `postgres:16-alpine` service 容器核对口径）；数仓与工程侧已配套通过本地 Docker Hive/Spark Beeline 实跑验证的 **Hive SQL 分桶分区迁移包（4/4 PASS）** 与 **Linux 定时批处理脚本**（均属离线验证，未接入线上生产调度）。
+对外展示层采用零后端 Apache ECharts 静态交互门户（[在线访问](https://hajimider.github.io/user-conversion-growth-system/)，源码 [`portal/index.html`](portal/index.html)，由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译），直读离线汇总产物即可预览。关系型分析 SQL 引擎采用 PostgreSQL（`psycopg2` + `COPY FROM STDIN` 百万级批量导入，CI 通过 `postgres:16-alpine` service 容器核对口径）；数仓与工程侧已配套通过本地 Docker Hive/Spark Beeline 实跑验证的 **Hive SQL 分桶分区迁移包（4/4 PASS）** 与 **Linux 定时批处理脚本**（均属离线验证，未接入线上生产调度）。
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Pandas](https://img.shields.io/badge/Data-Pandas%20%7C%20PyArrow-150458?logo=pandas&logoColor=white)](requirements.txt)
@@ -10,9 +10,7 @@
 [![Linux](https://img.shields.io/badge/Linux-批处理调度-334155?logo=linux&logoColor=white)](scripts/run_batch_pipeline.sh)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%20psycopg2-336791?logo=postgresql&logoColor=white)](sql/recsys_analysis.sql)
 [![Models](https://img.shields.io/badge/Models-Logistic%20%7C%20LightGBM-4F46E5)](requirements.txt)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://user-conversion-growth-system.streamlit.app/)
 [![Live Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-222222?logo=githubpages&logoColor=white)](https://hajimider.github.io/user-conversion-growth-system/)
-[![App](https://img.shields.io/badge/App-Streamlit%20%7C%20Altair-2563EB?logo=streamlit&logoColor=white)](dashboard.py)
 [![Tests](https://img.shields.io/badge/Pytest-42%20passed-2EA043?logo=pytest&logoColor=white)](tests/test_core.py)
 
 ## 角色视角导读（数挖主力 vs 数分切片）
@@ -46,11 +44,11 @@
 
 > 这批数字全部来自 2022 年历史日志的离线评估。`Precision@10%`、`Recall@10%`、`Lift@10%` 只能说明排序有没有把潜在买家往前排，推不出“发券就能多卖多少”；真要验证触达增量，得按 [docs/ab_test_plan.md](docs/ab_test_plan.md) 跑线上对照实验。
 
-## 静态门户与看板界面
+## 静态门户界面
 
 ![用户转化预测与智能运营决策系统静态交互门户总览（Apache ECharts）：核心指标、顺序转化漏斗与 RFM 分层分布](docs/images/portal_overview.png)
 
-静态交互门户（[`portal/index.html`](portal/index.html)）基于 Apache ECharts 构建，直读离线汇总产物，分为项目总览与漏斗、行为趋势与留存、建模评估与统计解释、运营分层与 A/B 规划 4 个视图；在线 4 页 Streamlit 应用保留在顶部 `Live Demo` 徽章链接。其余 3 个视图如下：
+对外静态交互门户（[在线访问](https://hajimider.github.io/user-conversion-growth-system/)，源码 [`portal/index.html`](portal/index.html)）基于 Apache ECharts 构建，直读离线汇总产物，分为项目总览与漏斗、行为趋势与留存、建模评估与统计解释、运营分层与 A/B 规划 4 个视图。其余 3 个视图如下：
 
 <table width="100%">
   <tr>
@@ -81,7 +79,7 @@
 | SQL 与统计 | PostgreSQL（`psycopg2` + `COPY FROM STDIN`、临时视图与 `FILTER (WHERE ...)` CTE）、SciPy 卡方检验、Newcombe 95% 区间、Cramér's V、`statsmodels.Logit`（客户级聚类稳健标准误与 VIF） |
 | 特征工程 | 30 天与近 7 天计数、活跃天数、去重商品/类目数、价格分位桶统计（缺失保留 NaN）、距上次交互天数、转化比率、RFM 代理与 KMeans |
 | 模型与解释 | scikit-learn LogisticRegression（`log1p` + 训练集条件中位数插补）、LightGBM（原生缺失路由 + 训练集末段早停隔离）、校准曲线与精确截点分窗稳定性 |
-| 看板与 AI | Streamlit（`>=1.51`）+ Altair 4 页看板、`st.column_config` 与 `st.segmented_control`、数据质量/A/B 卡片、脱敏策略 CSV 下载、双前缀 `.env` AI 接入（标准库 `urllib`）与本地摘要回退 |
+| 门户与 AI | Apache ECharts 零后端静态交互门户（GitHub Pages 部署，由 `scripts/build_portal.py` 编译，直读离线汇总产物，含 4 个交互视图、数据质量/A/B 卡片与聚合汇总表）；可选双前缀 `.env` AI 解读模块（标准库 `urllib`）与本地摘要回退 |
 | 工程检查 | `pyproject.toml`、`config.yaml`、`run.py` CLI 与 `logging`、Ruff、Pytest、GitHub Actions CI（`postgres:16-alpine` service 容器） |
 
 ## 流程架构
@@ -102,7 +100,7 @@ flowchart LR
     E --> L["RFM 分层与二维触达矩阵"]
     K --> L
     I --> M["ab_test_plan.json"]
-    D --> N["Streamlit + Altair 4 页看板"]
+    D --> N["Apache ECharts 静态门户"]
     L --> N
     J --> N
     M --> N
@@ -263,7 +261,7 @@ D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完�
 | 其他行为待转化 | 13 | 0 | 1 | 12 |
 | 合计 | 44,964 | 3,806 | 18,247 | 22,911 |
 
-第 4 页支持按分层、优先级和脱敏编号筛选。页面表格预览前 50 人（标题报真实命中总数），并已完整展示 `购买倾向分位带`（`propensity_band`）、`建议动作`（`recommended_action`）与 `频控提示`（`frequency_cap_note`）；CSV 下载（`anonymized_contact_list.csv`）同样包含以上全部策略列与全量筛选结果。单客画像里的“同分层均值”始终用全量客户算，避免被前 50 人预览表拉偏；页面下方直接展示 `ab_test_plan.json` 线上 A/B 实验样本量规划卡片。
+静态门户「运营分层与 A/B 规划」视图（[在线访问](https://hajimider.github.io/user-conversion-growth-system/)）展示 44,964 位待运营客户的触达优先级概览、优先级与 RFM 交叉分布及聚合汇总表（无明文用户标识），以及 `ab_test_plan.json` 线上 A/B 实验样本量规划卡片。`reports/latest/customers.parquet` 保留全量脱敏打分结果，包含 `购买倾向分位带`（`propensity_band`）、`建议动作`（`recommended_action`）与 `频控提示`（`frequency_cap_note`）策略列。
 
 ## 运行与复现
 
@@ -273,20 +271,19 @@ D7 留存的右删失处理放在 `src/growth.py:_retention_7d` 落盘前做完�
 python -m pip install -r requirements.txt
 ```
 
-看板依赖 `streamlit>=1.51,<2`（用到 `st.segmented_control`、`st.space` 与 `st.column_config` 等新组件能力），统计检验显式声明 `scipy>=1.10,<2`；已清理未使用的 `requests` 依赖，并同步写在 `requirements.txt` 与 `pyproject.toml`。
+统计检验显式声明 `scipy>=1.10,<2`；已清理未使用的 `requests` 依赖，全部依赖同步维护在 `requirements.txt` 与 `pyproject.toml`。
 
-### 跑主流程和看板
+### 跑主流程与构建静态门户
 
-运行前先准备 PostgreSQL 实例，把 [`.env.example`](.env.example) 复制为 `.env` 并填写 `DATABASE_URL`（也可直接通过环境变量传入，格式见 `.env.example`）；流程通过 `psycopg2` 与 `COPY FROM STDIN` 导入事件后执行 `sql/recsys_analysis.sql`。
+仅预览结果可直接访问 [GitHub Pages 在线门户](https://hajimider.github.io/user-conversion-growth-system/)，或执行 `python scripts/build_portal.py` 编译并在浏览器打开 [`portal/index.html`](portal/index.html)。
 
-把官方数据集解压到 `data/raw/recsys_2025/` 后执行：
+完整复现需先准备 PostgreSQL 实例，把 [`.env.example`](.env.example) 复制为 `.env` 并填写 `DATABASE_URL`（也可直接通过环境变量传入，格式见 `.env.example`）；流程通过 `psycopg2` 与 `COPY FROM STDIN` 导入事件后执行 `sql/recsys_analysis.sql`。把官方数据集解压到 `data/raw/recsys_2025/` 后执行：
 
 ```bash
 python run.py --config config.yaml
 # 需要改抽样比例时：python run.py --sample-modulus 128
-python -m streamlit run dashboard.py
 
-# 或直接编译零后端 Apache ECharts 静态交互门户（浏览器打开 portal/index.html）
+# 编译零后端 Apache ECharts 静态交互门户（输出 portal/index.html）
 python scripts/build_portal.py
 ```
 
@@ -294,7 +291,7 @@ python scripts/build_portal.py
 
 ### 可选 AI 解读
 
-把 [`.env.example`](.env.example) 复制成 `.env`，填好 `AI_API_KEY`、`AI_BASE_URL`、`AI_MODEL` 并把 `AI_ENABLED` 设成 `true`（也兼容 `OPENAI_*`，默认关掉思维链参数以适配 Qwen/DashScope）。没配或调用失败会自动退回本地摘要，看板里点预设题只填进输入框，确认后再调模型。
+把 [`.env.example`](.env.example) 复制成 `.env`，填好 `AI_API_KEY`、`AI_BASE_URL`、`AI_MODEL` 并把 `AI_ENABLED` 设成 `true`（也兼容 `OPENAI_*`，默认关掉思维链参数以适配 Qwen/DashScope）。没配或调用失败会自动退回本地摘要，预设问题只填入输入框，确认后再调用模型。
 
 ### Hive SQL 迁移包与 Linux 定时批处理
 
@@ -339,7 +336,8 @@ python -m pytest -q
 ├── pyproject.toml               # 项目元信息、Ruff 与 Pytest 配置
 ├── .github/workflows/ci.yml     # GitHub Actions CI（postgres:16-alpine + Ruff + Pytest）
 ├── run.py                       # CLI 入口（--config / --sample-modulus）
-├── dashboard.py                 # 4 页 Streamlit + Altair 看板
+├── portal/index.html            # Apache ECharts 静态交互门户（GitHub Pages 部署）
+├── dashboard.py                 # 本地兼容保留，供回归测试
 ├── src/
 │   ├── data/pipeline.py         # 事件契约、去重与质量报告
 │   ├── features/windows.py      # 20 维特征、训练滑窗与打分快照
@@ -353,11 +351,12 @@ python -m pytest -q
 │   ├── recsys_analysis.sql      # PostgreSQL 顺序漏斗、DAU 与活跃分层 SQL
 │   └── hive/                    # 生产级 Hive SQL 迁移包（DDL/漏斗/滑窗/RFM 脱敏）
 ├── scripts/
+│   ├── build_portal.py          # 静态交互门户编译脚本
 │   ├── download_recsys.py       # 数据下载脚本
 │   ├── run_batch_pipeline.sh    # Linux 批处理跑批脚本（支持 --dry-run）
 │   └── crontab.example          # 每日/每周定时调度示例
 ├── notebooks/                   # RecSys 2025 分析与 RFM Notebook
-├── docs/                        # 数据字典、A/B 方案与看板截图
+├── docs/                        # 数据字典、A/B 方案与门户截图
 ├── tests/
 │   ├── test_core.py             # 核心契约、PostgreSQL 与看板测试（34 项）
 │   ├── test_pipeline_and_models.py  # 缺失值、早停、完整周与 RFM 测试（4 项）
