@@ -11,6 +11,8 @@ artifacts/
 *.pkl
 *.parquet
 *.csv
+!outputs/outreach_strategy_comparison.csv
+!outputs/ops_campaign_target_list_sample.csv
 __pycache__/
 .pytest_cache/
 .pytest-tmp/
