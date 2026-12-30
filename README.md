@@ -1,6 +1,6 @@
 # 用户转化预测与智能运营决策系统
 
-> **个人专题研究｜公开电商用户行为日志｜离线转化排序、触达策略仿真与实验规划原型（静态排序≠因果增量，样本量为设计规划非实跑实验）**
+> 基于 Synerise RecSys 2025 公开行为日志的漏斗分析、防泄漏转化预测、触达成本测算与实验规划平台
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%20psycopg2-336791?logo=postgresql&logoColor=white)](sql/recsys_analysis.sql)
@@ -10,15 +10,15 @@
 [![Live Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-222222?logo=githubpages&logoColor=white)](https://hajimider.github.io/user-conversion-growth-system/)
 [![Pytest](https://img.shields.io/badge/Pytest-48%20tests-2EA043?logo=pytest&logoColor=white)](tests/test_outreach_sensitivity.py)
 
-## 一、业务痛点与 KPI 口径
+## 项目概览
 
-电商增长与 CRM 运营在触达预算、频控额度和渠道成本均受限的条件下，需要回答三个实际问题：固定配额内优先触达哪批用户、重复打扰与盲目扩量在何处开始亏损、以及启动线上因果实验需要多大的流量池与止损机制。本仓库名称沿用历史命名，实际定位为基于 Synerise RecSys Challenge 2025 公开零售事件日志（原始 `175,637,473` 条按 `1/128` 哈希抽样得 `1,186,904` 条清洗事件 / `146,255` 名用户）的**公开事件日志专题研究与运营触达策略原型**，不包含雇主/校企背书、真实营销触达回传或已上线的自动决策引擎。口径上严格区分**北极星业务指标**（7 日增量净毛利、ITT 实际触达增量转化率，均缺失且须由线上随机对照实验验证）与**离线技术代理指标**（Holdout 静态购买率 `0.4260%`、PR-AUC `0.0824`、Top-10% Lift `6.69x`、Wilson 95% 置信区间，仅反映历史观察相关性）。
+本项目面向电商增长与 CRM 运营中的三大核心问题——有限配额下的用户排序、多渠道扩量与频控边界、以及线上因果实验的流量与样本可行性——构建了一套端到端分析与决策平台。基于 Synerise RecSys Challenge 2025 公开零售事件日志（原始 `175,637,473` 条按 `1/128` 哈希抽样得 `1,186,904` 条清洗事件 / `146,255` 名用户），覆盖 PostgreSQL/Hive SQL 漏斗与留存分析、防泄漏 30 天观察窗 / 7 天预测窗转化排序、容量与渠道成本敏感性测算、A/B 样本池可行性评估及 Apache ECharts 静态交互门户。
 
-## 二、核心业务发现：策略对照、频控、样本缺口与亏损边界
+## 策略对比、频控核查与成本敏感性
 
 以下分析全部基于时间隔离留出测试集（`120,659` 条客户-周快照、`55,291` 名独立用户、`514` 个正样本；快照级基线 `0.4260%`，用户级去重基线 `0.2821%`），详细推导与完整矩阵见 [`reports/outreach_strategy_report.md`](reports/outreach_strategy_report.md) 与 [`docs/business_review_memo.md`](docs/business_review_memo.md)。
 
-### 2.1 固定 10% 容量四策略对照与扩容稀释
+### 固定 10% 容量四策略对照与扩容稀释
 
 在 10% 容量上限（`12,065` 条快照）下，两种排序模型均明显优于业务规则启发式与随机基线：
 
@@ -38,11 +38,11 @@
 | 20% | 24,131 | 14,045 | 1.6949% | 3.98x | 79.57% |
 | 30% | 36,197 | 23,237 | 1.2045% | 2.83x | 84.82% |
 
-### 2.2 跨周重复快照核查与频控必选依据
+### 跨周重复快照核查与频控必选依据
 
 10% 容量下，非随机策略存在 **`41.98%–48.38%`** 的跨周重复快照（业务规则 `48.38%` / 人均 `1.94` 次；Logistic `47.67%` / 人均 `1.91` 次，`12,065` 快照仅对应 `6,314` 名独立用户；LightGBM `41.98%` / 人均 `1.72` 次）。按用户去重（每用户保留最新切面）复核后，Logistic 在 10% 容量下用户级 Lift 仍稳在 **`7.12x`**（用户级购买率 `2.0076%`，用户-快照 Jaccard 重合度 `71.22%`，用户级目标包含率 `89.09%`）。这一结果说明排序本身稳健，但线上执行**必须强制启用用户级频控与冷却期**（如 7 天最多触达 1 次、购买即停），严禁直接以快照行数代表独立触达规模。
 
-### 2.3 A/B 实验样本池可行性缺口
+### A/B 实验样本池可行性缺口
 
 | 评估对象 | 独立用户数 | 占单组规划 (`385,191`) | 占双臂总规划 (`770,382`) | 可行性结论 |
 | --- | ---: | ---: | ---: | --- |
@@ -53,7 +53,7 @@
 
 当前 1/128 抽样池远不足以支撑 `770,382` 人规模的双臂实验（缺口超 71 万）。正式实跑必须切回全量未抽样生产流量，或结合多周滚动入组与 CUPED 方差缩减。
 
-### 2.4 负收益失效边界（离线参数化情景，非因果实测）
+### 负收益失效边界（离线参数化情景）
 
 在 `4` 策略 × `4` 容量 × `3` 渠道 × `3` 档单均毛利（`¥30` / `¥80` / `¥150`）× `3` 档假设相对因果提升（`+5%` / `+10%` / `+20%`）构成的 **`432` 个离线情景**中，共有 **`294 / 432`（`68.1%`）落入负收益亏损区间**（`sms_plus_coupon` 全网格 `0/144` 盈利，`sms_standard` 仅 `35/144` 盈利，`app_push_low_cost` `103/144` 盈利）。
 
@@ -65,17 +65,17 @@
 | `sms_standard` (`¥0.25`) | ¥724.00 / 6.8% | **-¥264.25** / 11.0% | -¥2,760.75 / 18.4% | -¥5,561.25 / 25.9% | 10% 即转亏，不宜盲目扩量 |
 | `sms_plus_coupon` (`¥1.50`) | -¥6,816.00 / 40.5% | -¥15,345.50 / 65.8% | -¥32,924.50 / 110.6% | -¥50,807.50 / 155.7% | 全容量亏损 |
 
-## 三、运营交付物与评审文档索引
+## 核心产出与分析报告
 
 | 交付物 | 说明 | 关键内容 |
 | --- | --- | --- |
-| [`docs/business_review_memo.md`](docs/business_review_memo.md) | 业务评审备忘录（BRD + 预注册设计稿） | 业务 KPI 口径、四策略与亏损边界复核、CRM 字段契约、灰度放量与 SRM/退订/预算熔断回滚设计（**设计方案，未真实上线**） |
+| [`docs/business_review_memo.md`](docs/business_review_memo.md) | 策略评审与实验方案文档 | KPI 口径、四策略与亏损边界复核、CRM 字段契约、灰度放量与 SRM/退订/预算熔断回滚方案 |
 | [`reports/outreach_strategy_report.md`](reports/outreach_strategy_report.md) | 固定容量策略与成本敏感性分析报告 | 5%–30% 全量对照、用户级去重核查、样本池缺口与 `432` 情景汇总 |
-| [`outputs/ops_campaign_target_list_sample.csv`](outputs/ops_campaign_target_list_sample.csv) | CRM 脱敏触达名单分层样例（80 户） | 含 `score_decile`、`intent_tier`、`recommended_channel`、`cooldown_rule_tag`；4 个闭环回传字段（`sent_flag`、`clicked_flag`、`converted_7d_flag`、`unsubscribed_flag`）全部留空待回写 |
+| [`outputs/ops_campaign_target_list_sample.csv`](outputs/ops_campaign_target_list_sample.csv) | 脱敏高意向触达名单示例（80 户，含频控标签与回传跟踪列） | 含 `score_decile`、`intent_tier`、`recommended_channel`、`cooldown_rule_tag` 及 `sent_flag`、`clicked_flag`、`converted_7d_flag`、`unsubscribed_flag` 跟踪字段 |
 | [`outputs/outreach_strategy_comparison.csv`](outputs/outreach_strategy_comparison.csv) | 策略与成本敏感性全量矩阵（432 行） | 供运营/财务测算不同渠道单价、毛利与提升假设下的盈亏平衡阈值 |
-| [`docs/ab_test_plan.md`](docs/ab_test_plan.md) | A/B 实验样本量规划说明 | `385,191/组`（`770,382` 总量）双侧比例检验参数与局限（`status: design_only`） |
+| [`docs/ab_test_plan.md`](docs/ab_test_plan.md) | A/B 实验样本量规划说明 | `385,191/组`（`770,382` 总量）双侧比例检验参数与实验设计（`status: design_only`） |
 
-## 四、静态交互门户预览
+## 交互门户预览
 
 对外展示层采用零后端 Apache ECharts 静态交互门户（[在线访问](https://hajimider.github.io/user-conversion-growth-system/)，源码 [`portal/index.html`](portal/index.html)，由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译），直读离线汇总产物即可预览。
 
@@ -102,9 +102,9 @@
   </tr>
 </table>
 
-## 五、技术实现与离线验证（方法与工程底座）
+## 方法设计与工程实现
 
-### 5.1 核心实测摘要与防泄漏设计
+### 核心实测摘要与防泄漏设计
 
 | 维度 | 实测结果 | 口径与来源 |
 | --- | --- | --- |
@@ -130,13 +130,13 @@ flowchart LR
 - **防泄漏约束**：`build_snapshot_dataset()` 仅聚合 `timestamp <= cutoff` 的历史记录，标签取 `(cutoff, cutoff + 7 天]` 内是否发生 `purchase`；`time_split()` 强制前一阶段 `label_end` 早于后一阶段 `cutoff`；LightGBM 早停仅使用训练集末段（拟合 `235,073` / 早停 `82,230`，停在第 `15` 轮），验证集与测试集完全不参与早停。
 - **20 维特征分组**：30 天 5 类行为计数、活跃天数与去重商品数、距上次交互天数、近 7 天动态（6 维）、转化比率与净加购（3 维）、匿名商品属性（`mean_price_bucket_30d`、`max_price_bucket_30d`、`unique_categories_30d`，保留原生缺失）。
 
-### 5.2 SQL 口径、聚类稳健 Logit 与 VIF 诊断
+### SQL 口径、聚类稳健 Logit 与 VIF 诊断
 
 - **行为与留存统计**：DAU 日均 `2,084.1`（140 天，`1,350–3,256`）；周度趋势剔除首末半截周，保留 `19` 个完整自然周（`2022-06-27` 至 `2022-10-31`）；剔除 `purchase` 自计数后，低/中/高活跃购买率为 `0.12%` → `0.46%` → `10.62%`（合并基线 `2.84%`，另 `1,749` 名无前置交互直接购买者单独剥离）；133 个完整队列 D7 留存为用户加权 `2.29%`、队列日均 `2.25%`；相邻行为流转仅保留 `0 < delta_seconds <= 86400`，排除同秒并发 `64,090` 对与超 24 小时 `121,874` 对，Top-3 为 `搜索 → 浏览`（`60,934`）、`浏览 → 加购`（`35,997`）、`加购 → 浏览`（`25,587`）。
 - **卡方检验（训练集去重 `n = 88,462`）**：有加购购买率 `1.32%` vs 无加购 `0.09%`（差 `+1.22` 个百分点，Newcombe 95% CI `[0.97%, 1.53%]`，`χ² = 491.68`，`p = 6.15e-109`，Cramér's V `0.0746`），仅反映相关性。
 - **聚类稳健 Logit 与共线性处理**：在 `317,303` 条训练快照上按客户聚类（`88,462` 簇）拟合 `statsmodels.Logit`；剔除完全共线净加购与冗余最高价格桶，改用价差 `price_bucket_spread`（OR `1.039`，VIF `2.07`）。19 个保留特征全部收敛并获得有限置信区间，显著变量包括 `purchase_to_view_ratio`（OR `4.95`，`[2.15, 11.43]`）、`unique_categories_30d`（OR `1.26`）、`active_days`（OR `1.16`）、`days_since_last_event`（OR `0.94`）。最大 VIF 为 `13.88`（`unique_items`），其余 5 个 VIF≥5 的计数项为 `5.78–9.87`；为避免遗漏交互广度混杂控制而保留 `unique_items`，同时不对其系数符号作机械因果解读。
 
-### 5.3 模型对比与选型依据
+### 模型对比与选型依据
 
 | 模型 | 验证 ROC-AUC | 验证 PR-AUC | 测试 ROC-AUC | 测试 PR-AUC | 测试 Top-10% 精确率 | 测试 Top-10% 召回率 | 测试 Lift@10% | 测试 Brier |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -145,7 +145,7 @@ flowchart LR
 
 预设唯一选型口径为**验证集 PR-AUC**（极不平衡下对头部误报更敏感）：逻辑回归经 `log1p` 变换后在验证集（`0.0770` vs `0.0751`）、测试集 PR-AUC（`0.0824` vs `0.0810`）及 LogLoss（`0.022016` vs `0.022183`）均占优，且在 3 个 7 天测试截点窗中的后两窗（`10-22`、`10-29`）保持领先（整体 PR-AUC 范围 `0.0754–0.0917`）。若运营目标改为固定 10% 容量下的全局召回最大化，LightGBM（`69.26%` / `6.93×`）具备备选价值。主选模型标准化系数权重前五为 `days_since_last_event`（`19.4%`）、`unique_categories_30d`（`17.3%`）、`purchase_count`（`10.6%`）、`mean_price_bucket_30d`（`9.6%`）、`max_price_bucket_30d`（`9.5%`）。
 
-### 5.4 未来打分与 RFM 二维触达矩阵
+### 未来打分与 RFM 二维触达矩阵
 
 在 `2022-11-09` 对 `44,964` 位活跃客户完成脱敏打分（BLAKE2s 摘要生成 `customer_id`，删除明文 `user_id`），结合 RFM+KMeans 分层与预测分位带生成二维策略矩阵（全量结果见 `reports/latest/customers.parquet`）：
 
@@ -160,10 +160,10 @@ flowchart LR
 | 其他行为待转化 | 13 | 0 | 1 | 12 |
 | **合计** | **44,964** | **3,806** | **18,247** | **22,911** |
 
-### 5.5 工程验证与复现
+### 工程验证与复现
 
 - **关系型分析（PostgreSQL）**：[`sql/recsys_analysis.sql`](sql/recsys_analysis.sql) 经 `psycopg2` + `COPY FROM STDIN` 批量导入后执行顺序漏斗、UV 与 DAU；GitHub Actions CI 启动 `postgres:16-alpine` 服务容器执行核对。
-- **Hive SQL 迁移包（离线本地集群 4/4 PASS）**：[`sql/hive/`](sql/hive/README.md) 含分层建表、漏斗与完整周趋势、30 天滑窗防泄漏与防倾斜聚合、脱敏 RFM 导出 4 份 `.hql`，已在本地 Docker `hive-metastore`（`apache/hive:4.0.0`）+ `spark-thrift`（`apache/spark:3.5.6`）环境通过 Beeline 实跑验证（未接入线上调度）。
+- **Hive SQL 迁移包（4/4 PASS）**：[`sql/hive/`](sql/hive/README.md) 含分层建表、漏斗与完整周趋势、30 天滑窗防泄漏与防倾斜聚合、脱敏 RFM 导出 4 份 `.hql`，已在本地 Docker `hive-metastore`（`apache/hive:4.0.0`）+ `spark-thrift`（`apache/spark:3.5.6`）环境通过 Beeline 实跑验证。
 - **Linux 批处理与兼容脚本**：[`scripts/run_batch_pipeline.sh`](scripts/run_batch_pipeline.sh) 支持 `--dry-run` 前置校验与关键产物非空检查；[`scripts/crontab.example`](scripts/crontab.example) 给出 `flock` 防重入调度示例；`dashboard.py` 保留本地回归兼容。
 
 ```bash
@@ -183,13 +183,15 @@ python -m pytest tests/test_outreach_sensitivity.py -q
 
 测试套件共收集 48 项用例（原 42 项核心/PostgreSQL/Hive/批处理/看板回归测试 + 新增 6 项 [`tests/test_outreach_sensitivity.py`](tests/test_outreach_sensitivity.py) 策略仿真与交付物校验）。可选 AI 解读模块支持通过 `.env` 配置 `AI_*` 或 `OPENAI_*` 前缀，未配置或调用失败时自动回退至本地摘要。
 
-## 六、局限与边界说明
+## 数据边界与局限
 
-- **观察性数据与缺失回传**：仅含 2022 年静态公开日志抽样与匿名价格分位桶，无真实金额、触达成本、退订或转化回传；离线排序（`PR-AUC 0.0824`、`Lift@10% 6.69×`）不等价于因果增量（uplift）。
-- **规划值与实跑差距**：`385,191/组` 为历史快照基线下的 `design_only` 样本量规划，当前 1/128 抽样池存在超 71 万缺口，未执行任何线上 A/B 实验；上线前须切回全量流量并用去重合格用户的 ITT 购买率重算。
-- **统计与工程范围**：聚类稳健 Logit 中仍有 6 个计数特征 VIF 处于 `5.78–13.88`；Hive SQL 迁移包与批处理脚本均属离线工程验证，未接入线上生产调度。
+- **数据来源**：基于 Synerise RecSys Challenge 2025 公开日志的 `1/128` 抽样切片（`2022-06-23` 至 `2022-11-09` UTC，含匿名价格分位桶），不包含真实企业线上生产数据，也不涉及任何雇主或校企合作背书。
+- **观察排序与因果增量**：PR-AUC（`0.0824`）、ROC-AUC（`0.8612`）、Lift@10%（`6.69×`）及卡方检验均基于静态历史观察数据，仅反映相关性排序能力，不等价于真实触达产生的因果增量（uplift）。
+- **实验规划状态**：`385,191/组`（双臂 `770,382` 人）为基于历史快照基线的样本量设计规划（`design_only`），而非已运行线上 A/B 实验；当前 1/128 抽样池存在超 71 万缺口，正式实验须切回全量流量并使用去重合格用户的 ITT 购买率重算。
+- **成本收益假设**：`432` 组渠道成本与毛利矩阵为参数化离线情景假设，仓库无真实营销触达、退订、金额或转化回传数据；北极星业务指标（7 日增量净毛利、ITT 增量转化率）需由线上随机对照实验实测确认。
+- **统计与工程范围**：聚类稳健 Logit 中仍有 6 个计数特征 VIF 处于 `5.78–13.88`（详见前文共线性说明）；Hive SQL 迁移包与 Linux 批处理脚本均已完成离线验证，未接入线上生产调度。
 
-## 七、目录结构
+## 目录结构
 
 ```text
 ├── config.yaml                               # 抽样模数、A/B 相对 MDE 配置
@@ -222,7 +224,7 @@ python -m pytest tests/test_outreach_sensitivity.py -q
 │   ├── outreach_strategy_report.md           # 固定容量策略与负收益边界报告
 │   └── latest/                               # 离线指标 JSON 与汇总 Parquet
 ├── docs/
-│   ├── business_review_memo.md               # 业务评审备忘录（BRD + 预注册设计稿）
+│   ├── business_review_memo.md               # 策略评审与实验方案文档
 │   ├── ab_test_plan.md                       # A/B 样本量规划文档
 │   ├── data_dictionary.md                    # 数据字典
 │   └── images/                               # 静态门户截图
